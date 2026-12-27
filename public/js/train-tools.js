@@ -43,36 +43,61 @@ function trainName(row) {
   return String(row?.name || row?.trainName || row?.train || '').trim();
 }
 
-function normalizeStop(row, index) {
+function normalizeStop(row, index, stationMap) {
+  if (Array.isArray(row)) {
+    const code = String(row[0] || '').trim();
+    if (!code) return null;
+    const station = stationMap?.get(code);
+    return {
+      seq: index + 1,
+      code,
+      name: station?.name || '',
+      arrival: row[1] == null ? '' : String(row[1]),
+      departure: row[2] == null ? '' : String(row[2]),
+      day: row[3] == null ? '' : String(row[3])
+    };
+  }
   if (!row || typeof row !== 'object') {
     const label = String(row || '').trim();
-    return label ? { seq: index + 1, code: '', name: label, arrival: '', departure: '', day: '' } : null;
+    if (!label) return null;
+    const station = stationMap?.get(label);
+    if (station || /^[A-Z0-9-]{2,8}$/.test(label)) {
+      return { seq: index + 1, code: label, name: station?.name || '', arrival: '', departure: '', day: '' };
+    }
+    return { seq: index + 1, code: '', name: label, arrival: '', departure: '', day: '' };
   }
+  const code = stationCode(row);
+  const station = code ? stationMap?.get(code) : null;
   return {
     seq: row.seq ?? row.stop ?? row.sno ?? index + 1,
-    code: stationCode(row),
-    name: stationName(row) || String(row.stopName || ''),
+    code,
+    name: stationName(row) || String(row.stopName || '') || station?.name || '',
     arrival: String(row.arrival || row.arr || row.sta || ''),
     departure: String(row.departure || row.dep || row.std || ''),
-    day: String(row.day || row.dayCount || '')
+    day: row.day == null && row.dayCount == null ? '' : String(row.day ?? row.dayCount)
   };
 }
 
-function timetableStops(timetables, number) {
+function timetableStops(timetables, number, stationMap) {
   if (!timetables || !number) return [];
   const key = String(number);
+  const mapRow = (row, idx) => normalizeStop(row, idx, stationMap);
   if (Array.isArray(timetables)) {
     const row = timetables.find(item => trainNumber(item) === key || String(item?.train || '') === key);
-    return asArray(row?.stops || row?.stations || row, ['stops', 'stations']).map(normalizeStop).filter(Boolean);
+    return asArray(row?.stops || row?.stations || row, ['stops', 'stations']).map(mapRow).filter(Boolean);
   }
   if (typeof timetables === 'object') {
     const direct = timetables[key] || timetables.trains?.[key] || timetables.timetables?.[key];
-    if (direct) return asArray(direct.stops || direct.stations || direct, ['stops', 'stations']).map(normalizeStop).filter(Boolean);
+    if (direct) return asArray(direct.stops || direct.stations || direct, ['stops', 'stations']).map(mapRow).filter(Boolean);
     const list = asArray(timetables, ['timetables', 'trains', 'routes']);
     const row = list.find(item => trainNumber(item) === key);
-    if (row) return asArray(row.stops || row.stations, ['stops', 'stations']).map(normalizeStop).filter(Boolean);
+    if (row) return asArray(row.stops || row.stations, ['stops', 'stations']).map(mapRow).filter(Boolean);
   }
   return [];
+}
+
+function hasScheduleTimes(stops) {
+  return stops.some(stop => stop.arrival || stop.departure);
 }
 
 export function normalizeTrainSnapshot({ meta, stations, routes, timetables, index }) {
@@ -81,25 +106,32 @@ export function normalizeTrainSnapshot({ meta, stations, routes, timetables, ind
   const stationRows = asArray(stations ?? indexObj.stations, ['stations', 'rows', 'items']).map(row => ({
     code: stationCode(row),
     name: stationName(row),
-    district: row?.district || row?.city || ''
+    district: row?.district || row?.city || '',
+    division: row?.division || '',
+    kind: row?.kind || ''
   })).filter(row => row.code || row.name);
+  const stationMap = new Map(stationRows.filter(row => row.code).map(row => [row.code, row]));
+  const tables = timetables ?? indexObj.timetables ?? indexObj.schedules ?? {};
   const routeRows = asArray(routes ?? indexObj.routes ?? indexObj.trains, ['routes', 'trains', 'rows', 'items']).map(row => {
     const number = trainNumber(row);
     const name = trainName(row);
-    const stops = asArray(row?.stops || row?.stations || row?.schedule, ['stops', 'stations']).map(normalizeStop).filter(Boolean);
+    const inlineStops = asArray(row?.stops || row?.stations || row?.schedule, ['stops', 'stations'])
+      .map((s, i) => normalizeStop(s, i, stationMap)).filter(Boolean);
+    const timedStops = timetableStops(tables, number, stationMap);
+    const stops = (timedStops.length && !hasScheduleTimes(inlineStops)) ? timedStops : (inlineStops.length ? inlineStops : timedStops);
+    const fromCode = String(row?.from || row?.source || row?.origin || stops[0]?.code || stops[0]?.name || '');
+    const toCode = String(row?.to || row?.dest || row?.destination || stops.at(-1)?.code || stops.at(-1)?.name || '');
     return {
       number,
       name,
-      from: String(row?.from || row?.source || row?.origin || stops[0]?.name || ''),
-      to: String(row?.to || row?.destination || stops.at(-1)?.name || ''),
+      from: stationMap.get(fromCode)?.name ? `${fromCode} (${stationMap.get(fromCode).name})` : fromCode,
+      to: stationMap.get(toCode)?.name ? `${toCode} (${stationMap.get(toCode).name})` : toCode,
+      fromCode,
+      toCode,
       type: String(row?.type || row?.trainType || ''),
       stops
     };
   }).filter(row => row.number || row.name);
-  const tables = timetables ?? indexObj.timetables ?? indexObj.schedules ?? {};
-  for (const route of routeRows) {
-    if (!route.stops.length) route.stops = timetableStops(tables, route.number);
-  }
   const licenses = [];
   const addLicense = value => {
     if (!value) return;
@@ -112,6 +144,7 @@ export function normalizeTrainSnapshot({ meta, stations, routes, timetables, ind
   addLicense(indexObj.license);
   return {
     stations: stationRows,
+    stationMap,
     routes: routeRows,
     timetables: tables,
     meta: {
@@ -119,7 +152,7 @@ export function normalizeTrainSnapshot({ meta, stations, routes, timetables, ind
       licenses,
       sources: asArray(metaRaw.sources || indexObj.sources, ['sources']),
       indexedAt: metaRaw.indexedAt || metaRaw.generatedAt || metaRaw.updatedAt || indexObj.indexedAt || '',
-      note: metaRaw.note || indexObj.note || ''
+      note: metaRaw.note || metaRaw.notes || indexObj.note || indexObj.notes || ''
     }
   };
 }
@@ -131,10 +164,13 @@ function matches(query, parts) {
 export function searchLocal(snapshot, raw) {
   const q = String(raw || '').toLowerCase().trim();
   if (!q) return { stations: [], trains: [] };
-  return {
-    stations: snapshot.stations.filter(row => matches(q, [row.code, row.name, row.district])).slice(0, 40),
-    trains: snapshot.routes.filter(row => matches(q, [row.number, row.name, row.from, row.to, row.type])).slice(0, 40)
-  };
+  const stations = snapshot.stations.filter(row => matches(q, [row.code, row.name, row.district, row.division])).slice(0, 40);
+  const matchedCodes = new Set(stations.map(row => row.code).filter(Boolean));
+  const trains = snapshot.routes.filter(row => {
+    if (matches(q, [row.number, row.name, row.from, row.to, row.fromCode, row.toCode, row.type])) return true;
+    return row.stops.some(stop => (stop.code && matchedCodes.has(stop.code)) || matches(q, [stop.code, stop.name]));
+  }).slice(0, 40);
+  return { stations, trains };
 }
 
 function licenseLine(meta) {
@@ -142,7 +178,12 @@ function licenseLine(meta) {
   if (meta.attribution) bits.push(meta.attribution);
   if (meta.licenses.length) bits.push(meta.licenses.join('; '));
   if (meta.sources.length) {
-    bits.push(meta.sources.map(src => typeof src === 'string' ? src : (src.name || src.title || src.url || '')).filter(Boolean).join(', '));
+    bits.push(meta.sources.map(src => {
+      if (typeof src === 'string') return src;
+      const label = src.attribution || src.name || src.title || src.id || src.url || '';
+      if (!label) return '';
+      return src.license && !label.includes(src.license) ? `${label} (${src.license})` : label;
+    }).filter(Boolean).join(' · '));
   }
   return bits.filter(Boolean).join(' · ') || 'Attribution will appear here when the published snapshot includes meta.json.';
 }
@@ -205,7 +246,7 @@ export function mountTrainSearch(root, tool) {
 
   function showTrain(number) {
     const route = snapshot.routes.find(row => row.number === String(number));
-    const stops = route?.stops?.length ? route.stops : timetableStops(snapshot.timetables, number);
+    const stops = route?.stops?.length ? route.stops : timetableStops(snapshot.timetables, number, snapshot.stationMap);
     const detail = $(`detail`);
     detail.hidden = false;
     if (!route && !stops.length) {

@@ -25,6 +25,7 @@ import { register as registerProduct } from './product-directory.js';
 import { register as registerOsint } from './osint-advanced.js';
 import { register as registerStatus } from './source-status-tool.js';
 import { register as registerSelfAgent } from './self-agent-shortcut.js';
+import { register as registerTrains } from './train-tools.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -820,6 +821,7 @@ const REGISTER_CHAIN = [
   registerOsint,
   registerStatus,
   registerSelfAgent,
+  registerTrains,
 ];
 for (const reg of REGISTER_CHAIN) reg(HANDLERS);
 

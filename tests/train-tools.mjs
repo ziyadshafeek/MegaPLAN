@@ -215,4 +215,16 @@ if (prevKeyIn == null) delete process.env.RAIL_LIVE_STATUS_API_KEY_IN; else proc
 fs.rmSync(fixtureDir, { recursive: true, force: true });
 dom.window.close();
 
-console.log('train-tools ok: register titles, mount smoke, snapshot search, live 503 + licensed proxy');
+// Verify real committed Kerala snapshot parses tuple timetables + origin/dest + attribution
+const realSnap = loadSnapshot();
+assert.ok(realSnap.stations.length >= 100, `expected >=100 Kerala stations, got ${realSnap.stations.length}`);
+assert.ok(realSnap.routes.length >= 50, `expected >=50 Kerala routes, got ${realSnap.routes.length}`);
+assert.match(realSnap.meta.attribution, /OpenStreetMap/);
+const tvcSearch = searchSnapshot(realSnap, 'TVC');
+assert.ok(tvcSearch.stations.some(s => s.code === 'TVC'), 'TVC station missing');
+assert.ok(tvcSearch.trains.length >= 1, 'trains stopping at TVC missing');
+const sampleRoute = realSnap.routes.find(r => r.stops.some(s => s.arrival || s.departure));
+assert.ok(sampleRoute, 'at least one route must have parsed tuple timetable times');
+assert.ok(sampleRoute.to, 'route.dest must populate route.to');
+
+console.log('train-tools ok: register titles, mount smoke, snapshot search, live 503 + licensed proxy, real Kerala snapshot');
