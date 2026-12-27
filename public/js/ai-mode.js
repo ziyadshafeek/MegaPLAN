@@ -442,33 +442,14 @@ export function mountAIMode(root, tool) {
   function refreshPlan() {
     if (!planSummary || !stepsEl || !root.isConnected) return;
     const req = currentRequest();
-    if (!state.index) {
-      planSummary.textContent = 'Loading tool library…';
-      return;
-    }
+    state.plan = null;
     if (!req.prompt && !req.files.length && !req.links.length) {
-      state.plan = null;
-      planSummary.textContent = 'Enter a request or pick a skill to preview steps.';
-      stepsEl.innerHTML = '<p class="muted">No steps yet.</p>';
+      planSummary.textContent = 'Enter a request — AI will decide which tools to chain.';
+      stepsEl.innerHTML = '<p class="muted">No steps yet. AI plans the chain when you run.</p>';
       return;
     }
-    try {
-      state.plan = planWithSkills(req) || planRequest(req);
-    } catch (err) {
-      state.plan = null;
-      planSummary.textContent = String(err?.message || err);
-      return;
-    }
-    const auto = state.plan.steps.filter(s => s.auto).length;
-    const open = state.plan.steps.filter(s => s.action === 'open').length;
-    const skillBit = state.plan.skill
-      ? ` · skill <b>${esc(state.plan.skill.title)}</b>`
-      : '';
-    planSummary.innerHTML =
-      `<b>${state.plan.steps.length}</b> step${state.plan.steps.length === 1 ? '' : 's'} · ` +
-      `<b>${auto}</b> run here${open ? ` · <b>${open}</b> open a tool` : ''}${skillBit} · ` +
-      esc(state.plan.summary);
-    renderSteps(state.plan.steps.map(s => ({ ...s, state: 'pending', result: null })), state.plan);
+    planSummary.innerHTML = '<b>AI Mode</b> · AI will decide the tool chain when you run.';
+    stepsEl.innerHTML = '<p class="muted">Steps appear live as AI chooses each tool.</p>';
   }
 
   function renderSteps(steps, plan) {
@@ -656,15 +637,15 @@ export function mountAIMode(root, tool) {
     setRunning(true);
     setProgress(0);
 
-    // AI-first: the model decides which tools to chain. Local planner is
-    // only the fallback when hosted AI is unconfigured/unavailable.
-    if (await aiExecute(prompt)) {
-      setProgress(100);
-      setTimeout(() => setProgress(0), 500);
-      setRunning(false);
-      return;
+    // AI only: the model decides which tools to chain. No keyword planner.
+    const handled = await aiExecute(prompt);
+    if (!handled) {
+      addBubble('agent', 'Hosted AI is unavailable right now. AI Mode needs the AI backend — please retry in a moment.');
     }
-    addBubble('agent', 'Hosted AI unavailable — running the local planner instead.');
+    setProgress(100);
+    setTimeout(() => setProgress(0), 500);
+    setRunning(false);
+    return;
 
     const steps = state.plan.steps.map(s => ({ ...s, state: 'pending', result: null }));
     renderSteps(steps, state.plan);

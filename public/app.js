@@ -1,6 +1,6 @@
 /**
  * MegaPLAN desktop file-desk (large screens) + Android Files home (phones).
- * Wiki Agent and Self Agent are first-class apps on the home screen.
+ * AI Mode and Wiki Agent are first-class apps on the home screen.
  * Local-model shelves are intentionally absent from customer UI.
  */
 import { mountTool } from './js/engines.js';
@@ -35,9 +35,8 @@ const FOLDER_META = {
 };
 
 const APPS = [
+  { id: 'ai-mode', title: '★ AI Mode', blurb: 'AI decides and chains tools for you. Start here.', kind: 'tool', slug: 'ai-mode' },
   { id: 'wiki-agent', title: 'Wiki Agent', blurb: 'Describe a page. Draft, preview, save locally.', kind: 'wiki-agent' },
-  { id: 'self-agent', title: 'Self Agent', blurb: 'Your own key. Stays in this tab.', kind: 'self-agent' },
-  { id: 'ai-mode', title: 'AI Mode', blurb: 'Combine tools and files. Free for now.', kind: 'tool', slug: 'ai-mode' },
   { id: 'audio-studio', title: 'Audio Studio', blurb: 'Multi-track edit, mix, WAV/MP3, autosave.', kind: 'tool', slug: 'audio-studio' },
   { id: 'my-wiki', title: 'My Wiki', blurb: 'Pages saved in this browser.', kind: 'my-wiki' }
 ];
@@ -126,8 +125,8 @@ function routeFromLocation() {
   if (mTool) openTool(decodeURIComponent(mTool[1]), false);
   else if (mFolder) openFolder(decodeURIComponent(mFolder[1]).replace(/-/g, ' '), false);
   else if (mWiki) openWiki(decodeURIComponent(mWiki[1]), false);
-  else if (p === '/self' || q.get('mode') === 'self') openApp('self-agent', false);
-  else if (p.startsWith('/agent')) openApp(q.get('mode') === 'self' ? 'self-agent' : 'wiki-agent', false);
+  else if (p === '/self' || q.get('mode') === 'self') openApp('wiki-agent', false);
+  else if (p.startsWith('/agent')) openApp('wiki-agent', false);
   else {
     state.folder = null;
     const sharedQ = (q.get('q') || '').trim();
@@ -184,9 +183,9 @@ function openApp(kind, nav = true) {
     return openTool(app.slug, nav);
   }
   const mode = app.kind;
-  state.mobileTab = mode === 'wiki-agent' ? 'agent' : mode === 'self-agent' ? 'self' : 'home';
+  state.mobileTab = mode === 'wiki-agent' ? 'agent' : 'home';
   upsertTab({ id: app.id, kind: app.kind, title: app.title, path: `megaplan://${app.id}` });
-  if (nav) push(mode === 'self-agent' ? '/self' : mode === 'wiki-agent' ? '/agent/' : '/wiki/');
+  if (nav) push(mode === 'wiki-agent' ? '/agent/' : '/wiki/');
   render();
   resetMobileScroll();
   if (mode === 'wiki-agent' || mode === 'self-agent') {
@@ -194,7 +193,7 @@ function openApp(kind, nav = true) {
       const el = scope.querySelector(`[data-agent="${mode}"]`);
       if (el && !el.dataset.ready) {
         el.dataset.ready = '1';
-        mountWikiAgent(el, { mode: mode === 'self-agent' ? 'self' : 'hosted', standalone: false });
+        mountWikiAgent(el, { mode: 'hosted', standalone: false });
       }
     }
   }
@@ -275,7 +274,7 @@ function render() {
       const el = scope.querySelector(`[data-agent="${tab.kind}"]`);
       if (el && !el.dataset.ready) {
         el.dataset.ready = '1';
-        mountWikiAgent(el, { mode: tab.kind === 'self-agent' ? 'self' : 'hosted', standalone: false });
+        mountWikiAgent(el, { mode: 'hosted', standalone: false });
       }
     }
   }
@@ -301,7 +300,7 @@ function desktopHTML() {
       <button class="omni-go" id="command">⌘K</button>
     </div>
     <div class="stage">${sidebarHTML()}${desktopStage(tab)}</div>
-    <div class="statusbar"><span>MegaPLAN</span><span>${state.tools.length} tools in folders · Wiki Agent &amp; Self Agent pinned · files stay on this device when they can</span></div>
+    <div class="statusbar"><span>MegaPLAN</span><span>${state.tools.length} tools in folders · AI Mode &amp; Wiki Agent pinned · files stay on this device when they can</span></div>
   </section>`;
 }
 
@@ -390,7 +389,7 @@ function wikiStage() {
   return `<div class="files"><div class="tool-pane">
     <div class="tool-kicker">Wiki</div>
     <h1>Pages</h1>
-    <p class="lede">Pages you build with Wiki Agent or Self Agent. Local pages stay in this browser. Published pages come from the site wiki when Deploy is configured.</p>
+    <p class="lede">Pages you build with Wiki Agent. Local pages stay in this browser. Published pages come from the site wiki when Deploy is configured.</p>
     <p class="note">No pages yet? Open Wiki Agent from the home screen, describe what you need, then save after preview checks pass.</p>
     <div class="icon-grid">${all.map(p => `<a class="icon" href="/agent/view.html?slug=${encodeURIComponent(p.slug)}">${fileSvg()}<div class="name">${esc(p.title || p.slug)}</div></a>`).join('') || '<p class="muted">No wiki pages on this device yet.</p>'}</div>
   </div></div>`;
@@ -431,7 +430,7 @@ function androidHTML() {
     ${state.query ? `<div class="a-section">${hits.length} results</div><div class="a-list">${hits.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span><b>${esc(t.title)}</b><div class="muted">${esc(t.category)}</div></span></button>`).join('')}</div>` : `
     <div class="a-home-intro">
       <b>MegaPLAN</b>
-      <span>Tools in folders. Wiki Agent and Self Agent stay on this home screen.</span>
+      <span>Tools in folders. AI Mode and Wiki Agent stay on this home screen.</span>
     </div>
     <div class="a-section">Pinned</div>
     <div class="a-pins">
@@ -468,7 +467,7 @@ function bind() {
   document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => {
     state.mobileTab = b.dataset.mtab;
     if (b.dataset.mtab === 'agent') openApp('wiki-agent');
-    else if (b.dataset.mtab === 'self') openApp('self-agent');
+    else if (b.dataset.mtab === 'self') openApp('wiki-agent');
     else if (b.dataset.mtab === 'recents') {
       state.folder = null;
       activate('home');
