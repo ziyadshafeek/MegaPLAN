@@ -19,7 +19,7 @@ export function mountSourceStatus(root, tool) {
         ['Recording names', `${s.worldwideSongNames.indexed} MusicBrainz CC0 names · ${s.worldwideSongNames.coverage}. Not Spotify’s full catalogue.`, s.worldwideSongNames.lastSuccessAt],
         ['Map places', `${s.localMap.cells} OSM cells · ${s.localMap.placeOccurrences} place occurrences.`, s.localMap.lastSuccessAt],
         ['Trivandrum shops / music places', `${s.trivandrumPlaces.localShops} shops · ${s.trivandrumPlaces.localMusicPlaces} music places.`, null],
-        ['Product listings', `${s.retailerProducts.indexed} verified products. Empty until an authorized feed exists.`, s.retailerProducts.lastSuccessAt],
+        ['Product catalog', `${s.retailerProducts.indexed} open-metadata rows. ${s.retailerProducts.provider}. No invented retail prices.`, s.retailerProducts.lastSuccessAt],
         ['Image links', `${s.imageLinks.candidateLinks} candidates · ${s.imageLinks.publicReviewedLinks} approved. No image bytes stored.`, null],
         ['Research helpers', `Wikipedia ${s.research.wikipedia}; broader web ${s.research.braveSearch}; Openverse ${s.research.openverse}.`, null]
       ];

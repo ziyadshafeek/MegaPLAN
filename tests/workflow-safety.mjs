@@ -18,7 +18,12 @@ for (const name of ['auto-master.yml', 'collect-now.yml']) {
   assert.equal(w.permissions.contents, 'read');
   assert.doesNotMatch(JSON.stringify(w.jobs), /node scripts|git push|secrets\./);
 }
-assert.equal(workflows.get('product-scraper.yml').on.schedule, undefined);
+const productWorkflow = workflows.get('product-scraper.yml');
+assert.ok(productWorkflow.on.schedule, 'product-scraper.yml should run a weekly light refresh');
+assert.equal(productWorkflow.permissions.contents, 'write');
+assert.match(JSON.stringify(productWorkflow.jobs), /open-product-runner\.mjs/);
+assert.match(JSON.stringify(productWorkflow.jobs), /megaplan-collector\[bot\]/);
+assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runner\.mjs/);
 for (const source of ['map', 'music']) {
   const owners = [...workflows].filter(([, w]) => w.on.schedule && JSON.stringify(w.jobs).includes(`collection-review.mjs ${source}`));
   assert.equal(owners.length, 1, `${source}: exactly one schedule owner`);
