@@ -4,7 +4,7 @@
 - Added `docs/MEGAPLAN_PLAN.md` from a live audit: homepage works; SPA refresh, hosted AI, presentation bundle, YouTube fetch, AI Mode execution, and several stub tools do not.
 - Added `docs/DESIGN.md` and restyled the desk (tokens, pins, agent chrome).
 - Home pins now use unique app ids so Audio Studio no longer opens AI Mode.
-- SPA fallbacks cover `/wiki` and unknown non-API paths so refresh/share can work after deploy.
+- SPA fallbacks cover `/wiki` and unknown non-API paths. Rewrite destinations use `/index` because `cleanUrls` rejects `/index.html`, which is why production tool URLs currently 404.
 
 Date: 2026-09-26
 

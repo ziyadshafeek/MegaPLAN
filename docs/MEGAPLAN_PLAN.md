@@ -37,8 +37,9 @@ The owner confirmed the homepage **loads**. This plan does **not** treat the pro
 
 These are the reasons the product feels “not working” even though `/` renders.
 
-1. **Production SPA rewrites do not apply.**  
-   Live `GET /tools/ai-mode`, `/tools/word-counter`, `/folder/pdf`, `/wiki`, `/self`, `/desk/home` all return Vercel **404**. API rewrites in the same `vercel.json` **do** work. Refreshing or sharing a tool/wiki URL dies. Wiki `tool-link` blocks navigate to `/tools/:slug` and 404. Local server does not have this bug.
+1. **Production SPA deep links 404.**  
+   Live `GET /tools/ai-mode`, `/tools/word-counter`, `/folder/pdf`, `/wiki`, `/self`, `/desk/home` all return Vercel **404**. The homepage `/` still loads. API rewrites in the same `vercel.json` **do** work. Refreshing or sharing a tool/wiki URL dies. Wiki `tool-link` blocks navigate to `/tools/:slug` and 404. Local server does not have this bug.  
+   Cause: `cleanUrls: true` plus rewrite destinations of `/index.html`. Vercel requires extensionless destinations when clean URLs are on, so those SPA rules never serve `public/index.html`. Planner shell change: destinations are now `/index`. WS-A must confirm on the next production deploy that `/tools/word-counter` returns the desk HTML.
 
 2. **Pinned Audio Studio is unreachable from the home grid.**  
    `APPS` gives both AI Mode and Audio Studio `kind: 'tool'`. Home/sidebar/mobile pins use `data-app="${kind}"`. `openApp('tool')` always opens the first match (AI Mode).
@@ -241,7 +242,7 @@ Out of the customer desk; keep `api/split-pdf`. Do not regress.
 
 ## 5. Parallel workstreams
 
-Planner/design already owns: `docs/MEGAPLAN_PLAN.md`, `docs/DESIGN.md`, shell CSS/HTML, `public/app.js` pin routing, `vercel.json` SPA rewrites, `scripts/dev-server.mjs` `/wiki`.
+Planner/design already owns: `docs/MEGAPLAN_PLAN.md`, `docs/DESIGN.md`, shell CSS/HTML, `public/app.js` pin routing, `vercel.json` SPA rewrites (extensionless `/index` destinations), `scripts/dev-server.mjs` `/wiki`.
 
 Each workstream owns **distinct files**. Only **WS-INT** may edit `public/js/engines.js`, `public/js/engines-rest.js`, `data/tools.json`, `public/data/tools.json`, `package.json` test list, and `api/index.js`.
 
@@ -249,7 +250,7 @@ Other streams export `register(handlers)` from their module. WS-INT wires them.
 
 ### WS-A — Production routing and API bundle
 **Owns:** `vercel.json` (if further rewrite fixes), `api/index.js`, `tests/vercel-bundle.mjs`, `lib/api/presentation.js`, `lib/presentation-*.js`  
-**Build:** Confirm SPA fallback on Vercel after deploy (`/tools/word-counter` 200 HTML). Fix presentation 500 by making `@vercel/nft` include `pptxgenjs` and presentation libs (literal imports, `includeFiles` if needed). Add a bundle assertion for `pptxgenjs`.  
+**Build:** After deploy, confirm SPA fallback (`/tools/word-counter` 200 HTML). Rewrite destinations must stay extensionless (`/index`) while `cleanUrls` is true; `/index.html` 404s. Fix presentation 500 by making `@vercel/nft` include `pptxgenjs` and presentation libs (literal imports, `includeFiles` if needed). Add a bundle assertion for `pptxgenjs`.  
 **Accept:** Live or `vercel build` trace contains presentation deps. `GET /tools/ai-mode` returns the desk HTML, not 404. `POST /api/presentation` `{topic, notes}` returns PPTX bytes.
 
 ### WS-B — Hosted AI, Wiki Agent, Self Agent
