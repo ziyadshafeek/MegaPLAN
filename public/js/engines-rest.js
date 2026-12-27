@@ -25,6 +25,7 @@ import { register as registerProduct } from './product-directory.js';
 import { register as registerOsint } from './osint-advanced.js';
 import { register as registerStatus } from './source-status-tool.js';
 import { register as registerSelfAgent } from './self-agent-shortcut.js';
+import { register as registerAuditBizStudy } from './audit-biz-study.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -820,6 +821,7 @@ const REGISTER_CHAIN = [
   registerOsint,
   registerStatus,
   registerSelfAgent,
+  registerAuditBizStudy, // Business / OCR & AI / Education / India / Finance audit winners
 ];
 for (const reg of REGISTER_CHAIN) reg(HANDLERS);
 
@@ -832,17 +834,6 @@ if (typeof HANDLERS['Music Directory'] === 'function') {
   HANDLERS['Music Search — Open Recordings'] = (r, t) => HANDLERS['Music Directory'](r, { ...t, title: 'Music Search — Open Recordings' });
 } else if (typeof HANDLERS['Music Directory — Worldwide Open Search'] === 'function') {
   HANDLERS['Music Search — Open Recordings'] = (r, t) => HANDLERS['Music Directory — Worldwide Open Search'](r, { ...t, title: 'Music Search — Open Recordings' });
-}
-
-for (const title of ['APA Citation Helper', 'MLA Citation Helper', 'Chicago Citation Helper', 'Vancouver Citation Helper']) {
-  HANDLERS[title] = (r, t) => {
-    const body = mountShell(r, t, `<div class="field-row"><input id="a" class="field" placeholder="Author"><input id="y" class="field" placeholder="Year"></div>${kit.textForm()}`);
-    body.querySelector('#run').onclick = () => {
-      const s = body.querySelector('#tool-in').value;
-      const a = body.querySelector('#a').value, y = body.querySelector('#y').value;
-      setOut(body, title.startsWith('MLA') ? `${a}. ${s}. ${y}.` : `${a} (${y}). ${s}.`);
-    };
-  };
 }
 
 export function restLoaded() { return true; }
