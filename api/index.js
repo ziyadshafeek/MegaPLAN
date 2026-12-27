@@ -1,11 +1,8 @@
 /**
- * Single Serverless Function Router — Fixes Vercel Hobby 12 functions limit
- * All API routes go through this one file: /api/* -> /api/index.js?__route=xxx
- * Imports handlers from lib/api/ (not counted as functions)
- * 
- * Original files: 26 -> now 1 function, well under 12 limit
- * Frontend still calls /api/ai, /api/inception, /api/kerala-ai etc via vercel.json rewrites
- * But also works directly via /api?route=ai or /api/index?route=ai or parsing pathname
+ * One serverless function for all /api/* routes (Hobby function limit).
+ * vercel.json rewrites /api/:route → /api/index?route=:route.
+ * Literal import() paths are required so @vercel/nft packs every handler.
+ * Presentation PPTX also needs vercel.json includeFiles for pptxgenjs.
  */
 
 // Literal imports are required for Vercel @vercel/nft to bundle every handler.
@@ -49,7 +46,7 @@ async function getHandler(route) {
     case 'youtube-playlist': mod = await import('../lib/api/youtube-playlist.js'); break;
     case 'youtube-transcript': mod = await import('../lib/api/youtube-transcript.js'); break;
   }
-  if (typeof mod.default !== 'function') throw Error(`Handler unavailable: ${route}`);
+  if (typeof mod?.default !== 'function') throw Error(`Handler unavailable: ${route}`);
   handlerCache.set(route, mod.default);
   return mod.default;
 }
@@ -102,14 +99,11 @@ export default async function handler(req, res) {
   const route = getRouteFromRequest(req);
   
   if (!route) {
-    // List all available routes
     return json(res, 200, {
       ok: true,
-      message: 'MegaPLAN API Router — Single function to fix Hobby 12 limit',
+      message: 'MegaPLAN API',
       routes: ROUTES,
-      usage: 'Call /api/<route> e.g. /api/ai, /api/inception?action=test, /api/kerala-ai?q=distance&from=Trivandrum&to=Kochi',
-      hobby_fix: '27 functions merged into 1, now under 12 limit (was 27)',
-      fully_automatic: true,
+      usage: 'GET or POST /api/<route>',
       count: ROUTES.length,
     });
   }
@@ -118,10 +112,9 @@ export default async function handler(req, res) {
   try { fn = await getHandler(route); }
   catch (err) { console.error(`[Router] Failed to load ${route}`, err); return json(res, 500, { error: `Handler ${route} is unavailable`, route }); }
   if (!fn) {
-    return json(res, 404, { 
-      error: `API route '${route}' not found`,
+    return json(res, 404, {
+      error: `Unknown route '${route}'`,
       available: ROUTES,
-      hint: 'Use /api/<route> e.g. /api/ai, /api/maps, /api/kerala-ai, /api/inception, /api/product-scraper, etc',
       requested: route,
       url: req.url,
     });
