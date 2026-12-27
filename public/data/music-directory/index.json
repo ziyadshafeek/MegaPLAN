@@ -1,29 +1,30 @@
 {
-  "totalTracks": 1204,
-  "lastScannedAt": "2026-12-27T18:53:41.654Z",
+  "totalTracks": 1184,
+  "lastScannedAt": "2026-12-27T19:26:26.131Z",
   "source": "Wikidata CC0 facts and MusicBrainz CC0 identifiers (Malayalam/Indian metadata; not Spotify; no audio)",
   "license": "CC0",
   "coverage": {
     "kind": "bulk-import",
-    "distinctRecords": 1204,
+    "distinctRecords": 1184,
     "shards": 7,
-    "shardBytes": 497069,
+    "shardBytes": 487794,
     "languages": {
       "malayalam": 372,
-      "indian": 550,
-      "english": 38,
-      "tamil": 21,
-      "hindi": 71,
-      "odia": 8,
-      "konkani": 1,
-      "telugu": 48,
-      "punjabi": 10,
-      "bengali": 45,
-      "urdu": 15,
-      "marathi": 6,
+      "english": 37,
+      "hindi": 66,
+      "indian": 536,
+      "odia": 7,
+      "konkani": 2,
+      "telugu": 44,
+      "tamil": 20,
+      "punjabi": 11,
+      "bengali": 47,
+      "marathi": 8,
+      "urdu": 14,
       "gujarati": 2,
-      "kannada": 6,
+      "kannada": 5,
       "german": 1,
+      "french": 1,
       "sambalpuri": 1,
       "spanish": 1,
       "arabic": 1,
@@ -32,25 +33,27 @@
       "hindustani": 1,
       "japanese": 1,
       "tibetan": 1,
+      "nepali": 1,
       "assamese": 1
     }
   },
   "languages": {
     "malayalam": 372,
-    "indian": 550,
-    "english": 38,
-    "tamil": 21,
-    "hindi": 71,
-    "odia": 8,
-    "konkani": 1,
-    "telugu": 48,
-    "punjabi": 10,
-    "bengali": 45,
-    "urdu": 15,
-    "marathi": 6,
+    "english": 37,
+    "hindi": 66,
+    "indian": 536,
+    "odia": 7,
+    "konkani": 2,
+    "telugu": 44,
+    "tamil": 20,
+    "punjabi": 11,
+    "bengali": 47,
+    "marathi": 8,
+    "urdu": 14,
     "gujarati": 2,
-    "kannada": 6,
+    "kannada": 5,
     "german": 1,
+    "french": 1,
     "sambalpuri": 1,
     "spanish": 1,
     "arabic": 1,
@@ -59,6 +62,7 @@
     "hindustani": 1,
     "japanese": 1,
     "tibetan": 1,
+    "nepali": 1,
     "assamese": 1
   },
   "shardManifest": [
@@ -66,32 +70,31 @@
       "name": "bulk-ml-000.json",
       "count": 200,
       "languages": {
-        "malayalam": 199,
-        "indian": 1
+        "malayalam": 200
       }
     },
     {
       "name": "bulk-ml-001.json",
-      "count": 173,
+      "count": 172,
       "languages": {
-        "malayalam": 173
+        "malayalam": 172
       }
     },
     {
       "name": "bulk-in-000.json",
       "count": 200,
       "languages": {
-        "english": 12,
-        "tamil": 2,
+        "english": 13,
         "hindi": 16,
-        "indian": 147,
+        "indian": 145,
         "odia": 1,
         "konkani": 1,
         "telugu": 4,
-        "punjabi": 4,
-        "bengali": 7,
-        "urdu": 3,
-        "marathi": 2,
+        "tamil": 1,
+        "punjabi": 5,
+        "bengali": 8,
+        "marathi": 3,
+        "urdu": 2,
         "gujarati": 1
       }
     },
@@ -99,80 +102,291 @@
       "name": "bulk-in-001.json",
       "count": 200,
       "languages": {
-        "indian": 133,
-        "bengali": 15,
+        "bengali": 13,
+        "indian": 135,
+        "english": 10,
         "telugu": 11,
+        "hindi": 10,
         "kannada": 3,
         "punjabi": 2,
         "odia": 2,
         "german": 1,
-        "english": 10,
-        "hindi": 12,
         "urdu": 3,
+        "french": 1,
         "tamil": 5,
         "marathi": 1,
         "sambalpuri": 1,
-        "spanish": 1
+        "spanish": 1,
+        "konkani": 1
       }
     },
     {
       "name": "bulk-in-002.json",
       "count": 200,
       "languages": {
-        "hindi": 20,
-        "indian": 131,
+        "hindi": 22,
+        "indian": 128,
         "bengali": 10,
         "english": 5,
         "punjabi": 3,
-        "telugu": 15,
+        "telugu": 16,
         "gujarati": 1,
         "arabic": 1,
         "bhojpuri": 1,
-        "tamil": 6,
-        "kannada": 2,
+        "tamil": 5,
+        "marathi": 3,
         "meitei": 1,
         "urdu": 1,
-        "odia": 1,
-        "marathi": 2
+        "odia": 2,
+        "kannada": 1
       }
     },
     {
       "name": "bulk-in-003.json",
       "count": 200,
       "languages": {
-        "telugu": 12,
-        "hindi": 21,
-        "indian": 128,
-        "odia": 4,
-        "bengali": 11,
+        "bengali": 14,
+        "indian": 127,
         "kannada": 1,
-        "english": 8,
-        "tamil": 5,
+        "telugu": 8,
+        "hindi": 17,
+        "odia": 2,
+        "english": 9,
+        "tamil": 9,
         "hindustani": 1,
-        "marathi": 1,
         "japanese": 1,
-        "urdu": 5,
+        "urdu": 6,
+        "marathi": 1,
         "bhojpuri": 1,
-        "tibetan": 1
+        "tibetan": 1,
+        "nepali": 1,
+        "punjabi": 1
       }
     },
     {
       "name": "bulk-in-004.json",
-      "count": 31,
+      "count": 12,
       "languages": {
-        "indian": 10,
-        "telugu": 6,
-        "english": 3,
-        "tamil": 3,
-        "urdu": 3,
-        "punjabi": 1,
-        "hindi": 2,
+        "urdu": 2,
+        "indian": 1,
         "assamese": 1,
-        "bengali": 2
+        "hindi": 1,
+        "bengali": 2,
+        "telugu": 5
       }
     }
   ],
   "tracks": [
+    {
+      "id": "a390039c-df5a-45f6-982c-ab5a8a0ee99d",
+      "name": "Shujaat Khan",
+      "artists": "Shujaat Khan",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/a390039c-df5a-45f6-982c-ab5a8a0ee99d",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/a390039c-df5a-45f6-982c-ab5a8a0ee99d",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q3595585",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "c13f6877-93d2-4e0f-abd5-a1598a65ee47",
+      "name": "Shyam",
+      "artists": "Shyam",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/c13f6877-93d2-4e0f-abd5-a1598a65ee47",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/c13f6877-93d2-4e0f-abd5-a1598a65ee47",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7505912",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "b3de8cb8-2321-4e86-a31f-d26dbf71c0e1",
+      "name": "Siddharth",
+      "artists": "Siddharth",
+      "album": "",
+      "language": "telugu",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/b3de8cb8-2321-4e86-a31f-d26dbf71c0e1",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/b3de8cb8-2321-4e86-a31f-d26dbf71c0e1",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q3124846",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "77e78dbd-a46f-4bd1-a9da-c9e7231108c6",
+      "name": "Siddharth",
+      "artists": "Siddharth",
+      "album": "",
+      "language": "telugu",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/77e78dbd-a46f-4bd1-a9da-c9e7231108c6",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/77e78dbd-a46f-4bd1-a9da-c9e7231108c6",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q3124846",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "6ee96f8f-a368-4930-8dde-7deab0b6b94e",
+      "name": "Siddheshwari Devi",
+      "artists": "Siddheshwari Devi",
+      "album": "",
+      "language": "indian",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/6ee96f8f-a368-4930-8dde-7deab0b6b94e",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/6ee96f8f-a368-4930-8dde-7deab0b6b94e",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q3595120",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "40587ced-d9fe-497c-be36-91b1c6dde39b",
+      "name": "Sirpy",
+      "artists": "Sirpy",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/40587ced-d9fe-497c-be36-91b1c6dde39b",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/40587ced-d9fe-497c-be36-91b1c6dde39b",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7530602",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "0a8b4037-019b-4f97-a1ee-48f631c1fea6",
+      "name": "Sivakartikeyan",
+      "artists": "Sivakartikeyan",
+      "album": "",
+      "language": "tamil",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/0a8b4037-019b-4f97-a1ee-48f631c1fea6",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/0a8b4037-019b-4f97-a1ee-48f631c1fea6",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q3531959",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "bf972113-df62-428b-b5ae-0abaa592c7d1",
+      "name": "Smita",
+      "artists": "Smita",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/bf972113-df62-428b-b5ae-0abaa592c7d1",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/bf972113-df62-428b-b5ae-0abaa592c7d1",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7544821",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "632a6f8a-46a8-4d00-a918-85e5aa00cc69",
+      "name": "Sona Mohapatra",
+      "artists": "Sona Mohapatra",
+      "album": "",
+      "language": "english",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/632a6f8a-46a8-4d00-a918-85e5aa00cc69",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/632a6f8a-46a8-4d00-a918-85e5aa00cc69",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7255900",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "4643263f-ebe7-449e-abc2-30661ece822b",
+      "name": "Sonakshi Sinha",
+      "artists": "Sonakshi Sinha",
+      "album": "",
+      "language": "english",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/4643263f-ebe7-449e-abc2-30661ece822b",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/4643263f-ebe7-449e-abc2-30661ece822b",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q614907",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "064bc852-059d-4b76-99ef-013383d54990",
+      "name": "Sonu Kakkar",
+      "artists": "Sonu Kakkar",
+      "album": "",
+      "language": "indian",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/064bc852-059d-4b76-99ef-013383d54990",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/064bc852-059d-4b76-99ef-013383d54990",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q949606",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "93622908-0806-4173-94c1-9e42597af011",
+      "name": "Sonu Nigam",
+      "artists": "Sonu Nigam",
+      "album": "",
+      "language": "hindi",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/93622908-0806-4173-94c1-9e42597af011",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/93622908-0806-4173-94c1-9e42597af011",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q470898",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "wd:Q1968297",
+      "name": "Soumitra Chatterjee",
+      "artists": "Soumitra Chatterjee",
+      "album": "",
+      "language": "bengali",
+      "role": "composer",
+      "external_url": "https://www.wikidata.org/wiki/Q1968297",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1968297",
+      "source": "Wikidata CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "wd:Q121119390",
+      "name": "Sraboner Meghgulo Joro Holo Akashe",
+      "artists": "Different Touch",
+      "album": "",
+      "language": "bengali",
+      "role": "song",
+      "external_url": "https://www.wikidata.org/wiki/Q121119390",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q121119390",
+      "source": "Wikidata CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "7ead95f9-128a-4ea7-99d5-be65eb4a5017",
+      "name": "Srikanto Acharya",
+      "artists": "Srikanto Acharya",
+      "album": "",
+      "language": "indian",
+      "role": "singer",
+      "external_url": "https://musicbrainz.org/artist/7ead95f9-128a-4ea7-99d5-be65eb4a5017",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/7ead95f9-128a-4ea7-99d5-be65eb4a5017",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q4022189",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
     {
       "id": "aab9514e-02f2-4342-840b-5d955808187f",
       "name": "Suchitra Mitra",
@@ -185,7 +399,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3349745",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "66f992fb-8cfa-4ea5-b80b-20b1af8b310b",
@@ -199,7 +413,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3532755",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "642909a0-d6d3-444f-af6c-05ea9655c352",
@@ -213,7 +427,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q4445352",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "wd:Q7633782",
+      "name": "Sudhin Dasgupta",
+      "artists": "Sudhin Dasgupta",
+      "album": "",
+      "language": "bengali",
+      "role": "composer",
+      "external_url": "https://www.wikidata.org/wiki/Q7633782",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7633782",
+      "source": "Wikidata CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "66326bbc-6449-4764-b3fb-cf969784730f",
@@ -227,7 +455,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3633266",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "d5812475-f8e6-4b5c-951f-7e82720ef041",
@@ -241,7 +469,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2344606",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "80948716-c548-4c8d-a5b2-a52d26b16c2c",
@@ -255,21 +483,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3541065",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7635918",
-      "name": "Sukumar prasad",
-      "artists": "Sukumar prasad",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7635918",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7635918",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "3a10af75-5444-4f01-9db3-c7e3fc1a1da8",
@@ -283,7 +497,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3632513",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "5faadfe6-b622-42bb-bf31-5bf277a85850",
@@ -297,7 +511,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q981797",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "a19b195a-9ba5-4600-8a41-56f373a5b31b",
@@ -311,7 +525,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q981797",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "9602a9b0-c292-4a39-ad07-09a8b6c650b3",
@@ -325,7 +539,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3630686",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q3349876",
@@ -339,7 +553,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3349876",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q127830874",
@@ -353,21 +567,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q127830874",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "7c52440f-7ef9-40fe-8061-7d2b7aeada9b",
-      "name": "Sundar C. Babu",
-      "artists": "Sundar C. Babu",
+      "id": "wd:Q5048299",
+      "name": "Sunanda Patnaik",
+      "artists": "Sunanda Patnaik",
       "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/7c52440f-7ef9-40fe-8061-7d2b7aeada9b",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/7c52440f-7ef9-40fe-8061-7d2b7aeada9b",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7639206",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "language": "odia",
+      "role": "singer",
+      "external_url": "https://www.wikidata.org/wiki/Q5048299",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q5048299",
+      "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "5fcaacb8-4bdf-464b-8ccd-d5a7ba1b7dd0",
@@ -381,7 +595,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2917149",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "62f9877c-a2bf-4cf4-91db-c2eb27d6ff37",
@@ -395,21 +609,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3630336",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "9c4d3b2f-1111-46f7-b5cb-4cacec5dfffe",
-      "name": "Suresh Haldankar",
-      "artists": "Suresh Haldankar",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/9c4d3b2f-1111-46f7-b5cb-4cacec5dfffe",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/9c4d3b2f-1111-46f7-b5cb-4cacec5dfffe",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7645739",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q2051655",
@@ -423,7 +623,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2051655",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "9e6f92c0-b264-452d-b792-51808dede63f",
@@ -437,7 +637,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3181097",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "wd:Q13122061",
+      "name": "Sureshbabu Mane",
+      "artists": "Sureshbabu Mane",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://www.wikidata.org/wiki/Q13122061",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q13122061",
+      "source": "Wikidata CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "ab4b02c0-9614-41cd-b847-b5e1233f6ca9",
@@ -451,21 +665,49 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q422838",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "wd:Q7646358",
-      "name": "Surinder Sandhu",
-      "artists": "Surinder Sandhu",
+      "id": "acef9e80-91f1-444f-ac9f-12c06f39b8cc",
+      "name": "Susarla Dakshinamurthi",
+      "artists": "Susarla Dakshinamurthi",
       "album": "",
       "language": "indian",
       "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7646358",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7646358",
-      "source": "Wikidata CC0",
+      "external_url": "https://musicbrainz.org/artist/acef9e80-91f1-444f-ac9f-12c06f39b8cc",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/acef9e80-91f1-444f-ac9f-12c06f39b8cc",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7648837",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "0379ae7b-f1c3-48ef-8467-e9004c388b86",
+      "name": "Sushma Shrestha",
+      "artists": "Sushma Shrestha",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/0379ae7b-f1c3-48ef-8467-e9004c388b86",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/0379ae7b-f1c3-48ef-8467-e9004c388b86",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7648978",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "ec2cc019-b407-4573-95b8-e70ae8a92eed",
+      "name": "Sushma Shrestha",
+      "artists": "Sushma Shrestha",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/ec2cc019-b407-4573-95b8-e70ae8a92eed",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/ec2cc019-b407-4573-95b8-e70ae8a92eed",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7648978",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q2383234",
@@ -479,7 +721,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2383234",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "76c39fd6-0e65-406f-ad5b-219a9ea4dfd0",
@@ -493,35 +735,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3764125",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7668250",
-      "name": "T. G. Lingappa",
-      "artists": "T. G. Lingappa",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7668250",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7668250",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7668274",
-      "name": "T. Govindarajulu Naidu",
-      "artists": "T. Govindarajulu Naidu",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7668274",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7668274",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "e8a308e8-f563-42b9-9c43-b9a73039a818",
@@ -535,21 +749,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3521193",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7668604",
-      "name": "T. R. Mahalingam",
-      "artists": "T. R. Mahalingam",
-      "album": "",
-      "language": "tamil",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7668604",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7668604",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "ff23a5d7-7a1e-437d-9208-a2e0830d3c7d",
@@ -563,7 +763,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q4242886",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "2787d1b1-f086-48f3-82c6-9f9aea1ffba6",
@@ -577,35 +777,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3595869",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "1b123d9c-fdec-4608-85a6-675f0704dfa2",
-      "name": "Tangledeep “Bollywood Nights” OC ReMix",
-      "artists": "Chimpazilla",
-      "album": "",
-      "language": "indian",
-      "role": "recording",
-      "external_url": "https://musicbrainz.org/recording/1b123d9c-fdec-4608-85a6-675f0704dfa2",
-      "musicbrainzUrl": "https://musicbrainz.org/recording/1b123d9c-fdec-4608-85a6-675f0704dfa2",
-      "wikidataUrl": "",
-      "source": "MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "e38a58d9-c3ee-46bf-bb6d-d0bf0b4eaed0",
-      "name": "Tanmoy Bose",
-      "artists": "Tanmoy Bose",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/e38a58d9-c3ee-46bf-bb6d-d0bf0b4eaed0",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/e38a58d9-c3ee-46bf-bb6d-d0bf0b4eaed0",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7683600",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q940858",
@@ -619,7 +791,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q940858",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "533a79d4-8324-40cc-9a85-af7b5818a513",
@@ -633,7 +805,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q422799",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "c193d8bf-91fc-40de-8917-8199572a92fa",
+      "name": "Tarali Sarma",
+      "artists": "Tarali Sarma",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/c193d8bf-91fc-40de-8917-8199572a92fa",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/c193d8bf-91fc-40de-8917-8199572a92fa",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7685355",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q7695218",
@@ -647,35 +833,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q7695218",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7668607",
-      "name": "Thiruthuraipoondi Radhakrishnan Pappa",
-      "artists": "Thiruthuraipoondi Radhakrishnan Pappa",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7668607",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7668607",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "5586d0eb-583f-4e68-8548-0c9296a7a4c1",
-      "name": "Thotakura Venkata Raju",
-      "artists": "Thotakura Venkata Raju",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/5586d0eb-583f-4e68-8548-0c9296a7a4c1",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/5586d0eb-583f-4e68-8548-0c9296a7a4c1",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7796908",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "8a14d48b-61d3-4305-8456-a5e109497d07",
@@ -689,7 +847,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2051183",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "wd:Q7809466",
+      "name": "Tiruvarur Ramaswami Pillai",
+      "artists": "Tiruvarur Ramaswami Pillai",
+      "album": "",
+      "language": "indian",
+      "role": "composer",
+      "external_url": "https://www.wikidata.org/wiki/Q7809466",
+      "musicbrainzUrl": "",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7809466",
+      "source": "Wikidata CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "5af7a83c-88ba-493f-8bec-5c9e3b895e3e",
@@ -703,7 +875,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q666495",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "51e9c626-afcc-4ccf-9865-cbaab676a91d",
@@ -717,7 +889,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3541518",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q141869774",
@@ -731,7 +903,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q141869774",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q127790561",
@@ -745,7 +917,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q127790561",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q141869775",
@@ -759,7 +931,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q141869775",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q141869777",
@@ -773,7 +945,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q141869777",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q2459573",
@@ -787,7 +959,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2459573",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "248024d7-41ae-48d9-8484-16ee21a140f4",
@@ -801,7 +973,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2038634",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "43a90725-7432-4f08-baa6-4c939d6f69a9",
@@ -815,7 +987,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q469818",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q641384",
@@ -829,21 +1001,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q641384",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "42b7bcc9-4daa-468b-ac80-fafd6ad90caa",
-      "name": "Upendra Kumar",
-      "artists": "Upendra Kumar",
-      "album": "",
-      "language": "odia",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/42b7bcc9-4daa-468b-ac80-fafd6ad90caa",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/42b7bcc9-4daa-468b-ac80-fafd6ad90caa",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7898244",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "a0dce6c9-5396-4b40-9083-d6a9833dae0d",
@@ -857,21 +1015,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q5282932",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "af24eec6-3f6d-42fa-be40-ea8376b8bb03",
       "name": "Usha Mangeshkar",
       "artists": "Usha Mangeshkar",
       "album": "",
-      "language": "odia",
+      "language": "nepali",
       "role": "singer",
       "external_url": "https://musicbrainz.org/artist/af24eec6-3f6d-42fa-be40-ea8376b8bb03",
       "musicbrainzUrl": "https://musicbrainz.org/artist/af24eec6-3f6d-42fa-be40-ea8376b8bb03",
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3288794",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "8c71a37b-1b64-43e8-a24f-ada8db2f2d61",
@@ -885,35 +1043,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3595144",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "e5a99093-f4e9-43c9-b919-693d28ecaadc",
-      "name": "Uttam Singh",
-      "artists": "Uttam Singh",
-      "album": "",
-      "language": "hindi",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/e5a99093-f4e9-43c9-b919-693d28ecaadc",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/e5a99093-f4e9-43c9-b919-693d28ecaadc",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7903310",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7906101",
-      "name": "V. Kumar",
-      "artists": "V. Kumar",
+      "id": "4301f742-70ae-412f-8627-732371d060cb",
+      "name": "V. Ravichandran",
+      "artists": "V. Ravichandran",
       "album": "",
       "language": "indian",
       "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7906101",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7906101",
-      "source": "Wikidata CC0",
+      "external_url": "https://musicbrainz.org/artist/4301f742-70ae-412f-8627-732371d060cb",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/4301f742-70ae-412f-8627-732371d060cb",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7906210",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "1baa87ae-141d-4e8d-b75a-294af673a91a",
@@ -927,7 +1071,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2505257",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q4241855",
@@ -941,21 +1085,35 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q4241855",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "6a51a972-84f2-44aa-9f98-5f634003e409",
-      "name": "Vaibhav Saxena",
-      "artists": "Vaibhav Saxena",
+      "id": "1a65b23c-22f3-48ad-b2ae-584959a9ac2c",
+      "name": "Vaishali Samant",
+      "artists": "Vaishali Samant",
       "album": "",
       "language": "indian",
       "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/6a51a972-84f2-44aa-9f98-5f634003e409",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/6a51a972-84f2-44aa-9f98-5f634003e409",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7908689",
+      "external_url": "https://musicbrainz.org/artist/1a65b23c-22f3-48ad-b2ae-584959a9ac2c",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/1a65b23c-22f3-48ad-b2ae-584959a9ac2c",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7908862",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
+    },
+    {
+      "id": "ff73bc9b-d04d-4f67-91f4-3371385e824b",
+      "name": "Vanamali",
+      "artists": "Vanamali",
+      "album": "",
+      "language": "telugu",
+      "role": "composer",
+      "external_url": "https://musicbrainz.org/artist/ff73bc9b-d04d-4f67-91f4-3371385e824b",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/ff73bc9b-d04d-4f67-91f4-3371385e824b",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7913956",
+      "source": "Wikidata CC0 / MusicBrainz CC0",
+      "license": "CC0",
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "b5fb7284-205b-4709-962e-b4f4e5bb7a8c",
@@ -969,21 +1127,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2051336",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "631932bc-5397-490e-8373-b852aaae77d3",
-      "name": "Varikuppala Yadagiri Goud",
-      "artists": "Varikuppala Yadagiri Goud",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/631932bc-5397-490e-8373-b852aaae77d3",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/631932bc-5397-490e-8373-b852aaae77d3",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7915902",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "2e41a333-ba2a-4b84-8837-3199c08af3b0",
@@ -997,77 +1141,35 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2216799",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "0fa4bba6-3794-41ba-9806-a0a20fd6536f",
-      "name": "Vasant Prabhu",
-      "artists": "Vasant Prabhu",
+      "id": "0b0bc157-0ba2-4100-ac54-b2f3b3daa289",
+      "name": "Vasantrao Deshpande",
+      "artists": "Vasantrao Deshpande",
       "album": "",
       "language": "indian",
       "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/0fa4bba6-3794-41ba-9806-a0a20fd6536f",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/0fa4bba6-3794-41ba-9806-a0a20fd6536f",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7916331",
+      "external_url": "https://musicbrainz.org/artist/0b0bc157-0ba2-4100-ac54-b2f3b3daa289",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/0b0bc157-0ba2-4100-ac54-b2f3b3daa289",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7916376",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "f613d973-731a-41f0-a219-f132aaef15d0",
       "name": "Vedala Hemachandra",
       "artists": "Vedala Hemachandra",
       "album": "",
-      "language": "hindi",
+      "language": "tamil",
       "role": "composer",
       "external_url": "https://musicbrainz.org/artist/f613d973-731a-41f0-a219-f132aaef15d0",
       "musicbrainzUrl": "https://musicbrainz.org/artist/f613d973-731a-41f0-a219-f132aaef15d0",
       "wikidataUrl": "https://www.wikidata.org/wiki/Q7917901",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "c1ffe075-b15d-4816-9013-bbd6de4dae37",
-      "name": "Veena Sahasrabuddhe",
-      "artists": "Veena Sahasrabuddhe",
-      "album": "",
-      "language": "hindi",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/c1ffe075-b15d-4816-9013-bbd6de4dae37",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/c1ffe075-b15d-4816-9013-bbd6de4dae37",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7918077",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "wd:Q7918081",
-      "name": "Veena Venkatagiriyappa",
-      "artists": "Veena Venkatagiriyappa",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://www.wikidata.org/wiki/Q7918081",
-      "musicbrainzUrl": "",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7918081",
-      "source": "Wikidata CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "eadb726c-689c-45ec-ad01-ddd5bcb616c0",
-      "name": "Veeramanidasan",
-      "artists": "Veeramanidasan",
-      "album": "",
-      "language": "indian",
-      "role": "singer",
-      "external_url": "https://musicbrainz.org/artist/eadb726c-689c-45ec-ad01-ddd5bcb616c0",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/eadb726c-689c-45ec-ad01-ddd5bcb616c0",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q5403952",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q3944587",
@@ -1081,7 +1183,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3944587",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "c38b8886-4ba3-4ede-8519-ec50dc2200ac",
@@ -1095,21 +1197,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3595530",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
-      "id": "acd91eff-bdbb-4c0b-b5b4-664d76c1f14e",
-      "name": "Vijay Prakash",
-      "artists": "Vijay Prakash",
+      "id": "c5a0e246-1ef8-4b5d-9cba-3df0491430f8",
+      "name": "Vijay Raghav Rao",
+      "artists": "Vijay Raghav Rao",
       "album": "",
-      "language": "telugu",
+      "language": "indian",
       "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/acd91eff-bdbb-4c0b-b5b4-664d76c1f14e",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/acd91eff-bdbb-4c0b-b5b4-664d76c1f14e",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7929192",
+      "external_url": "https://musicbrainz.org/artist/c5a0e246-1ef8-4b5d-9cba-3df0491430f8",
+      "musicbrainzUrl": "https://musicbrainz.org/artist/c5a0e246-1ef8-4b5d-9cba-3df0491430f8",
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q7929193",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "0fc76d45-9176-4e20-9a5f-a29d06c4b42a",
@@ -1123,35 +1225,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2051905",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "54981679-a456-48d1-84d1-eed9c9a92ed8",
-      "name": "Vijaya Bhaskar",
-      "artists": "Vijaya Bhaskar",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/54981679-a456-48d1-84d1-eed9c9a92ed8",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/54981679-a456-48d1-84d1-eed9c9a92ed8",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7929224",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "5f7ac3b2-9df1-4fe5-a9e9-e20c8b7efcf1",
-      "name": "Viju Shah",
-      "artists": "Viju Shah",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/5f7ac3b2-9df1-4fe5-a9e9-e20c8b7efcf1",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/5f7ac3b2-9df1-4fe5-a9e9-e20c8b7efcf1",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7929361",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "3d3e0248-3c51-4951-a715-e2d6ea7c1456",
@@ -1165,7 +1239,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2841613",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "9c467fd6-886b-4683-a6e8-bba5b4fd663d",
@@ -1179,7 +1253,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q1395417",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q6163181",
@@ -1193,35 +1267,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q6163181",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "bf61a4fc-3754-439e-b91f-febac4bf46ef",
-      "name": "Vinod",
-      "artists": "Vinod",
-      "album": "",
-      "language": "indian",
-      "role": "composer",
-      "external_url": "https://musicbrainz.org/artist/bf61a4fc-3754-439e-b91f-febac4bf46ef",
-      "musicbrainzUrl": "https://musicbrainz.org/artist/bf61a4fc-3754-439e-b91f-febac4bf46ef",
-      "wikidataUrl": "https://www.wikidata.org/wiki/Q7932725",
-      "source": "Wikidata CC0 / MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "abd1be6e-4ca9-4f10-b728-c183b730d9ef",
-      "name": "Viral clip",
-      "artists": "Raj Pathrala",
-      "album": "",
-      "language": "indian",
-      "role": "recording",
-      "external_url": "https://musicbrainz.org/recording/abd1be6e-4ca9-4f10-b728-c183b730d9ef",
-      "musicbrainzUrl": "https://musicbrainz.org/recording/abd1be6e-4ca9-4f10-b728-c183b730d9ef",
-      "wikidataUrl": "",
-      "source": "MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "f3100dc5-fbd9-4f07-9456-b5eb065a649f",
@@ -1235,35 +1281,21 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2742292",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "e3fce957-14b8-40d3-9d4c-efc10a3813ef",
       "name": "Vishal Dadlani",
       "artists": "Vishal Dadlani",
       "album": "",
-      "language": "english",
+      "language": "hindi",
       "role": "composer",
       "external_url": "https://musicbrainz.org/artist/e3fce957-14b8-40d3-9d4c-efc10a3813ef",
       "musicbrainzUrl": "https://musicbrainz.org/artist/e3fce957-14b8-40d3-9d4c-efc10a3813ef",
       "wikidataUrl": "https://www.wikidata.org/wiki/Q9369646",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "ab42a8e0-64b1-415e-95ac-2d9e2f3ac007",
-      "name": "Whisper Rat (official video)",
-      "artists": "Bangladeafy",
-      "album": "",
-      "language": "indian",
-      "role": "recording",
-      "external_url": "https://musicbrainz.org/recording/ab42a8e0-64b1-415e-95ac-2d9e2f3ac007",
-      "musicbrainzUrl": "https://musicbrainz.org/recording/ab42a8e0-64b1-415e-95ac-2d9e2f3ac007",
-      "wikidataUrl": "",
-      "source": "MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "b9068fde-91c8-48bf-8655-8d74c24ef4c5",
@@ -1277,7 +1309,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q781236",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q235550",
@@ -1291,7 +1323,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q235550",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q141869776",
@@ -1305,7 +1337,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q141869776",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q137940007",
@@ -1319,7 +1351,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q137940007",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "0dc9c4bc-8bcc-42f1-9033-bec41160377f",
@@ -1333,7 +1365,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q2679233",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "d5fd8c9b-cf70-449e-b122-a21c20bef16e",
@@ -1347,7 +1379,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3524640",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "94439fdd-273b-4255-9608-04cb1969fcfa",
@@ -1361,7 +1393,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q1387724",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "a198b33b-a907-462d-a437-b6cc1b98b8f7",
@@ -1375,21 +1407,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q144719",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "53f36e8d-d00f-43c7-bfb5-08e57ed4dbf5",
-      "name": "Zamane Mein Sabse Purani [Hindi Film - Lovers]",
-      "artists": "Amit Kumar",
-      "album": "",
-      "language": "hindi",
-      "role": "recording",
-      "external_url": "https://musicbrainz.org/recording/53f36e8d-d00f-43c7-bfb5-08e57ed4dbf5",
-      "musicbrainzUrl": "https://musicbrainz.org/recording/53f36e8d-d00f-43c7-bfb5-08e57ed4dbf5",
-      "wikidataUrl": "",
-      "source": "MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q127790557",
@@ -1403,7 +1421,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q127790557",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q141989689",
@@ -1417,7 +1435,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q141989689",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "03fb97a2-4a8c-4597-a7e5-26978d0c5957",
@@ -1431,7 +1449,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q5492958",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "462d0e4a-5551-499a-b804-e95b997b4877",
@@ -1445,7 +1463,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q3595893",
       "source": "Wikidata CC0 / MusicBrainz CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q124248192",
@@ -1459,7 +1477,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q124248192",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q117219985",
@@ -1473,7 +1491,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q117219985",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q137190118",
@@ -1487,21 +1505,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q137190118",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
-    },
-    {
-      "id": "33d5afbb-ac9a-43f4-a3fc-3c3d4b6ac639",
-      "name": "அடி புள்ள உன்னால காதல் வந்துச்சு தன்னால நெஞ்சுக்குள்ள இருந்துட்டு என்ன வதைக்கிறாயோ அடி புள்ள உன்னால முடியல போ என்னால தொண்டை குழிக்குள்ள இருந்துட்டு துள்ளிக் கொடுக்கிறியே நினைப்பா இ",
-      "artists": "Msksirajideen",
-      "album": "",
-      "language": "indian",
-      "role": "recording",
-      "external_url": "https://musicbrainz.org/recording/33d5afbb-ac9a-43f4-a3fc-3c3d4b6ac639",
-      "musicbrainzUrl": "https://musicbrainz.org/recording/33d5afbb-ac9a-43f4-a3fc-3c3d4b6ac639",
-      "wikidataUrl": "",
-      "source": "MusicBrainz CC0",
-      "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q12990194",
@@ -1515,7 +1519,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q12990194",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q15696579",
@@ -1529,7 +1533,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q15696579",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q12998130",
@@ -1543,7 +1547,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q12998130",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q15703039",
@@ -1557,7 +1561,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q15703039",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     },
     {
       "id": "wd:Q110146648",
@@ -1571,7 +1575,7 @@
       "wikidataUrl": "https://www.wikidata.org/wiki/Q110146648",
       "source": "Wikidata CC0",
       "license": "CC0",
-      "indexedAt": "2026-12-27T18:53:41.654Z"
+      "indexedAt": "2026-12-27T19:26:26.131Z"
     }
   ],
   "note": "Full shards are served from the repository data tree via /api/music-directory; this public file is a slim index only."
