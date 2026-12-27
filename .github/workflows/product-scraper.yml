@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Import mode (auto runs bulk once, then light refresh)'
+        description: 'auto = first-run dump bulk then weekly refresh; bulk = full dump harvest; refresh = light API'
         required: false
         default: auto
         type: choice
@@ -14,7 +14,7 @@ on:
           - bulk
           - refresh
       pages:
-        description: 'Optional max pages override (1–20; leave blank for mode default)'
+        description: 'Optional refresh/API page budget override (leave blank for mode defaults)'
         required: false
         default: ''
         type: string
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   open-products:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,13 +37,18 @@ jobs:
           PRODUCT_IMPORT_MODE: ${{ github.event.inputs.mode || 'auto' }}
           PRODUCT_PAGES: ${{ github.event.inputs.pages || '' }}
         run: node scripts/open-product-runner.mjs
-      - name: Publish snapshot to Git and trigger site deploy
+      - name: Publish single-copy snapshot (data shards + slim public index)
         run: |
           git config user.name 'megaplan-collector[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Remove any legacy public shard mirror so Git never stores a second full copy.
+          rm -rf public/data/product-directory/shards
           git add data/product-directory/ public/data/product-directory/
+          git add -u public/data/product-directory/ || true
           if git diff --cached --quiet; then echo 'No new verified metadata'; exit 0; fi
-          git commit -m 'data: publish open-licensed product catalog snapshot'
+          BYTES=$(du -sb data/product-directory/shards 2>/dev/null | awk '{print $1}')
+          COUNT=$(jq -r '.totalProducts // 0' data/product-directory/index.json)
+          git commit -m "data: publish open product catalog (${COUNT} rows, ${BYTES} shard bytes)"
           git fetch origin "${GITHUB_REF_NAME}"
           git rebase FETCH_HEAD
           git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -63,5 +68,6 @@ jobs:
           PRODUCT_IMPORT_MODE: ${{ github.event.inputs.mode || 'auto' }}
         run: |
           echo "Mode: ${PRODUCT_IMPORT_MODE}" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Sources: Open Food Facts, Open Beauty Facts, Open Products Facts (ODbL, India-prioritized); Open Library & Wikidata brands (CC0). No Amazon, Flipkart, Swiggy, or Zomato scraping.' >> "$GITHUB_STEP_SUMMARY"
-          jq '{totalProducts,totalCategories,sources,lastScannedAt,coverage}' data/product-directory/index.json >> "$GITHUB_STEP_SUMMARY" || echo '{}' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Bulk uses Open Food/Beauty/Products Facts CSV dumps (India countries or GS1 890 barcodes) plus Open Library & Wikidata. Refresh uses API pages. Shards stored once under data/product-directory/shards; public index is stats-only.' >> "$GITHUB_STEP_SUMMARY"
+          du -sh data/product-directory/shards public/data/product-directory 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
+          jq '{totalProducts,totalCategories,sources,publishedBytes,lastScannedAt,coverage,storage}' data/product-directory/index.json >> "$GITHUB_STEP_SUMMARY" || echo '{}' >> "$GITHUB_STEP_SUMMARY"

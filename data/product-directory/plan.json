@@ -1,53 +1,36 @@
 {
-  "version": 2,
-  "goal": "Bounded open-licensed product metadata for India-prioritized discovery (no retailer HTML, no invented prices).",
-  "createdAt": "2026-09-26T00:00:00Z",
+  "version": 3,
+  "goal": "Large India-prioritized open-licensed product metadata harvest within free GitHub/Vercel limits (no retailer HTML, no invented prices).",
   "updatedAt": "2026-12-27T00:00:00Z",
   "primary_pipeline": "lib/open-product-collector.mjs + scripts/open-product-runner.mjs",
-  "sources": [
-    {
-      "name": "Open Food Facts",
-      "license": "ODbL",
-      "filter": "countries_tags en:india",
-      "host": "world.openfoodfacts.org"
-    },
-    {
-      "name": "Open Beauty Facts",
-      "license": "ODbL",
-      "filter": "countries_tags en:india",
-      "host": "world.openbeautyfacts.org"
-    },
-    {
-      "name": "Open Products Facts",
-      "license": "ODbL",
-      "filter": "countries_tags en:india",
-      "host": "world.openproductsfacts.org"
-    },
-    {
-      "name": "Open Library",
-      "license": "CC0",
-      "filter": "subject:India"
-    },
-    {
-      "name": "Wikidata",
-      "license": "CC0",
-      "filter": "India brands / businesses (P17=Q668)"
-    }
-  ],
+  "bulk": {
+    "open_food_facts": "Stream CSV dump from openfoodfacts-ds S3; keep countries containing india or GS1 barcode prefix 890",
+    "open_beauty_facts": "Stream static.openbeautyfacts.org products.csv.gz with the same India filter",
+    "open_products_facts": "Stream static.openproductsfacts.org products.csv.gz with the same India filter",
+    "open_library": "Paginated search across subject/place/language queries (CC0)",
+    "wikidata": "SPARQL India brands/companies (CC0)",
+    "note": "OFF search API caps near 10k pages; dumps are required for full India OFF coverage (~27k+)."
+  },
+  "refresh": "Bounded Open Food Facts family API v2 pages + resumed Open Library/Wikidata cursors",
+  "storage": {
+    "shards": "data/product-directory/shards/*.json ONLY (single copy, minified, ≤80 shards × 1000 rows, ≤18MB)",
+    "public": "public/data/product-directory/index.json slim stats+sample only — no shard mirror",
+    "cursor": "data/product-directory/cursor.json",
+    "vercel": "api/index.js includeFiles includes data/product-directory/**"
+  },
+  "expected_size": {
+    "seed": "12 rows, ~5KB",
+    "bulk_target": "tens of thousands of compact rows (typically ~30k–60k) within ~10–18MB shard bytes",
+    "sources_approx": "OFF India dump ~27k; OBF+OPF dumps ~3k; Open Library up to ~25k; Wikidata up to ~10k; hard cap 70k / 18MB"
+  },
   "excluded": ["Amazon", "Flipkart", "Swiggy", "Zomato", "retailer HTML scraping"],
   "record_shape": ["id", "title", "brand", "category", "barcode", "countries", "source", "license", "url", "indexedAt"],
-  "storage": {
-    "shards": "data/product-directory/shards/*.json (≤40 shards, ~100–200 rows each target)",
-    "index": "data/product-directory/index.json + mirrored public/data/product-directory/index.json",
-    "cursor": "data/product-directory/cursor.json resumable sourceIndex/page",
-    "budget": "Published Git snapshot target <10MB"
-  },
   "modes": {
-    "bulk": "workflow_dispatch mode=bulk or first auto run — more pages per scheduled job",
-    "refresh": "weekly schedule + routine auto — fewer pages, resume cursor",
-    "auto": "empty or never bulk-completed → bulk, else refresh"
+    "bulk": "workflow_dispatch mode=bulk or first auto — stream dumps + large OL/WD harvest (job timeout 90m)",
+    "refresh": "weekly schedule + later auto — light API/OL/WD pages",
+    "auto": "bulk until cursor.bulkCompletedAt, then refresh"
   },
   "secondary": {
-    "authorized_feed": "scripts/sync-product-feed.mjs + scripts/import-authorized-products.mjs when operator supplies licensed retailer JSON"
+    "authorized_feed": "scripts/sync-product-feed.mjs when operator supplies licensed retailer JSON"
   }
 }

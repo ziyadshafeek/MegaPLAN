@@ -15,7 +15,8 @@ const drySeed = process.env.PRODUCT_DRY_SEED === '1' || process.argv.includes('-
 const result = await collectOpenProducts({ dir, publicDir, mode, pages, drySeed });
 
 console.log(
-  `Verified ${result.completed ?? 0} open-licensed source pages; mode=${result.mode || 'seed'}; ` +
-  `${result.added ?? 0} records returned this run; ${result.distinct} distinct compact products in snapshot. ` +
-  `Next source index ${result.cursor?.sourceIndex}, page ${result.cursor?.page}. Retail HTML scrapers: 0.`
+  `Verified ${result.completed ?? 0} open-licensed harvest steps; mode=${result.mode || 'seed'}; ` +
+  `${result.added ?? 0} records returned this run; ${result.distinct} distinct compact products; ` +
+  `publishedBytes=${result.publishedBytes ?? 'n/a'}. ` +
+  `Shards live only under data/product-directory/shards (public index is slim). Retail HTML scrapers: 0.`
 );

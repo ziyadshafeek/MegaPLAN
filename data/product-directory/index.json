@@ -23,8 +23,7 @@
   "shardFiles": [
     "seed.json"
   ],
-  "priceRanges": {},
-  "ratingRanges": {},
+  "publishedBytes": 3445,
   "products": [
     {
       "id": "off:8901030865655",
@@ -171,16 +170,20 @@
       "indexedAt": "2026-12-01T00:00:00.000Z"
     }
   ],
-  "source": "Open-licensed product metadata (Open Food/Beauty/Products Facts ODbL; Open Library & Wikidata CC0). No retailer prices.",
+  "source": "Open-licensed product metadata (Open Food/Beauty/Products Facts ODbL dumps; Open Library & Wikidata CC0). No retailer prices.",
   "attribution": "Open Food Facts contributors (ODbL); Open Beauty Facts (ODbL); Open Products Facts (ODbL); Open Library (CC0); Wikidata (CC0).",
+  "storage": {
+    "shards": "data/product-directory/shards only (single copy)",
+    "publicIndex": "public/data/product-directory/index.json stats+sample only"
+  },
   "coverage": {
-    "kind": "bounded-open-sample",
+    "kind": "bounded-open-bulk",
     "distinctRecords": 12,
     "shards": 1,
-    "maxShards": 40,
-    "sourceSlots": 5,
-    "pagesCompleted": 0,
+    "maxShards": 80,
+    "publishBudgetBytes": 18874368,
+    "mode": "seed",
     "bulkCompletedAt": null,
-    "mode": "seed"
+    "pagesCompleted": 0
   }
 }

@@ -186,7 +186,7 @@ export function mountProductCatalog(root, tool) {
   const id = 'pc-' + Math.random().toString(36).slice(2, 6);
   root.innerHTML = '';
   const body = mountShell(root, tool, `
-    <p class="lede">Browse and search published open-licensed product metadata prioritized for India (Open Food Facts, Open Beauty Facts, Open Products Facts, Open Library, and Wikidata). Public sources only — no retailer scraping or invented prices.</p>
+    <p class="lede">Browse and search a large India-prioritized open-licensed product snapshot (Open Food Facts family dumps, Open Library, Wikidata). Public sources only — no retailer scraping or invented prices.</p>
     <div class="studio" style="max-width:1100px;align-items:start">
       <aside class="panel" style="padding:12px;display:flex;flex-direction:column;gap:12px">
         <div>
@@ -282,12 +282,16 @@ export function mountProductCatalog(root, tool) {
       const total = idx.totalProducts || 0;
       const cats = idx.categories || {};
       const catSelect = $(`cat`);
-      const keys = Object.keys(cats).sort((a, b) => a.localeCompare(b));
+      const keys = Object.keys(cats).sort((a, b) => (cats[b] || 0) - (cats[a] || 0) || a.localeCompare(b));
+      // Keep category dropdown snappy even with huge category maps.
+      const topCats = keys.slice(0, 80);
       catSelect.innerHTML =
         '<option value="">All categories</option>' +
-        keys.map(c => `<option value="${esc(c)}">${esc(c)} (${cats[c]})</option>`).join('');
+        topCats.map(c => `<option value="${esc(c)}">${esc(c)} (${cats[c]})</option>`).join('');
       const when = idx.lastIndexedAt ? ` · updated ${esc(new Date(idx.lastIndexedAt).toLocaleDateString())}` : '';
-      $(`progress`).innerHTML = `<b>${esc(total)}</b> products in snapshot${when}`;
+      const bytes = idx.publishedBytes;
+      const sizeNote = bytes ? ` · ${(bytes / (1024 * 1024)).toFixed(1)} MB shards` : '';
+      $(`progress`).innerHTML = `<b>${esc(total)}</b> products in snapshot${when}${sizeNote}`;
       const sources = (src.ok ? src.sources : idx.sources) || [];
       const srcList = Array.isArray(sources)
         ? sources.map(s => ({ name: s.name || s.id, count: s.count })).filter(s => s.name)
