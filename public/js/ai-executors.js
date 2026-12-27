@@ -5,10 +5,12 @@
  * Failures return `{ ok:false, summary }` — never a fabricated success.
  * Happy path does not require `/api/ai`.
  */
-import { loadPdfLib as loadPdfLibBrowser, loadPdfJs as loadPdfJsBrowser, downloadBlob, downloadText } from './kit.js';
+import { loadPdfLib as loadPdfLibBrowser, loadPdfJs as loadPdfJsBrowser, downloadBlob, downloadText, parseCsv, toCsv } from './kit.js';
 import { draftToolSpec, normalizeRequest, PDF_RUNNABLE_OPS, pdfOpFor } from './planner.js';
 import { runTool } from './toolbus.js';
 import { createPresentation } from './presentation-tool.js';
+import { buildCommercialPdf, parseLineItems, parseKeyValues } from './business-docs.js';
+import { keyPoints, makeFlashcards, renderStudyGuide, summariseLongText } from './note-tools.js';
 
 function ok(summary, extra = {}) { return { ok: true, summary, ...extra }; }
 function fail(summary, extra = {}) { return { ok: false, summary, error: summary, ...extra }; }
@@ -31,7 +33,8 @@ async function loadPdfJs() {
 }
 
 export function triggerDownload(blob, name) {
-  downloadBlob(blob, name);
+  if (typeof document === 'undefined') return;
+  try { downloadBlob(blob, name); } catch { /* Node / headless */ }
 }
 
 export function canExecute(executor) {
@@ -861,6 +864,354 @@ async function runNewTool(step) {
   return ok(`Private tool draft: ${spec.title}`, { spec, private: true });
 }
 
+/* ------------------------------------------------------------------ *
+ * Skills — real file/text outputs for AI Mode skill packs
+ * ------------------------------------------------------------------ */
+
+function bodyFromPrompt(prompt) {
+  const raw = String(prompt || '').replace(/\r\n/g, '\n');
+  const parts = raw.split(/\n\s*\n/);
+  if (parts.length >= 2) return parts.slice(1).join('\n\n').trim();
+  const dash = raw.match(/(?:^|\n)---+\s*\n([\s\S]+)$/);
+  if (dash?.[1]?.trim()) return dash[1].trim();
+  return extractPromptContent(raw);
+}
+
+async function runStudyNotes(step) {
+  const prior = textOf(step);
+  const fromPrompt = bodyFromPrompt(step.ctx?.prompt || '');
+  const text = (prior || fromPrompt || '').trim();
+  if (!text) {
+    return fail('Attach a PDF/text file, paste notes after a blank line, or name a topic so research can run first.');
+  }
+  const topic = String(step.params?.topic || step.ctx?.plan?.request?.topic || 'Study notes').slice(0, 120);
+  const guide = renderStudyGuide(text);
+  const points = keyPoints(text, 8);
+  const cards = makeFlashcards(text, 12);
+  const body = [
+    `# ${topic}`,
+    '',
+    guide,
+    '',
+    '## Key points',
+    ...points.map((p, i) => `${i + 1}. ${p.text || p}`),
+    '',
+    '## Flashcards',
+    ...cards.map((c, i) => `**Q${i + 1}.** ${c.q}\n**A.** ${c.a}`),
+    '',
+    '_Generated on this device. Check facts before you rely on them._'
+  ].join('\n');
+  return ok(`Study notes ready — ${points.length} points, ${cards.length} flashcards`, { text: body });
+}
+
+function parseResumeSections(text) {
+  const kv = parseKeyValues(text);
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const name = kv.name || kv['full name'] || lines[0] || 'Resume';
+  const sections = { summary: '', experience: [], education: [], skills: '', contact: '' };
+  let current = 'summary';
+  for (const line of lines.slice(kv.name || kv['full name'] ? 0 : 1)) {
+    const lower = line.toLowerCase();
+    if (/^(summary|profile|objective)\s*:/.test(lower)) {
+      current = 'summary';
+      sections.summary = line.replace(/^[^:]+:\s*/, '');
+      continue;
+    }
+    if (/^(experience|work|employment)\s*:/.test(lower)) {
+      current = 'experience';
+      const rest = line.replace(/^[^:]+:\s*/, '');
+      if (rest) sections.experience.push(rest);
+      continue;
+    }
+    if (/^(education|school|degree)\s*:/.test(lower)) {
+      current = 'education';
+      const rest = line.replace(/^[^:]+:\s*/, '');
+      if (rest) sections.education.push(rest);
+      continue;
+    }
+    if (/^(skills|skill)\s*:/.test(lower)) {
+      current = 'skills';
+      sections.skills = line.replace(/^[^:]+:\s*/, '');
+      continue;
+    }
+    if (/^(email|phone|location|contact|linkedin)\s*:/.test(lower)) {
+      sections.contact += (sections.contact ? ' · ' : '') + line;
+      continue;
+    }
+    if (current === 'experience') sections.experience.push(line);
+    else if (current === 'education') sections.education.push(line);
+    else if (current === 'skills') sections.skills += (sections.skills ? ', ' : '') + line;
+    else if (!sections.summary) sections.summary = line;
+    else sections.summary += ' ' + line;
+  }
+  if (kv.summary) sections.summary = kv.summary;
+  if (kv.skills) sections.skills = kv.skills;
+  if (kv.experience) sections.experience = [kv.experience, ...sections.experience];
+  if (kv.education) sections.education = [kv.education, ...sections.education];
+  return { name: String(name).slice(0, 80), ...sections, contact: sections.contact || [kv.email, kv.phone, kv.location].filter(Boolean).join(' · ') };
+}
+
+async function runResumePdf(step) {
+  const prior = textOf(step);
+  const body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || '').trim();
+  if (!body) return fail('Paste resume content after a blank line (Name, Summary, Experience, Skills), or attach a text file.');
+  try {
+    const parsed = parseResumeSections(body);
+    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const page = doc.addPage([595.28, 841.89]);
+    const margin = 48;
+    let y = 841.89 - margin;
+    const ink = rgb(0.1, 0.12, 0.11);
+    const muted = rgb(0.37, 0.4, 0.37);
+    const draw = (t, f = font, size = 11, color = ink) => {
+      const line = String(t || '').slice(0, 95);
+      if (y < margin + size) return;
+      page.drawText(line, { x: margin, y, size, font: f, color });
+      y -= size + 5;
+    };
+    draw(parsed.name, bold, 18);
+    if (parsed.contact) draw(parsed.contact, font, 9, muted);
+    y -= 6;
+    const section = (title, lines) => {
+      if (!lines || (Array.isArray(lines) ? !lines.length : !String(lines).trim())) return;
+      draw(title.toUpperCase(), bold, 11, muted);
+      page.drawLine({ start: { x: margin, y: y + 8 }, end: { x: 595.28 - margin, y: y + 8 }, thickness: 0.5, color: rgb(0.7, 0.72, 0.7) });
+      y -= 4;
+      for (const line of (Array.isArray(lines) ? lines : [lines])) draw(line);
+      y -= 6;
+    };
+    section('Summary', parsed.summary);
+    section('Experience', parsed.experience);
+    section('Education', parsed.education);
+    section('Skills', parsed.skills);
+    const bytes = await doc.save();
+    const name = `megaplan-resume-${stamp()}.pdf`;
+    triggerDownload(new Blob([bytes], { type: 'application/pdf' }), name);
+    return ok(`Resume PDF saved as ${name}`, {
+      artifact: { name, size: bytes.byteLength || bytes.length, kind: 'pdf', bytes },
+      text: `${parsed.name}\n${parsed.summary}`
+    });
+  } catch (err) {
+    return fail(`Resume PDF failed: ${err?.message || 'could not build'}`);
+  }
+}
+
+async function runInvoicePdf(step) {
+  const prior = textOf(step);
+  const body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || step.ctx?.prompt || '').trim();
+  if (!body) return fail('Add line items as Description | Qty | Rate (one per line), after a blank line or in a text file.');
+  try {
+    let items;
+    try {
+      items = parseLineItems(body);
+    } catch {
+      items = parseLineItems(bodyFromPrompt(step.ctx?.prompt || '') || body);
+    }
+    if (!items.length) return fail('No line items found. Use: Description | Qty | Rate');
+    const kv = parseKeyValues(body);
+    const pdfLib = await loadPdfLib();
+    const result = await buildCommercialPdf({
+      kind: /\bquot/i.test(step.ctx?.prompt || '') ? 'Quotation' : 'Invoice',
+      company: kv.company || kv.from || 'MegaPLAN Invoice',
+      billTo: kv['bill to'] || kv.client || kv.to || '',
+      docNo: kv.invoice || kv.number || kv.no || `INV-${stamp()}`,
+      docDate: kv.date || new Date().toISOString().slice(0, 10),
+      currency: kv.currency || 'INR',
+      gstPercent: Number(kv.gst || kv.tax || 0) || 0,
+      notes: kv.notes || '',
+      items,
+      pdfLib
+    });
+    const name = `megaplan-invoice-${stamp()}.pdf`;
+    triggerDownload(new Blob([result.bytes], { type: 'application/pdf' }), name);
+    return ok(`Invoice PDF saved as ${name} (total ${result.total.toFixed(2)})`, {
+      artifact: { name, size: result.bytes.byteLength || result.bytes.length, kind: 'pdf', bytes: result.bytes },
+      text: items.map(i => `${i.desc} × ${i.qty} @ ${i.rate} = ${i.amount}`).join('\n') + `\nTotal: ${result.total.toFixed(2)}`
+    });
+  } catch (err) {
+    return fail(`Invoice PDF failed: ${err?.message || 'could not build'}`);
+  }
+}
+
+function analyzeCsvText(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) throw Error('CSV is empty.');
+  const headers = rows[0].map((h, i) => String(h || `col_${i + 1}`).trim() || `col_${i + 1}`);
+  const data = rows.slice(1).filter(r => r.some(c => String(c || '').trim()));
+  const cols = headers.map((h, i) => {
+    const vals = data.map(r => r[i] ?? '');
+    const nums = vals.map(v => Number(String(v).replace(/[,$₹]/g, ''))).filter(n => Number.isFinite(n));
+    const empty = vals.filter(v => !String(v).trim()).length;
+    const unique = new Set(vals.map(v => String(v).trim()).filter(Boolean)).size;
+    const col = { name: h, rows: vals.length, empty, unique };
+    if (nums.length >= Math.max(1, Math.floor(vals.length * 0.5))) {
+      const sorted = [...nums].sort((a, b) => a - b);
+      col.numeric = true;
+      col.min = sorted[0];
+      col.max = sorted[sorted.length - 1];
+      col.mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+      col.count = nums.length;
+    }
+    return col;
+  });
+  const cleaned = [headers, ...data.map(r => headers.map((_, i) => String(r[i] ?? '').trim()))];
+  return { headers, rowCount: data.length, cols, cleaned };
+}
+
+async function runCsvAnalyze(step) {
+  const prior = textOf(step);
+  let text = prior;
+  if (!text.trim()) {
+    const resolved = await resolveToolContent(step, step.ctx || {});
+    text = resolved.text;
+  }
+  if (!text.trim()) return fail('Attach a CSV/TSV file or paste table text after a blank line.');
+  try {
+    const report = analyzeCsvText(text);
+    const lines = [
+      `# CSV analysis`,
+      '',
+      `${report.rowCount} data row(s), ${report.headers.length} column(s).`,
+      '',
+      '| Column | Non-empty unique | Empty | Stats |',
+      '| --- | ---: | ---: | --- |',
+      ...report.cols.map(c => {
+        const stats = c.numeric
+          ? `n=${c.count}; min=${c.min}; max=${c.max}; mean=${Number(c.mean.toFixed(4))}`
+          : 'text';
+        return `| ${c.name} | ${c.unique} | ${c.empty} | ${stats} |`;
+      }),
+      '',
+      '_No values were invented. Cleaned CSV is attached for download._'
+    ];
+    const csvOut = toCsv(report.cleaned);
+    const name = `megaplan-csv-clean-${stamp()}.csv`;
+    if (typeof document !== 'undefined') {
+      triggerDownload(new Blob([csvOut], { type: 'text/csv;charset=utf-8' }), name);
+    }
+    return ok(`Analyzed ${report.rowCount} rows × ${report.headers.length} columns`, {
+      text: lines.join('\n'),
+      artifact: { name, size: csvOut.length, kind: 'csv', text: csvOut },
+      analysis: report
+    });
+  } catch (err) {
+    return fail(`CSV analysis failed: ${err?.message || 'unreadable table'}`);
+  }
+}
+
+function parseImageEditOps(prompt) {
+  const p = String(prompt || '').toLowerCase();
+  const ops = { grayscale: false, rotate: 0, maxWidth: null, maxHeight: null };
+  if (/\b(gr[ae]yscale|black and white|b\/w)\b/.test(p)) ops.grayscale = true;
+  const rot = p.match(/\brotate\s*(-?\d+)\s*(?:deg|degrees?)?\b/);
+  if (rot) ops.rotate = Number(rot[1]) || 0;
+  else if (/\brotate\s*(?:left|ccw)\b/.test(p)) ops.rotate = -90;
+  else if (/\brotate\s*(?:right|cw)\b/.test(p)) ops.rotate = 90;
+  const w = p.match(/\b(?:resize|width|wide|to)\s*(\d{2,5})\s*(?:px|pixels?)?\b/);
+  if (w) ops.maxWidth = Number(w[1]);
+  const h = p.match(/\bheight\s*(\d{2,5})\s*(?:px|pixels?)?\b/);
+  if (h) ops.maxHeight = Number(h[1]);
+  if (!ops.grayscale && !ops.rotate && !ops.maxWidth && !ops.maxHeight) {
+    ops.maxWidth = 1200; // sensible default edit
+  }
+  return ops;
+}
+
+async function runImageEdit(step) {
+  if (typeof document === 'undefined') {
+    return fail('Image editing needs a browser canvas.');
+  }
+  const files = (step.ctx?.files || [])
+    .map(rawFile)
+    .filter(f => f && (/^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || '')));
+  if (!files.length) return fail('Attach an image to edit.');
+  const file = files[0];
+  const ops = parseImageEditOps(step.ctx?.prompt || '');
+  try {
+    const bitmap = await createImageBitmap(file);
+    let w = bitmap.width;
+    let h = bitmap.height;
+    if (ops.maxWidth && w > ops.maxWidth) {
+      h = Math.round(h * (ops.maxWidth / w));
+      w = ops.maxWidth;
+    }
+    if (ops.maxHeight && h > ops.maxHeight) {
+      w = Math.round(w * (ops.maxHeight / h));
+      h = ops.maxHeight;
+    }
+    const rot = ((ops.rotate % 360) + 360) % 360;
+    const swap = rot === 90 || rot === 270;
+    const canvas = document.createElement('canvas');
+    canvas.width = swap ? h : w;
+    canvas.height = swap ? w : h;
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    if (rot === 90) { ctx.translate(canvas.width, 0); ctx.rotate(Math.PI / 2); }
+    else if (rot === 180) { ctx.translate(canvas.width, canvas.height); ctx.rotate(Math.PI); }
+    else if (rot === 270) { ctx.translate(0, canvas.height); ctx.rotate(-Math.PI / 2); }
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    ctx.restore();
+    if (ops.grayscale) {
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        d[i] = d[i + 1] = d[i + 2] = g;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(b => (b ? resolve(b) : reject(Error('Could not encode image'))), 'image/png');
+    });
+    const name = `megaplan-image-${stamp()}.png`;
+    triggerDownload(blob, name);
+    const bits = [
+      ops.maxWidth || ops.maxHeight ? `resized to ${canvas.width}×${canvas.height}` : null,
+      ops.rotate ? `rotated ${ops.rotate}°` : null,
+      ops.grayscale ? 'grayscale' : null
+    ].filter(Boolean).join(', ');
+    return ok(`Edited ${file.name || 'image'} (${bits || 'exported'}). Saved ${name}`, {
+      artifact: { name, size: blob.size, kind: 'image' },
+      text: `${file.name}: ${bits || 'exported PNG'}`
+    });
+  } catch (err) {
+    return fail(`Image edit failed: ${err?.message || 'unsupported image'}`);
+  }
+}
+
+function runResearchSummary(step) {
+  const text = textOf(step);
+  if (!text.trim()) return fail('No research text was gathered. Name a topic Wikipedia can look up.');
+  const topic = String(step.params?.topic || step.params?.query || step.ctx?.plan?.request?.topic || 'Topic').slice(0, 120);
+  const points = keyPoints(text, 8);
+  const packed = summariseLongText(text);
+  const summary = (packed?.keyPoints || []).slice(0, 4).join(' ') || points.slice(0, 4).map(p => p.text || p).join(' ');
+  const sources = [];
+  for (const r of Object.values(step.ctx?.results || {})) {
+    for (const it of r?.items || []) {
+      if (it?.url || it?.title) sources.push(`- [${it.title || 'Source'}](${it.url || ''}) — ${it.source || 'open source'}`);
+    }
+    if (r?.article?.url) sources.push(`- [${r.article.title || topic}](${r.article.url}) — Wikipedia`);
+  }
+  const body = [
+    `# Research summary: ${topic}`,
+    '',
+    summary || '(No dense sentences found in the extract.)',
+    '',
+    '## Key points',
+    ...(points.length ? points.map((p, i) => `${i + 1}. ${p.text || p}`) : ['1. (No dense sentences found in the extract.)']),
+    '',
+    '## Sources',
+    ...(sources.length ? [...new Set(sources)] : ['- Wikipedia extract used for this summary.']),
+    '',
+    `_Retrieved ${new Date().toISOString().slice(0, 10)}. Public encyclopedia text only — verify before publishing._`
+  ].join('\n');
+  return ok(`Summary ready for “${topic}”`, { text: body });
+}
+
 export function buildBatchesLocally({ paper = '', textbook = '', mode = 'batch', batchSize = 5, topic = '' } = {}) {
   const qRe = /(?:^|\n)\s*(?:Q(?:uestion)?\s*)?(\d+)[.)]\s*([^\n]+)/gi;
   const questions = [];
@@ -920,7 +1271,13 @@ const EXECUTORS = {
   'article-pdf': runArticlePdf,
   toolbus: runToolbus,
   'pdf-ops': runPdfOps,
-  'new-tool': runNewTool
+  'new-tool': runNewTool,
+  'study-notes': runStudyNotes,
+  'resume-pdf': runResumePdf,
+  'invoice-pdf': runInvoicePdf,
+  'csv-analyze': runCsvAnalyze,
+  'image-edit': runImageEdit,
+  'research-summary': runResearchSummary
 };
 
 EXECUTOR_NAMES.push(...Object.keys(EXECUTORS));

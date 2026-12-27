@@ -12,6 +12,9 @@ import {
 import {
   runStep, canExecute, triggerDownload, buildBatchesLocally, batchToMarkdown, countWords
 } from './ai-executors.js';
+import {
+  listSkills, loadSkills, planWithSkills, getSkill
+} from './skills.js';
 
 const LS_SESSION = 'mp-ai-mode-session';
 const LS_HISTORY = 'mp-ai-mode-history';
@@ -59,11 +62,12 @@ function savePrivate(code, list) {
 }
 
 const EXAMPLES = [
+  'Make a PPT on solar energy',
   'Merge these PDFs',
-  'Count words in this',
-  'Read text from this image',
-  'YouTube transcript for this link',
-  'Notes from this PDF for NotebookLM'
+  'Study notes on photosynthesis',
+  'Invoice for 3 items\n\nWidget | 2 | 100\nCable | 1 | 50',
+  'Research summary of the Kerala backwaters',
+  'Count words in this'
 ];
 
 export function mountAIMode(root, tool) {
@@ -103,13 +107,19 @@ export function mountAIMode(root, tool) {
 
         <div class="panel">
           <b>Request</b>
-          <textarea id="${id}-prompt" class="input-area" rows="4" placeholder="Merge these PDFs&#10;Count words in this&#10;Read text from this image"></textarea>
+          <textarea id="${id}-prompt" class="input-area" rows="4" placeholder="Make a PPT on solar energy&#10;Merge these PDFs&#10;Study notes on photosynthesis"></textarea>
           <div class="field-row" style="margin-top:8px">
+            <select id="${id}-skill" class="sel" aria-label="Skill">
+              <option value="auto">Skill: Auto</option>
+              <option value="none">Skill: Off (universal planner)</option>
+            </select>
             <select id="${id}-mode" class="sel" aria-label="Study mode">
               <option value="auto">Auto</option>
               <option value="batch">One prompt for all questions</option>
               <option value="per">One prompt per question</option>
             </select>
+          </div>
+          <div class="field-row" style="margin-top:8px">
             <select id="${id}-target" class="sel" aria-label="Output target">
               <option value="file">Download here</option>
               <option value="gemini">Copy prompt for Google AI Studio</option>
@@ -118,6 +128,7 @@ export function mountAIMode(root, tool) {
               <option value="local">On this device only</option>
             </select>
           </div>
+          <div class="chip-row" id="${id}-skill-chips" style="margin-top:8px"></div>
           <div class="chip-row" id="${id}-examples" style="margin-top:8px"></div>
           <div class="button-row">
             <button type="button" class="btn primary" id="${id}-run">Run</button>
@@ -219,11 +230,12 @@ export function mountAIMode(root, tool) {
     .aim-bubble.user { align-self: flex-end; background: var(--chrome-2); color: var(--paper); }
     .aim-bubble.agent { align-self: flex-start; background: var(--paper-2); border: 1px solid var(--line); color: var(--ink); }
     .aim-bubble.tool { align-self: flex-start; background: var(--chrome); color: var(--paper); font-family: var(--mono); font-size: 12px; }
-    .aim-ex {
+    .aim-ex, .aim-skill {
       border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 6px 10px;
       font-size: 12px; cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center;
     }
-    .aim-ex:hover { border-color: var(--accent); color: var(--accent); }
+    .aim-ex:hover, .aim-skill:hover { border-color: var(--accent); color: var(--accent); }
+    .aim-skill.is-on { border-color: var(--accent); color: var(--accent); background: var(--paper-2); }
     .hidden { display: none !important; }
     @media (max-width: 840px) {
       .aim-layout { grid-template-columns: 1fr; }
@@ -372,12 +384,13 @@ export function mountAIMode(root, tool) {
     const promptEl = $('prompt');
     const modeEl = $('mode');
     const targetEl = $('target');
+    const skillEl = $('skill');
     if (!promptEl || !modeEl || !targetEl) {
       return {
         prompt: '',
         files: state.files.map(f => ({ name: f.name, size: f.size, type: f.type })),
         links: state.links.slice(),
-        options: { mode: 'auto', target: 'local', hasKey: false, includeImages: true },
+        options: { mode: 'auto', target: 'local', skillId: 'auto', hasKey: false, includeImages: true },
         tools: state.tools,
         index: state.index || undefined
       };
@@ -389,12 +402,41 @@ export function mountAIMode(root, tool) {
       options: {
         mode: modeEl.value,
         target: targetEl.value,
+        skillId: skillEl?.value || 'auto',
         hasKey: false,
         includeImages: true
       },
       tools: state.tools,
       index: state.index || undefined
     };
+  }
+
+  function fillSkillControls() {
+    const skillEl = $('skill');
+    const chips = $('skill-chips');
+    if (!skillEl || !chips) return;
+    const current = skillEl.value || 'auto';
+    const skills = listSkills();
+    skillEl.innerHTML = [
+      '<option value="auto">Skill: Auto</option>',
+      '<option value="none">Skill: Off (universal planner)</option>',
+      ...skills.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`)
+    ].join('');
+    skillEl.value = skills.some(s => s.id === current) || current === 'none' || current === 'auto' ? current : 'auto';
+    chips.innerHTML = skills.map(s =>
+      `<button type="button" class="aim-skill${skillEl.value === s.id ? ' is-on' : ''}" data-skill="${esc(s.id)}" title="${esc(s.summary)}">${esc(s.title)}</button>`
+    ).join('');
+    chips.querySelectorAll('[data-skill]').forEach(b => {
+      b.onclick = () => {
+        skillEl.value = b.dataset.skill;
+        const skill = getSkill(b.dataset.skill);
+        if (skill?.examples?.[0] && !$('prompt').value.trim()) {
+          $('prompt').value = skill.examples[0];
+        }
+        fillSkillControls();
+        refreshPlan();
+      };
+    });
   }
 
   function refreshPlan() {
@@ -406,12 +448,12 @@ export function mountAIMode(root, tool) {
     }
     if (!req.prompt && !req.files.length && !req.links.length) {
       state.plan = null;
-      planSummary.textContent = 'Enter a request to preview steps.';
+      planSummary.textContent = 'Enter a request or pick a skill to preview steps.';
       stepsEl.innerHTML = '<p class="muted">No steps yet.</p>';
       return;
     }
     try {
-      state.plan = planRequest(req);
+      state.plan = planWithSkills(req) || planRequest(req);
     } catch (err) {
       state.plan = null;
       planSummary.textContent = String(err?.message || err);
@@ -419,9 +461,12 @@ export function mountAIMode(root, tool) {
     }
     const auto = state.plan.steps.filter(s => s.auto).length;
     const open = state.plan.steps.filter(s => s.action === 'open').length;
+    const skillBit = state.plan.skill
+      ? ` · skill <b>${esc(state.plan.skill.title)}</b>`
+      : '';
     planSummary.innerHTML =
       `<b>${state.plan.steps.length}</b> step${state.plan.steps.length === 1 ? '' : 's'} · ` +
-      `<b>${auto}</b> run here${open ? ` · <b>${open}</b> open a tool` : ''} · ` +
+      `<b>${auto}</b> run here${open ? ` · <b>${open}</b> open a tool` : ''}${skillBit} · ` +
       esc(state.plan.summary);
     renderSteps(state.plan.steps.map(s => ({ ...s, state: 'pending', result: null })), state.plan);
   }
@@ -658,6 +703,7 @@ export function mountAIMode(root, tool) {
   $('stop').onclick = () => { state.abort = true; toast('Stopping…'); };
   $('mode').onchange = refreshPlan;
   $('target').onchange = refreshPlan;
+  $('skill').onchange = () => { fillSkillControls(); refreshPlan(); };
   $('prompt').addEventListener('input', () => {
     clearTimeout(state._planTimer);
     state._planTimer = setTimeout(refreshPlan, 220);
@@ -702,14 +748,24 @@ export function mountAIMode(root, tool) {
         localStorage.setItem('mp-tools-list', JSON.stringify(j.slice(0, 700)));
       }
     } catch { /* keep cache */ }
+    await loadSkills();
+    fillSkillControls();
     state.index = buildIndex(state.tools);
-    planSummary.textContent = `${state.tools.length} tools loaded.`;
+    planSummary.textContent = `${state.tools.length} tools · ${listSkills().length} skills loaded.`;
     refreshPlan();
   }
 
-  addBubble('agent', `Session ${sessionCode}. Attach files or a link, write the request, press Run.`);
+  addBubble('agent', `Session ${sessionCode}. Pick a skill or write a request, attach files if needed, press Run.`);
+  try {
+    const prefill = sessionStorage.getItem('mp-aim-prefill');
+    if (prefill) {
+      sessionStorage.removeItem('mp-aim-prefill');
+      $('prompt').value = prefill;
+    }
+  } catch { /* ignore */ }
   renderPrivate();
   renderFiles();
+  fillSkillControls();
   loadTools();
 }
 

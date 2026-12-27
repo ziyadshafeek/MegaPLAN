@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "skills": [
+    {
+      "id": "presentation",
+      "title": "Presentation (PPT)",
+      "summary": "Research a topic from Wikipedia and download a PowerPoint with sources.",
+      "when": {
+        "any": ["ppt", "pptx", "powerpoint", "presentation", "slide deck", "slides", "slide"],
+        "verbs": ["make", "create", "build", "generate", "prepare", "need", "want", "give", "download"],
+        "score": 12
+      },
+      "steps": [
+        { "executor": "research", "title": "Search Wikipedia and open sources", "stage": "gather", "fromTopic": true },
+        { "executor": "article", "title": "Fetch article text", "stage": "gather", "fromTopic": true },
+        { "executor": "presentation", "title": "Create the .pptx", "stage": "output", "fromTopic": true }
+      ],
+      "tools": ["presentation-creator"],
+      "output": { "kind": "file", "ext": "pptx" },
+      "sources": ["wikipedia"],
+      "examples": ["Make a PPT on solar energy", "Create a 5-slide presentation about Kerala"]
+    },
+    {
+      "id": "pdf-process",
+      "title": "PDF processing",
+      "summary": "Merge, split, compress, rotate, or extract text from attached PDFs.",
+      "when": {
+        "any": ["pdf", "pdfs", "merge pdf", "split pdf", "compress pdf", "rotate pdf"],
+        "verbs": ["merge", "split", "compress", "rotate", "extract", "combine", "join", "read"],
+        "needsFiles": ["pdf"],
+        "score": 10
+      },
+      "steps": [
+        { "executor": "pdf-skill", "title": "Run PDF job", "stage": "transform" }
+      ],
+      "tools": ["merge-pdfs", "split-pdf", "compress-pdf", "pdf-to-text"],
+      "output": { "kind": "file", "ext": "pdf" },
+      "sources": [],
+      "examples": ["Merge these PDFs", "Extract text from this PDF"]
+    },
+    {
+      "id": "study-notes",
+      "title": "Study notes",
+      "summary": "Turn a topic, PDF, or pasted text into structured study notes and flashcards.",
+      "when": {
+        "any": ["study notes", "study guide", "flashcards", "revision notes", "lecture notes", "notes on", "notes from"],
+        "verbs": ["make", "create", "generate", "write", "prepare", "summarise", "summarize"],
+        "score": 9
+      },
+      "steps": [
+        { "executor": "research", "title": "Gather open sources when needed", "stage": "gather", "fromTopic": true, "optionalWhenFiles": true },
+        { "executor": "file-read", "title": "Read attached text", "stage": "gather", "whenFiles": ["text", "csv", "json"] },
+        { "executor": "pdf-read", "title": "Read attached PDF", "stage": "gather", "whenFiles": ["pdf"] },
+        { "executor": "study-notes", "title": "Build study notes", "stage": "output" }
+      ],
+      "tools": ["study-guide-maker", "agentic-pdf-splitter"],
+      "output": { "kind": "text", "ext": "md" },
+      "sources": ["wikipedia"],
+      "examples": ["Study notes on photosynthesis", "Flashcards from this PDF"]
+    },
+    {
+      "id": "resume",
+      "title": "Resume / CV",
+      "summary": "Turn pasted experience into a clean one-page resume PDF.",
+      "when": {
+        "any": ["resume", "cv", "curriculum vitae", "résumé"],
+        "verbs": ["make", "create", "build", "generate", "write", "draft", "prepare"],
+        "score": 11
+      },
+      "steps": [
+        { "executor": "file-read", "title": "Read attached draft", "stage": "gather", "whenFiles": ["text"] },
+        { "executor": "resume-pdf", "title": "Build resume PDF", "stage": "output" }
+      ],
+      "tools": [],
+      "output": { "kind": "file", "ext": "pdf" },
+      "sources": [],
+      "examples": [
+        "Make a resume\n\nName: Ada Lovelace\nSummary: Analyst\nExperience: Engine Co — Engineer (1833–1852)\nSkills: Math, notation"
+      ]
+    },
+    {
+      "id": "invoice",
+      "title": "Invoice",
+      "summary": "Build an invoice PDF from line items (Description | Qty | Rate).",
+      "when": {
+        "any": ["invoice", "bill", "quotation", "quote", "proforma"],
+        "verbs": ["make", "create", "build", "generate", "prepare", "write"],
+        "score": 11
+      },
+      "steps": [
+        { "executor": "file-read", "title": "Read attached items", "stage": "gather", "whenFiles": ["text", "csv"] },
+        { "executor": "invoice-pdf", "title": "Build invoice PDF", "stage": "output" }
+      ],
+      "tools": ["invoice-maker", "invoice-pdf-maker"],
+      "output": { "kind": "file", "ext": "pdf" },
+      "sources": [],
+      "examples": ["Invoice for 3 items\n\nWidget | 2 | 100\nCable | 1 | 50"]
+    },
+    {
+      "id": "csv-analyze",
+      "title": "CSV / data analysis",
+      "summary": "Profile a CSV: columns, row counts, numeric stats, and a cleaned download.",
+      "when": {
+        "any": ["csv", "tsv", "spreadsheet", "analyze data", "analyse data", "data analysis", "column stats"],
+        "verbs": ["analyze", "analyse", "profile", "summarise", "summarize", "clean", "inspect"],
+        "needsFiles": ["csv", "sheet", "json"],
+        "score": 10
+      },
+      "steps": [
+        { "executor": "file-read", "title": "Read the data file", "stage": "gather", "whenFiles": ["csv", "sheet", "json", "text"] },
+        { "executor": "csv-analyze", "title": "Analyze columns and stats", "stage": "output" }
+      ],
+      "tools": ["csv-previewer", "csv-cleaner", "csv-to-json"],
+      "output": { "kind": "text", "ext": "md" },
+      "sources": [],
+      "examples": ["Analyze this CSV", "Clean and summarize the spreadsheet"]
+    },
+    {
+      "id": "image-edit",
+      "title": "Image editing",
+      "summary": "Resize, rotate, or grayscale an attached image and download the result.",
+      "when": {
+        "any": ["image", "photo", "picture", "jpg", "jpeg", "png", "webp", "resize", "crop", "grayscale", "greyscale", "rotate image"],
+        "verbs": ["resize", "rotate", "crop", "compress", "convert", "edit", "make"],
+        "needsFiles": ["image"],
+        "score": 9
+      },
+      "steps": [
+        { "executor": "image-edit", "title": "Edit the image", "stage": "output" }
+      ],
+      "tools": ["image-resizer", "image-cropper", "image-compressor"],
+      "output": { "kind": "file", "ext": "png" },
+      "sources": [],
+      "examples": ["Resize this image to 800px wide", "Grayscale this photo"]
+    },
+    {
+      "id": "research-summary",
+      "title": "Research summary",
+      "summary": "Look up a topic on Wikipedia and return a sourced summary.",
+      "when": {
+        "any": ["research", "summarise", "summarize", "summary of", "tell me about", "what is", "who is", "wikipedia", "report on", "brief on"],
+        "verbs": ["research", "summarise", "summarize", "explain", "find", "look up"],
+        "score": 8
+      },
+      "steps": [
+        { "executor": "research", "title": "Search Wikipedia", "stage": "gather", "fromTopic": true },
+        { "executor": "article", "title": "Fetch full extract", "stage": "gather", "fromTopic": true },
+        { "executor": "research-summary", "title": "Write sourced summary", "stage": "output" }
+      ],
+      "tools": [],
+      "output": { "kind": "text", "ext": "md" },
+      "sources": ["wikipedia"],
+      "examples": ["Research summary of the Kerala backwaters", "Summarize photosynthesis from Wikipedia"]
+    }
+  ]
+}

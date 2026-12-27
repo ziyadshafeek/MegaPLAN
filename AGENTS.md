@@ -57,7 +57,9 @@ public/js/pdf-engine.js    PDF studio (thumbs, n-up, booklet, fill, OCR via tess
 public/js/pdf-ops.js       PDF algorithms used by the studio
 public/js/audio-studio.js  Audacity-like multi-track DAW (waveform, mix, MP3 via lamejs, IndexedDB autosave)
 public/js/youtube-tools.js YouTube Transcript (timedtext + Piped fallback), Playlist Lister, Chapter Generator
-public/js/ai-mode.js       AI Mode — combine tools, 4-digit session, private tools, prompts for Gemini 1M / NotebookLM
+public/js/ai-mode.js       AI Mode — combine tools, skills picker, 4-digit session, private tools, prompts for Gemini 1M / NotebookLM
+public/js/skills.js        Reusable AI skill packs (PPT, PDF, notes, resume, invoice, CSV, image, research)
+public/data/skills.json    Skill registry (when / steps / tools / output) — append to add a skill
 public/js/agentic-pdf.js   Agentic PDF Splitter + Question Paper to Notes (OCR, detect Qs/chapters, batch, prompt gen)
 public/agent/              Wiki Agent (Codex-style) + Self Agent
 lib/nvidia.js          server-only provider client (defaults to z-ai/glm-5.3-flash)
