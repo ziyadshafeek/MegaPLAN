@@ -7,6 +7,7 @@
  */
 import { esc, byok, saveByok } from '../js/kit.js';
 import { evaluateExpression, validateApiBlock } from './expression.js';
+import { skillPromptHints, loadSkills } from '../js/skills.js';
 
 const OPS = new Set(['percentage', 'discount', 'tip', 'gst', 'bmi', 'markup', 'margin', 'profit', 'break-even']);
 const BLOCKS = ['hero', 'text', 'markdown', 'list', 'table', 'note', 'tool-link', 'calculator', 'faq', 'api'];
@@ -153,6 +154,8 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
               <button class="btn ghost" type="button" data-fill="Discount calculator from price and percent.">New API</button>
               <button class="btn ghost" type="button" data-fill="Study page with outline, glossary, checklist, and FAQ.">Study page</button>
             </div>
+            <div class="chip-row" id="skill-hints" style="margin-top:8px"></div>
+            <p class="note" style="margin-top:6px">For PPT, invoices, CSV, and similar jobs, open AI Mode — it runs skill packs with real downloads.</p>
             <details class="premium">
               <summary>Operator publishing (optional)</summary>
               <input id="write-token" class="field" type="password" autocomplete="off" placeholder="Write token (this tab only)">
@@ -186,6 +189,25 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
   let spec = null;
   const cred = byok();
   if ($('byok-url')) { $('byok-url').value = cred.url; $('byok-model').value = cred.model; $('byok-key').value = cred.key; }
+
+  (async () => {
+    await loadSkills();
+    const hints = $('skill-hints');
+    if (!hints) return;
+    const items = skillPromptHints(5);
+    if (!items.length) return;
+    hints.innerHTML = items.map(h =>
+      `<button type="button" class="btn ghost" style="font-size:12px" data-skill-id="${esc(h.skillId)}">${esc(h.title)}</button>`
+    ).join('');
+    hints.querySelectorAll('[data-skill-id]').forEach(b => {
+      b.onclick = () => {
+        const hit = items.find(h => h.skillId === b.dataset.skillId);
+        sessionStorage.setItem('mp-aim-prefill', hit?.prompt || '');
+        history.pushState({}, '', '/tools/ai-mode');
+        window.dispatchEvent(new Event('popstate'));
+      };
+    });
+  })();
 
   function setBanner(text, kind = 'warn') {
     const el = $('status-banner');

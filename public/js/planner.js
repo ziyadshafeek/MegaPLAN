@@ -1033,7 +1033,13 @@ export const CAPABILITIES = {
   toolbus: { title: 'Run a MegaPLAN tool', stage: 'transform', executor: 'toolbus', output: 'text' },
   'pdf-ops': { title: 'PDF operation on your file', stage: 'transform', executor: 'pdf-ops', output: 'file' },
   'image-read': { title: 'Read text from images', stage: 'gather', executor: 'image-read', output: 'text' },
-  'new-tool': { title: 'Draft a private tool', stage: 'output', executor: 'new-tool', output: 'json' }
+  'new-tool': { title: 'Draft a private tool', stage: 'output', executor: 'new-tool', output: 'json' },
+  'study-notes': { title: 'Build study notes', stage: 'output', executor: 'study-notes', output: 'text' },
+  'resume-pdf': { title: 'Build resume PDF', stage: 'output', executor: 'resume-pdf', output: 'file' },
+  'invoice-pdf': { title: 'Build invoice PDF', stage: 'output', executor: 'invoice-pdf', output: 'file' },
+  'csv-analyze': { title: 'Analyze CSV data', stage: 'output', executor: 'csv-analyze', output: 'text' },
+  'image-edit': { title: 'Edit the image', stage: 'output', executor: 'image-edit', output: 'file' },
+  'research-summary': { title: 'Write sourced summary', stage: 'output', executor: 'research-summary', output: 'text' }
 };
 
 const STAGE_ORDER = { gather: 0, transform: 1, output: 2, assist: 3 };
@@ -1046,7 +1052,8 @@ export const IMPLEMENTED_EXECUTORS = [
   'research', 'article', 'web-read', 'youtube-transcript', 'youtube-playlist',
   'file-read', 'pdf-read', 'image-read', 'map-place', 'map-nearby', 'map-route', 'map-weather',
   'outline', 'combine', 'prompts', 'assistant', 'presentation', 'article-pdf',
-  'toolbus', 'pdf-ops', 'new-tool'
+  'toolbus', 'pdf-ops', 'new-tool',
+  'study-notes', 'resume-pdf', 'invoice-pdf', 'csv-analyze', 'image-edit', 'research-summary'
 ];
 
 /** Registry slug → PDF op AI Mode can run unattended with pdf-lib. */
