@@ -6,7 +6,7 @@ function mountCityDirectory(root, tool, type) {
   const body = mountShell(root, tool, `
     <div class="panel" style="padding:18px;max-width:1000px;margin:0 auto">
       <h2>${type === 'music' ? 'Music places' : 'Shops'} in Thiruvananthapuram</h2>
-      <p class="muted">A bounded OpenStreetMap node sample within ${type === 'music' ? '6.5' : '2.5'} km of central Trivandrum. These are ${type === 'music' ? 'music-related venues, clubs and stores—not Spotify songs' : 'mapped shops—not an inventory, product listing or endorsement'}. Only verified published records appear here; coverage and details may be incomplete.</p>
+      <p class="muted">Published OpenStreetMap sample within ${type === 'music' ? '6.5' : '2.5'} km of central Trivandrum (${type === 'music' ? 'venues and music shops — not songs' : 'mapped shops — not an inventory or endorsement'}). Only verified records; coverage may be incomplete.</p>
       <div id="${prefix}-status" class="note" aria-live="polite">Loading published snapshot…</div>
       <div id="${prefix}-job" class="note" aria-live="polite">Checking last collection attempt…</div>
       <div class="field-row" style="margin:12px 0"><input id="${prefix}-search" class="field" type="search" placeholder="Filter published ${type === 'music' ? 'music places' : 'shops'}" aria-label="Filter published listings"><button id="${prefix}-refresh" class="btn secondary">Refresh</button></div>
@@ -79,3 +79,9 @@ function mountCityDirectory(root, tool, type) {
 
 export const mountCityMusicDirectory = (root, tool) => mountCityDirectory(root, tool, 'music');
 export const mountCityShopDirectory = (root, tool) => mountCityDirectory(root, tool, 'shops');
+
+/** @param {Record<string, Function>} handlers */
+export function register(handlers) {
+  handlers['Trivandrum Shop Directory'] = mountCityShopDirectory;
+  handlers['Trivandrum Music Places Directory'] = mountCityMusicDirectory;
+}
