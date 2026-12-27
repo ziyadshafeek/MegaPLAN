@@ -11,7 +11,7 @@ import {
 } from './planner.js';
 import {
   runStep, canExecute, triggerDownload, buildBatchesLocally, batchToMarkdown, countWords
-} from './ai-executors.js';
+} from './ai-executors.js?v=20261228';
 import {
   listSkills, loadSkills, planWithSkills, getSkill
 } from './skills.js';

@@ -1,7 +1,7 @@
 import * as kit from './kit.js';
 import { HANDLERS, textTool, calcTool, fileTool, aiTool, imageOp, audioBufferTool, wavFromBuffer, docPdf, qrDataUrl } from './engines.js';
 import { mountAudioStudio } from './audio-studio.js';
-import { mountAIMode } from './ai-mode.js';
+import { mountAIMode } from './ai-mode.js?v=20261228';
 import { mountChess, mount2048, mountSnake, mountTicTacToe, mountMinesweeper, mountTetris } from './games.js';
 import { mountPresentationTool } from './presentation-tool.js';
 import { register as registerPdf } from './pdf-engine.js';
