@@ -1,6 +1,8 @@
 # One-time post-merge bulk: places → encyclopedia → music → products.
-# Starts automatically on push to main while data/collection-markers/initial-bulk-harvest.done is absent.
+# Starts on push to main, and every 3 hours on a schedule, while
+# data/collection-markers/initial-bulk-harvest.done is absent.
 # Per-step *.ok markers let a retry skip steps that already succeeded.
+# Once the done marker exists, scheduled/push runs exit at the gate (cheap no-op).
 # Jobs are chained (needs:) so the 6-hour Actions job limit is respected; each job publishes before the next starts.
 # Shares concurrency group open-directory-${{ github.ref }} with cancel-in-progress: false so the
 # 4×-daily map-scraper cannot cancel a pending/queued step of this run (or vice versa).
@@ -8,6 +10,9 @@ name: Initial open-directory bulk harvest
 on:
   push:
     branches: [main]
+  schedule:
+    # Retry incomplete harvest without a new push; gate exits immediately when done.
+    - cron: '27 */3 * * *'
 permissions:
   contents: write
 concurrency:
@@ -223,7 +228,7 @@ jobs:
 
           echo "places=$PLACES_OK encyclopedia=$ENC_OK music=$MUSIC_OK products=$PROD_OK"
           if [ "$PLACES_OK" != true ] || [ "$ENC_OK" != true ] || [ "$MUSIC_OK" != true ] || [ "$PROD_OK" != true ]; then
-            echo 'Not all four jobs succeeded — refusing done marker so a later push can retry failed steps.'
+            echo 'Not all four jobs succeeded — refusing done marker so the next schedule/push can retry failed steps.'
             exit 1
           fi
 
@@ -270,5 +275,6 @@ jobs:
             echo "| products | ${{ needs.products.result }} |"
             echo ''
             echo 'Done marker is written only when all four succeed. Per-step `initial-bulk-*.ok` files skip completed steps on retry.'
+            echo 'Schedule `27 */3 * * *` retries incomplete harvest; gate is a cheap no-op once the done marker exists.'
             echo 'Concurrency: `open-directory-${{ github.ref }}` with `cancel-in-progress: false`.'
           } >> "$GITHUB_STEP_SUMMARY"
