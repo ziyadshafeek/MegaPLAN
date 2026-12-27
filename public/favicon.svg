@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MegaPLAN">
   <rect width="64" height="64" rx="14" fill="#1a1f1c"/>
-  <path d="M12 26h18l4 5h18v21H12z" fill="#d7a441"/>
-  <path d="M12 22h16l4 9H12z" fill="#e8c56a"/>
-  <rect x="38" y="14" width="14" height="10" rx="2" fill="#0f7a62"/>
+  <path d="M10 28h20l4 5h20v19H10z" fill="#d7a441"/>
+  <path d="M10 24h17l4 9H10z" fill="#e8c56a"/>
+  <rect x="36" y="12" width="16" height="11" rx="2.5" fill="#0f7a62"/>
+  <rect x="39" y="15" width="10" height="2" rx="1" fill="#f3efe6" opacity=".9"/>
+  <rect x="39" y="19" width="7" height="2" rx="1" fill="#c5cbbf" opacity=".9"/>
 </svg>

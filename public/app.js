@@ -35,11 +35,21 @@ const FOLDER_META = {
 };
 
 const APPS = [
-  { id: 'wiki-agent', title: 'Wiki Agent', blurb: 'Describe a page. The agent drafts, tests, and can publish it.', kind: 'wiki-agent' },
-  { id: 'self-agent', title: 'Self Agent', blurb: 'Use your own key. It goes directly to your chosen provider, not MegaPLAN.', kind: 'self-agent' },
-  { id: 'ai-mode', title: 'AI Mode', blurb: 'Combine tools, upload files, 4-digit session. Future paid, free now.', kind: 'tool', slug: 'ai-mode' },
-  { id: 'audio-studio', title: 'Audio Studio', blurb: 'Audacity-like multi-track, waveform, MP3/WAV, autosave.', kind: 'tool', slug: 'audio-studio' },
-  { id: 'my-wiki', title: 'My Wiki', blurb: 'Pages saved on this device.', kind: 'my-wiki' }
+  { id: 'wiki-agent', title: 'Wiki Agent', blurb: 'Describe a page. Draft, preview, save locally.', kind: 'wiki-agent' },
+  { id: 'self-agent', title: 'Self Agent', blurb: 'Your own key. Stays in this tab.', kind: 'self-agent' },
+  { id: 'ai-mode', title: 'AI Mode', blurb: 'Combine tools and files. Free for now.', kind: 'tool', slug: 'ai-mode' },
+  { id: 'audio-studio', title: 'Audio Studio', blurb: 'Multi-track edit, mix, WAV/MP3, autosave.', kind: 'tool', slug: 'audio-studio' },
+  { id: 'my-wiki', title: 'My Wiki', blurb: 'Pages saved in this browser.', kind: 'my-wiki' }
+];
+
+/** Honest starter picks for home discovery — only tools that exist in the registry. */
+const START_HERE = [
+  { slug: 'merge-pdfs', title: 'Merge PDFs', blurb: 'Combine several PDFs into one file.' },
+  { slug: 'word-counter', title: 'Word Counter', blurb: 'Count words and characters as you type.' },
+  { slug: 'image-compressor', title: 'Image Compressor', blurb: 'Shrink JPEG/PNG/WebP before you send them.' },
+  { slug: 'youtube-transcript', title: 'YouTube Transcript', blurb: 'Pull captions from a public video.' },
+  { slug: 'json-formatter', title: 'JSON Formatter', blurb: 'Pretty-print JSON and catch syntax errors.' },
+  { slug: 'qr-code-generator', title: 'QR Code Generator', blurb: 'Turn a URL or short text into a QR image.' }
 ];
 
 const state = {
@@ -118,7 +128,12 @@ function routeFromLocation() {
   else if (mWiki) openWiki(decodeURIComponent(mWiki[1]), false);
   else if (p === '/self' || q.get('mode') === 'self') openApp('self-agent', false);
   else if (p.startsWith('/agent')) openApp(q.get('mode') === 'self' ? 'self-agent' : 'wiki-agent', false);
-  else { state.folder = null; activate('home'); }
+  else {
+    state.folder = null;
+    const sharedQ = (q.get('q') || '').trim();
+    if (sharedQ) state.query = sharedQ;
+    activate('home');
+  }
 }
 
 function push(url) { history.pushState({}, '', url); }
@@ -251,13 +266,13 @@ function desktopHTML() {
       <button class="omni-go" id="command">⌘K</button>
     </div>
     <div class="stage">${sidebarHTML()}${desktopStage(tab)}</div>
-    <div class="statusbar"><span>MegaPLAN</span><span>${state.tools.length} tools · Wiki Agent on the home screen · files stay on this device when they can</span></div>
+    <div class="statusbar"><span>MegaPLAN</span><span>${state.tools.length} tools in folders · Wiki Agent &amp; Self Agent pinned · files stay on this device when they can</span></div>
   </section>`;
 }
 
 function sidebarHTML() {
   return `<aside class="sidebar">
-    <div class="brand-row"><div class="brand-mark">MP</div><div><b>MegaPLAN</b><small>Desk of free tools</small></div></div>
+    <div class="brand-row"><div class="brand-mark">MP</div><div><b>MegaPLAN</b><small>File desk of free tools</small></div></div>
     <div class="side-label">PINNED</div>
     ${APPS.map(a => `<button class="side-item ${state.active === a.id ? 'active' : ''}" data-app="${a.id}">${a.title}</button>`).join('')}
     <div class="side-label">FOLDERS</div>
@@ -274,25 +289,65 @@ function desktopStage(tab) {
   return `<div class="files">
     <div class="files-head">
       <div class="crumb"><button data-home>Home</button><span>/</span>${state.folder ? `<b>${esc(state.folder)}</b>` : '<b>All folders</b>'}</div>
-      <input id="desk-search" class="field" style="max-width:240px" placeholder="Search tools" value="${esc(state.query)}">
-      <div class="view-toggle"><button data-view="icons">Icons</button><button data-view="list">List</button></div>
+      <input id="desk-search" class="field desk-search" placeholder="Search tools" value="${esc(state.query)}" aria-label="Search tools">
+      <div class="view-toggle"><button data-view="icons" aria-pressed="${state.view === 'icons'}">Icons</button><button data-view="list" aria-pressed="${state.view === 'list'}">List</button></div>
     </div>
     ${showTools ? filesView(tools) : homeIcons()}
   </div>`;
 }
 
+function starterTools() {
+  const bySlug = new Map(state.tools.map(t => [t.slug, t]));
+  return START_HERE
+    .map(item => {
+      const tool = bySlug.get(item.slug);
+      if (!tool) return null;
+      return { ...item, title: tool.title || item.title };
+    })
+    .filter(Boolean);
+}
+
 function homeIcons() {
-  return `<div class="icon-grid">
-    ${APPS.map(a => `<button class="icon" data-app="${a.id}">${appSvg(a.id)}<div class="name">${esc(a.title)}</div><div class="meta">${esc(a.blurb)}</div></button>`).join('')}
-    ${cats().map(([c, n]) => `<button class="icon" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div><div class="meta">${n} tools</div></button>`).join('')}
+  const starters = starterTools();
+  const recents = state.recents
+    .map(r => state.tools.find(t => t.slug === r.slug) || r)
+    .filter(Boolean)
+    .slice(0, 6);
+  return `<div class="home-desk">
+    <section class="home-intro" aria-label="About MegaPLAN">
+      <div class="home-intro-mark" aria-hidden="true">MP</div>
+      <div>
+        <h1 class="home-title">MegaPLAN</h1>
+        <p class="home-lede">Free tools arranged like folders on a desk. Open Wiki Agent to draft a page, or pick a folder for PDF, image, text, and calculator jobs. Files stay on this device whenever the job can run in the browser.</p>
+      </div>
+    </section>
+    <div class="home-section-label">Pinned apps</div>
+    <div class="icon-grid home-apps">
+      ${APPS.map(a => `<button class="icon icon-app" data-app="${a.id}">${appSvg(a.id)}<div class="name">${esc(a.title)}</div><div class="meta">${esc(a.blurb)}</div></button>`).join('')}
+    </div>
+    ${starters.length ? `<div class="home-section-label">Useful right now</div>
+    <div class="starter-row">
+      ${starters.map(s => `<button class="starter" data-slug="${esc(s.slug)}"><span class="starter-title">${esc(s.title)}</span><span class="starter-blurb">${esc(s.blurb)}</span></button>`).join('')}
+    </div>` : ''}
+    ${recents.length ? `<div class="home-section-label">Recent</div>
+    <div class="icon-grid home-recents">
+      ${recents.map(t => `<button class="icon" data-slug="${esc(t.slug)}">${fileSvg()}<div class="name">${esc(t.title)}</div><div class="meta">${esc(t.category || '')}</div></button>`).join('')}
+    </div>` : ''}
+    <div class="home-section-label">Folders <span class="home-section-hint">${state.tools.length} tools</span></div>
+    <div class="icon-grid">
+      ${cats().map(([c, n]) => `<button class="icon" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div><div class="meta">${n} tools</div></button>`).join('')}
+    </div>
   </div>`;
 }
 
 function filesView(tools) {
-  if (state.view === 'list') {
-    return `<div class="list">${tools.map(t => `<button class="list-row" data-slug="${esc(t.slug)}">${fileSvg()}<span>${esc(t.title)}</span><span class="muted">${esc(t.category)}</span><span class="muted">${esc(t.status || 'beta')}</span></button>`).join('')}</div>`;
+  if (!tools.length) {
+    return `<div class="empty-folder"><p>No tools match this search.</p><button class="btn secondary" data-home>Back to home</button></div>`;
   }
-  return `<div class="icon-grid">${tools.map(t => `<button class="icon" data-slug="${esc(t.slug)}">${fileSvg()}<div class="name">${esc(t.title)}</div><div class="meta">${esc(t.category)} · ${esc(t.status || 'beta')}</div></button>`).join('')}</div>`;
+  if (state.view === 'list') {
+    return `<div class="list">${tools.map(t => `<button class="list-row" data-slug="${esc(t.slug)}">${fileSvg()}<span class="list-main"><b>${esc(t.title)}</b><small class="muted">${esc(t.description || t.category)}</small></span><span class="muted">${esc(t.category)}</span></button>`).join('')}</div>`;
+  }
+  return `<div class="icon-grid">${tools.map(t => `<button class="icon" data-slug="${esc(t.slug)}">${fileSvg()}<div class="name">${esc(t.title)}</div><div class="meta">${esc(t.category)}</div></button>`).join('')}</div>`;
 }
 
 function wikiStage() {
@@ -300,8 +355,9 @@ function wikiStage() {
   return `<div class="files"><div class="tool-pane">
     <div class="tool-kicker">Wiki</div>
     <h1>Pages</h1>
-    <p class="lede">Pages you build with Wiki Agent or Self Agent. Local pages live in this browser. Published pages come from the site wiki.</p>
-    <div class="icon-grid">${all.map(p => `<a class="icon" href="/agent/view.html?slug=${encodeURIComponent(p.slug)}">${fileSvg()}<div class="name">${esc(p.title || p.slug)}</div></a>`).join('') || '<p class="muted">No wiki pages yet. Open Wiki Agent.</p>'}</div>
+    <p class="lede">Pages you build with Wiki Agent or Self Agent. Local pages stay in this browser. Published pages come from the site wiki when Deploy is configured.</p>
+    <p class="note">No pages yet? Open Wiki Agent from the home screen, describe what you need, then save after preview checks pass.</p>
+    <div class="icon-grid">${all.map(p => `<a class="icon" href="/agent/view.html?slug=${encodeURIComponent(p.slug)}">${fileSvg()}<div class="name">${esc(p.title || p.slug)}</div></a>`).join('') || '<p class="muted">No wiki pages on this device yet.</p>'}</div>
   </div></div>`;
 }
 
@@ -316,24 +372,32 @@ function androidHTML() {
   const tab = state.tabs.find(t => t.id === state.active);
   if (tab?.kind === 'my-wiki' || tab?.kind === 'wiki-page') return androidChrome(clock, 'My Wiki', wikiStage());
   if (tab?.kind === 'tool') {
-    return androidChrome(clock, tab.title, `<div class="a-screen"><button class="a-row" data-home>← Files</button><div data-tool-mount="${esc(tab.slug)}"></div></div>`);
+    return androidChrome(clock, tab.title, `<div class="a-screen"><button class="a-back" data-home type="button">← Files</button><div data-tool-mount="${esc(tab.slug)}"></div></div>`);
   }
   if (state.folder) {
     const tools = filteredTools();
     return androidChrome(clock, state.folder, `<div class="a-screen">
-      <button class="a-row" data-home>← Internal storage</button>
+      <button class="a-back" data-home type="button">← Internal storage</button>
       <div class="a-list">${tools.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span><b>${esc(t.title)}</b><div class="muted">${esc(t.description || '')}</div></span></button>`).join('')}</div>
     </div>`);
   }
   const hits = state.query ? filteredTools().slice(0, 40) : [];
+  const starters = starterTools();
   return androidChrome(clock, 'Files', `<div class="a-screen">
-    <input class="a-search" id="msearch" placeholder="Search tools" value="${esc(state.query)}">
+    <input class="a-search" id="msearch" placeholder="Search tools" value="${esc(state.query)}" aria-label="Search tools">
     ${state.query ? `<div class="a-section">${hits.length} results</div><div class="a-list">${hits.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span><b>${esc(t.title)}</b><div class="muted">${esc(t.category)}</div></span></button>`).join('')}</div>` : `
-    <div class="a-pins">
-      ${APPS.map(a => `<button class="a-pin" data-app="${a.id}">${appSvg(a.id)}<b>${esc(a.title)}</b><span>${esc(a.blurb)}</span></button>`).join('')}
+    <div class="a-home-intro">
+      <b>MegaPLAN</b>
+      <span>Tools in folders. Wiki Agent and Self Agent stay on this home screen.</span>
     </div>
-    <div class="a-section">Internal storage</div>
-    <div class="a-grid">${cats().map(([c, n]) => `<button class="a-folder" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div></button>`).join('')}</div>
+    <div class="a-section">Pinned</div>
+    <div class="a-pins">
+      ${APPS.map(a => `<button class="a-pin" data-app="${a.id}">${appSvg(a.id)}<span class="a-pin-copy"><b>${esc(a.title)}</b><span>${esc(a.blurb)}</span></span></button>`).join('')}
+    </div>
+    ${starters.length ? `<div class="a-section">Useful right now</div>
+    <div class="a-starter-list">${starters.map(s => `<button class="a-starter" data-slug="${esc(s.slug)}" type="button"><b>${esc(s.title)}</b><span>${esc(s.blurb)}</span></button>`).join('')}</div>` : ''}
+    <div class="a-section">Internal storage · ${state.tools.length} tools</div>
+    <div class="a-grid">${cats().map(([c, n]) => `<button class="a-folder" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div><div class="muted a-folder-count">${n}</div></button>`).join('')}</div>
     ${state.recents.length ? `<div class="a-section">Recent</div><div class="a-list">${state.recents.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span>${esc(t.title)}</span></button>`).join('')}</div>` : ''}`}
   </div>`);
 }
@@ -396,9 +460,9 @@ function bind() {
 function openPalette() {
   const el = document.getElementById('palette');
   const items = [
-    ...APPS.map(a => ({ t: a.title, run: () => openApp(a.kind) })),
-    ...cats().map(([c]) => ({ t: c + ' folder', run: () => openFolder(c) })),
-    ...state.tools.map(t => ({ t: t.title, run: () => openTool(t.slug) }))
+    ...APPS.map(a => ({ t: a.title, hint: a.blurb, run: () => openApp(a.id) })),
+    ...cats().map(([c, n]) => ({ t: c + ' folder', hint: `${n} tools`, run: () => openFolder(c) })),
+    ...state.tools.map(t => ({ t: t.title, hint: t.category, run: () => openTool(t.slug) }))
   ];
   el.classList.remove('hidden');
   el.innerHTML = '<div class="palette-box"><input id="pal-q" aria-label="Search apps and tools" placeholder="Search all tools…"><div id="pal-results"></div></div>';
@@ -406,8 +470,8 @@ function openPalette() {
   const input = el.querySelector('#pal-q'), results = el.querySelector('#pal-results');
   function update() {
     const query = input.value.trim().toLowerCase();
-    const matches = items.filter(x => x.t.toLowerCase().includes(query)).slice(0, 20);
-    results.innerHTML = matches.map((x, i) => `<button class="palette-item" data-i="${i}">${esc(x.t)}</button>`).join('') || '<p class="muted">No matches.</p>';
+    const matches = items.filter(x => `${x.t} ${x.hint || ''}`.toLowerCase().includes(query)).slice(0, 20);
+    results.innerHTML = matches.map((x, i) => `<button class="palette-item" data-i="${i}"><span>${esc(x.t)}</span>${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</button>`).join('') || '<p class="muted">No matches.</p>';
     results.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { el.classList.add('hidden'); matches[Number(b.dataset.i)].run(); });
   }
   input.addEventListener('input', update);
