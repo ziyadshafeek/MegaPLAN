@@ -60,7 +60,7 @@ public/js/youtube-tools.js YouTube Transcript (timedtext + Piped fallback), Play
 public/js/ai-mode.js       AI Mode — combine tools, 4-digit session, private tools, prompts for Gemini 1M / NotebookLM
 public/js/agentic-pdf.js   Agentic PDF Splitter + Question Paper to Notes (OCR, detect Qs/chapters, batch, prompt gen)
 public/agent/              Wiki Agent (Codex-style) + Self Agent
-lib/nvidia.js          server-only provider client (defaults to deepseek-v4.1-flash)
+lib/nvidia.js          server-only provider client (defaults to z-ai/glm-5.3-flash)
 lib/api/ai.js                  writing assistant (identity hidden)
 lib/api/agent-*.js             wiki plan/publish/dispatch/status/health
 lib/api/youtube-transcript.js  YouTube captions fetcher (YouTube timedtext + Piped/Invidious fallback, SRT/VTT/JSON)
@@ -82,7 +82,7 @@ changes.patch              original 13-file Codex patch (737 lines, verified)
 Codex-style split: chat on the left, live browser window on the right, Deploy in the chrome.
 1. User prompt.
 2. Probe for “what model are you?” → refusal.
-3. Hosted: `POST /api/agent-plan` → NVIDIA NIM. Default model `deepseek-ai/deepseek-v4.1-flash` if `NVIDIA_AGENT_MODEL` is unset. **Only `NVIDIA_API_KEY` is required, and it must be on Vercel** — GitHub Actions secrets are not visible to the website.
+3. Hosted: `POST /api/agent-plan` → NVIDIA NIM. Default model `z-ai/glm-5.3-flash` (public NIM catalog) if `NVIDIA_AGENT_MODEL` is unset; falls back to Gemma / MiniMax / Qwen ids on model-not-found. **Only `NVIDIA_API_KEY` is required, and it must be on Vercel** — GitHub Actions secrets are not visible to the website.
 4. Self Agent: browser calls the user’s `/v1/chat/completions`.
 5. Constrained JSON schema (blocks + optional `api` expression). Prefer a working calculator/API when asked.
 6. Sandboxed iframe preview + declarative tests; use Local outline if hosted writing is unconfigured (not AI-written).

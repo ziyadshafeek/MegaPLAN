@@ -133,15 +133,19 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
           <header>
             <div class="tool-kicker">${mode === 'self' ? 'SELF AGENT' : 'WIKI AGENT'}</div>
             <h1>${mode === 'self' ? 'Your key, this browser' : 'Prompt → page → deploy'}</h1>
-            <p class="lede">${mode === 'self'
+            <p class="lede lede-desktop">${mode === 'self'
               ? 'Enter a base URL ending in /v1, a model id, and a key. The key stays in this tab and goes only to that provider.'
               : 'Ask for a page or calculator. Preview runs on the right. Deploy needs an operator token.'}</p>
+            <p class="lede lede-mobile">${mode === 'self'
+              ? 'Enter a base URL ending in /v1, a model id, and a key. The key stays in this tab and goes only to that provider.'
+              : 'Ask for a page or calculator. Preview opens below. If hosted writing is down, Local outline still works.'}</p>
             ${standalone ? '<p class="lede"><a class="desk-link" href="/">← Desk</a></p>' : ''}
           </header>
           <div id="status-banner" class="status-banner hidden" role="status"></div>
           <div id="thread" class="codex-thread"></div>
           <form class="codex-composer" id="composer">
-            <textarea id="prompt" maxlength="7000" placeholder="Example: GST checklist with a calculator for price and tax percent."></textarea>
+            <label class="field-label" for="prompt">Prompt</label>
+            <textarea id="prompt" maxlength="7000" placeholder="Example: GST checklist with a calculator for price and tax percent." rows="5"></textarea>
             <div class="codex-actions">
               <button class="btn primary" id="build" type="submit">Run</button>
               <button class="btn ghost" id="local-draft" type="button">Local outline</button>
@@ -150,11 +154,11 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
               <button class="btn ghost" type="button" data-fill="Study page with outline, glossary, checklist, and FAQ.">Study page</button>
             </div>
             <details class="premium">
-              <summary>Operator publish token</summary>
+              <summary>Operator publishing (optional)</summary>
               <input id="write-token" class="field" type="password" autocomplete="off" placeholder="Write token (this tab only)">
             </details>
             <details class="premium" ${mode === 'self' ? 'open' : ''}>
-              <summary>${mode === 'self' ? 'Provider credentials (this browser)' : 'Self Agent key (optional)'}</summary>
+              <summary>${mode === 'self' ? 'Provider credentials (this browser)' : 'Optional Self Agent / bring your own key'}</summary>
               <div class="field-row byok-row">
                 <input id="byok-url" class="field" placeholder="Base URL ending in /v1">
                 <input id="byok-model" class="field" placeholder="Model id">
@@ -206,6 +210,18 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
   function offerLocalFallback(reason) {
     setBanner(UNAVAILABLE_HINT, 'warn');
     addBubble('agent', reason || UNAVAILABLE_HINT);
+    const promptText = $('prompt')?.value?.trim() || '';
+    if (promptText.length >= 4) {
+      addBubble('step', 'Opening a Local outline from your prompt…');
+      try {
+        const draft = validate(createLocalDraft(promptText));
+        renderSpec(draft);
+        addBubble('agent', 'Local outline ready. Template only — edit before publishing. Self Agent still works with your own key.');
+        return;
+      } catch (err) {
+        addBubble('step', 'Local outline failed: ' + (err?.message || err));
+      }
+    }
     addBubble('step', 'Use Local outline, or open Self Agent from Home.');
   }
 

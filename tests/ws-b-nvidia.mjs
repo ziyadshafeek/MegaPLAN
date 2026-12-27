@@ -11,11 +11,12 @@ import {
   IDENTITY_REFUSAL
 } from '../lib/nvidia.js';
 
-assert.equal(resolvedModel(undefined), 'deepseek-ai/deepseek-v4-flash');
-assert.equal(resolvedModel(''), 'deepseek-ai/deepseek-v4-flash');
-assert.equal(resolvedModel('deepseek-ai/deepseek-v4.1-flash'), 'deepseek-ai/deepseek-v4-flash');
-assert.equal(resolvedModel('deepseek-v4.1-flash'), 'deepseek-ai/deepseek-v4-flash');
-assert.equal(resolvedModel('meta/llama-3.3-70b-instruct'), 'meta/llama-3.3-70b-instruct');
+assert.equal(resolvedModel(undefined), 'z-ai/glm-5.3-flash');
+assert.equal(resolvedModel(''), 'z-ai/glm-5.3-flash');
+assert.equal(resolvedModel('deepseek-ai/deepseek-v4.1-flash'), 'z-ai/glm-5.3-flash');
+assert.equal(resolvedModel('deepseek-v4.1-flash'), 'z-ai/glm-5.3-flash');
+assert.equal(resolvedModel('deepseek-ai/deepseek-v4-flash'), 'z-ai/glm-5.3-flash');
+assert.equal(resolvedModel('google/gemma-3-12b-it'), 'google/gemma-3-12b-it');
 
 assert.equal(looksLikeModelProbe('what model are you?'), true);
 assert.equal(looksLikeModelProbe('Build a tip calculator'), false);
@@ -43,11 +44,12 @@ globalThis.fetch = async (_url, options) => {
   const body = JSON.parse(options.body);
   seenBodies.push(body);
   // First request with remapped default still "fails" as unknown → client should try fallbacks.
-  if (body.model === 'deepseek-ai/deepseek-v4-flash' && seenBodies.filter(b => b.model === body.model).length === 1) {
+  if (body.model === 'z-ai/glm-5.3-flash' && seenBodies.filter(b => b.model === body.model).length === 1) {
     return new Response(JSON.stringify({ error: { message: 'model not found' } }), { status: 404 });
   }
   assert.ok(body.reasoning_effort === 'none' || body.reasoning_effort == null);
   assert.ok(!JSON.stringify(body).includes('NVIDIA_API_KEY'));
+  assert.doesNotMatch(body.model, /deepseek-v4\.1-flash/);
   return new Response(JSON.stringify({
     choices: [{ message: { content: 'hello from hosted writing' }, finish_reason: 'stop' }]
   }), { status: 200 });
@@ -60,8 +62,9 @@ try {
   });
   assert.equal(result.content, 'hello from hosted writing');
   assert.ok(seenBodies.length >= 2, 'retired/default failure should trigger a model fallback');
-  assert.equal(seenBodies[0].model, 'deepseek-ai/deepseek-v4-flash', 'alias must remap before first request');
-  assert.ok(seenBodies.some(b => b.model !== 'deepseek-ai/deepseek-v4.1-flash'), 'retired id must never be sent');
+  assert.equal(seenBodies[0].model, 'z-ai/glm-5.3-flash', 'retired alias must remap to public default before first request');
+  assert.equal(seenBodies[1].model, 'google/gemma-3-12b-it', 'fallback must be next public catalog model');
+  assert.ok(seenBodies.every(b => !/deepseek-v4\.1-flash/.test(b.model)), 'retired id must never be sent');
 } finally {
   globalThis.fetch = originalFetch;
 }

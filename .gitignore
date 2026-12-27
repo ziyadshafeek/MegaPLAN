@@ -10,3 +10,4 @@ coverage/
 
 collection-review-output/
 tests/.ws-f-tmp/
+tests/.ws-int-video-tmp/

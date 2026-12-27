@@ -3,7 +3,7 @@
 ## Why this exists
 The previous MegaPLAN/FreeToolForge tree was a stack of ZIP add-ons. The home page was a card catalog, Wiki Agent was not on the home screen, most “live” tools were not wired in `public/app.js`, and a **local model shelf** was shown to customers.
 
-This rebuild keeps the 555-tool registry and the serverless agent APIs, and replaces the customer product.
+This rebuild keeps the tool registry (~580 live rows after WS-K) and the serverless agent APIs, and replaces the customer product.
 
 ## Surfaces
 | Surface | Who sees it | Notes |
@@ -16,7 +16,7 @@ This rebuild keeps the 555-tool registry and the serverless agent APIs, and repl
 
 ## Data flow
 ```
-Browser (public/) ──POST /api/ai──────────────────► api/lib/nvidia.js ──► NVIDIA NIM (DeepSeek V4.1 Flash default)
+Browser (public/) ──POST /api/ai──────────────────► lib/nvidia.js ──► NVIDIA NIM (default z-ai/glm-5.3-flash)
                  ──POST /api/agent-plan──────────► same helper (tool calling emit_wiki_page)
                  ──POST /api/inspect─────────────► public HTTP/DNS/TLS
                  ──POST /api/agent-publish───────► GitHub git API (wiki JSON only)
@@ -49,11 +49,11 @@ Customer copy may say “writing assistant”. It must not say DeepSeek, NVIDIA,
 ## Tool engines
 `public/app.js` opens a folder or file, then calls `mountTool` from `public/js/engines.js`.
 
-`engines-rest.js` mutates the shared `HANDLERS` map (imported after `engines.js` in `app.js` — do not reverse that order).
+`engines-rest.js` mutates the shared `HANDLERS` map (imported after `engines.js` in `app.js` — do not reverse that order). Workstream modules export `register(handlers)`; WS-INT calls them from `engines-rest.js` so real runners overwrite stubs. Conflict winners: `pdf-engine` (Study Pack + Slide Outline), `youtube-tools` (Caption Downloader / Chapters), `business-docs` (Invoice PDF Maker).
 
 PDF tools go through `pdf-engine.js` + `pdf-ops.js` (pdf-lib + pdf.js from a public CDN). Studio UI: page thumbs, click-select, drag-redact, n-up, booklet imposition, AcroForm fill, in-browser OCR.
 
-OCR image tools use tesseract.js quietly (“Read text”), never “download model”.
+OCR image tools use tesseract.js quietly (“Read text”), never “download model”. AI Mode runs a local planner + executors without requiring `/api/ai`.
 
 ## Wiki schema
 Allowed blocks: `hero, text, markdown, list, table, note, tool-link, calculator, faq, api`.

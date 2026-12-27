@@ -96,7 +96,7 @@
       "radius": 1000,
       "estimatedCells": 0,
       "priority": "critical",
-      "description": "Verify coverage, run NVIDIA AI to classify all roads & business types, create new sections automatically, generate final road-wise and business-wise directories"
+      "description": "Verify coverage, run map classification to classify all roads & business types, create new sections automatically, generate final road-wise and business-wise directories"
     }
   ],
   "kerala": {
@@ -168,7 +168,7 @@
     "intervalSeconds": 35,
     "retryBackoff": [5, 15, 30, 60],
     "storage": ["IndexedDB", "localStorage", "GitHub commits", "Vercel cache"],
-    "ai": "NVIDIA deepseek-ai/deepseek-v4.1-flash for road-wise & business-wise classification, new sections auto-created",
+    "ai": "hosted writing assistant (when configured) for road-wise & business-wise classification, new sections auto-created",
     "flawless": "Rate limit handling, offline seed fallback, deduplication by OSM id, progress persistence, SW background sync, GitHub Action hourly, frontend poller"
   }
 }

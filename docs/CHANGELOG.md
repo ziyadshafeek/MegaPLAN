@@ -1,5 +1,14 @@
 # Changelog — MegaPLAN desk rebuild
 
+## 2026-12-27 — WS-INT + WS-K integration
+- Merged workstreams A–J plus marketing shell into one branch.
+- Wired every `register()` module through `engines-rest.js` (OCR, notes, study, PDF, video, subtitles, audio, business, image extras, web extras, YouTube, maps/directories/OSINT, Self Agent shortcut).
+- Registry rewrite: §3.1 replacements (caption/chapters/slide outline/connection info/CSV cleaner/Self Agent/Saved Map Scans/Kerala lookup/OG maker/color-vision/image URL saver/page text extractor), dropped alias rows, all **580** tools `live`, `data/tools.json` ≡ `public/data/tools.json`, copy from `docs/tool-copy.json` + `docs/COPY.md`.
+- Added all `tests/ws-*.mjs` to `npm test`.
+- Conflict winners: pdf-engine for Study Pack + Slide Outline; youtube-tools for Caption Downloader / Chapters; business-docs for Invoice PDF Maker.
+- Wiki Agent mobile: padded chat/composer, full-width taller prompt, mobile lede says preview is below (not “on the right”); hosted AI failure auto-opens Local outline.
+- Hosted default model switched to public NIM id `z-ai/glm-5.3-flash` with Gemma / MiniMax / Qwen fallbacks (DeepSeek flash was absent from `integrate.api.nvidia.com/v1/models`).
+
 ## 2026-12-27 — Plan, design system, shell routing
 - Added `docs/MEGAPLAN_PLAN.md` from a live audit: homepage works; SPA refresh, hosted AI, presentation bundle, YouTube fetch, AI Mode execution, and several stub tools do not.
 - Added `docs/DESIGN.md` and restyled the desk (tokens, pins, agent chrome).
@@ -62,7 +71,7 @@ This file exists so the next agent does not have to reconstruct the chat.
 
 ## 2026-09-26 — Regression fix + Audio Studio + Mobile polish
 - **Regression fix**: Re-applied Codex-style Wiki Agent patch (13 files, +289/−139) that was missing after PR #1 merge. Verified with `git apply --check` against base `e06c6c3`. The patch is saved as `changes.patch` (737 lines, sha256 `8c27d35acc02ff9d2dff025bbb64e825c25aaf17fec19c8792de47fd25ac2991` after copy) and restores:
-  - `api/lib/nvidia.js` defaults to `deepseek-ai/deepseek-v4.1-flash` when `NVIDIA_AGENT_MODEL` unset; only `NVIDIA_API_KEY` required.
+  - `api/lib/nvidia.js` defaults to `z-ai/glm-5.3-flash` when `NVIDIA_AGENT_MODEL` unset; only `NVIDIA_API_KEY` required.
   - `api/agent-plan.js` uses tool calling (`emit_wiki_page`) + JSON fallback, prefers calculator/API blocks.
   - `public/agent/*` is Codex split: chat left, live browser right, Deploy in chrome.
   - `vercel.json` `outputDirectory: public` so prod serves desk not stub root.

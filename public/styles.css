@@ -560,6 +560,19 @@ button { cursor: pointer; }
 }
 .files { min-height: 0; overflow: auto; }
 .wiki-agent h1 { margin: 6px 0 8px; font-size: 28px; letter-spacing: -.04em; }
+@media (max-width: 840px) {
+  .a-screen[data-agent],
+  .files.agent-mount {
+    padding: 0;
+  }
+  .agent-mount .wiki-agent,
+  .a-screen .wiki-agent {
+    min-height: calc(100dvh - 120px);
+  }
+  .wiki-agent .codex-chat header h1 {
+    font-size: 18px;
+  }
+}
 
 /* command palette */
 .palette {

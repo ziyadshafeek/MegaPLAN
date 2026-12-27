@@ -249,10 +249,13 @@ function bindDomGlobals(win, local, session) {
     const banner = root.querySelector('#status-banner');
     assert.ok(banner && !banner.classList.contains('hidden'));
     assert.match(banner.textContent, /Local outline|Self Agent/i);
-    root.querySelector('#local-draft').click();
-    await new Promise(r => setTimeout(r, 20));
+    // Hosted 502 should auto-open Local outline without an extra click.
     assert.match(root.querySelector('#cb-url').textContent, /local-draft|megaplan:\/\/preview/);
+    assert.match(root.textContent, /Local outline ready|Opening a Local outline/i);
     assert.match(root.querySelector('#test-log').textContent, /Running preview|✓|Idle|Checks/i);
+    // Mobile copy must not claim the preview is "on the right".
+    assert.match(root.querySelector('.lede-mobile')?.textContent || '', /below/i);
+    assert.doesNotMatch(root.querySelector('.lede-mobile')?.textContent || '', /on the right/i);
   } finally {
     globalThis.fetch = originalFetch;
     globalThis.localStorage = originalLocal;

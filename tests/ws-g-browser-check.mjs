@@ -9,10 +9,48 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+const publicDir = path.join(root, 'public');
 const outDir = '/opt/cursor/artifacts';
 fs.mkdirSync(outDir, { recursive: true });
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2'
+};
+
+function startHarnessServer(port = 8765) {
+  const server = http.createServer((req, res) => {
+    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    let filePath;
+    if (urlPath === '/ws-g-harness.html' || urlPath === '/') {
+      filePath = path.join(__dirname, 'ws-g-browser-harness.html');
+    } else {
+      filePath = path.join(publicDir, urlPath.replace(/^\//, ''));
+    }
+    if (!filePath.startsWith(publicDir) && !filePath.startsWith(__dirname)) {
+      res.writeHead(403); res.end('forbidden'); return;
+    }
+    fs.readFile(filePath, (err, buf) => {
+      if (err) { res.writeHead(404); res.end('missing ' + urlPath); return; }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream' });
+      res.end(buf);
+    });
+  });
+  return new Promise((resolve, reject) => {
+    server.listen(port, '127.0.0.1', () => resolve(server));
+    server.on('error', reject);
+  });
+}
 
 function getJson(url) {
   return new Promise((resolve, reject) => {
@@ -48,8 +86,16 @@ async function withChrome(width, height, fn) {
     if (!version) throw Error('Chrome CDP not ready: ' + stderr.slice(-300));
     return await fn(port, width, height);
   } finally {
-    child.kill('SIGKILL');
-    fs.rmSync(userData, { recursive: true, force: true });
+    try { child.kill('SIGKILL'); } catch { /* already exited */ }
+    await sleep(200);
+    for (let i = 0; i < 5; i++) {
+      try {
+        fs.rmSync(userData, { recursive: true, force: true });
+        break;
+      } catch {
+        await sleep(150);
+      }
+    }
   }
 }
 
@@ -146,12 +192,17 @@ async function runAt(width, height, shotName) {
   });
 }
 
-const r390 = await runAt(390, 844, 'ws-g-audio-studio-390.png');
-const r1280 = await runAt(1280, 800, 'ws-g-audio-studio-1280.png');
-console.log('--- 390px ---\n' + r390.report);
-console.log('--- 1280px ---\n' + r1280.report);
-assert.ok(r390.pass, '390px failed:\n' + r390.report);
-assert.ok(r1280.pass, '1280px failed:\n' + r1280.report);
-assert.ok(fs.existsSync(r390.shot));
-assert.ok(fs.existsSync(r1280.shot));
-console.log('ws-g-browser-check: pass at 390 and 1280');
+const harnessServer = await startHarnessServer(8765);
+try {
+  const r390 = await runAt(390, 844, 'ws-g-audio-studio-390.png');
+  const r1280 = await runAt(1280, 800, 'ws-g-audio-studio-1280.png');
+  console.log('--- 390px ---\n' + r390.report);
+  console.log('--- 1280px ---\n' + r1280.report);
+  assert.ok(r390.pass, '390px failed:\n' + r390.report);
+  assert.ok(r1280.pass, '1280px failed:\n' + r1280.report);
+  assert.ok(fs.existsSync(r390.shot));
+  assert.ok(fs.existsSync(r1280.shot));
+  console.log('ws-g-browser-check: pass at 390 and 1280');
+} finally {
+  await new Promise(resolve => harnessServer.close(resolve));
+}

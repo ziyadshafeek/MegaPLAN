@@ -245,7 +245,7 @@ out 100;`;
       const sample = places.slice(0, 15).map(p => ({ name: p.name, amenity: p.amenity, shop: p.shop, road: p.road, tags: p.tags }));
       const prompt = `Classify these places from Trivandrum cell ${index} into road-wise and business-wise sections. Sample: ${JSON.stringify(sample).slice(0, 3000)}. Return JSON with new sections if any, keep short.`;
       // Call NVIDIA API directly
-      const model = process.env.NVIDIA_AGENT_MODEL || 'deepseek-ai/deepseek-v4.1-flash';
+      const model = process.env.NVIDIA_AGENT_MODEL || 'z-ai/glm-5.3-flash';
       const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
         method: 'POST',
         headers: {

@@ -82,19 +82,29 @@
 .bubble.agent { align-self: flex-start; background: #24302b; color: var(--paper, #f3efe6); }
 .bubble.step { align-self: flex-start; background: transparent; color: #c5cbbf; font-size: 12px; padding: 2px 4px; }
 
-.codex-composer { padding: 10px; border-top: 1px solid var(--line, #2a332e); display: grid; gap: 8px; }
+.codex-composer { padding: 10px 16px 16px; border-top: 1px solid var(--line, #2a332e); display: grid; gap: 8px; box-sizing: border-box; }
+.codex-composer .field-label {
+  font-size: 12px;
+  color: #c5cbbf;
+  font-weight: 650;
+}
 .codex-composer textarea {
+  display: block;
   width: 100%;
-  min-height: 88px;
+  max-width: 100%;
+  min-height: 120px;
   resize: vertical;
   border-radius: 10px;
   border: 1px solid #314039;
   background: #101412;
   color: var(--paper, #f3efe6);
-  padding: 10px;
+  padding: 12px;
   font: inherit;
   font-size: 16px;
+  line-height: 1.45;
+  box-sizing: border-box;
 }
+.lede-mobile { display: none; }
 .codex-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .codex-actions .btn {
   font-size: 12px;
@@ -191,10 +201,50 @@
 .cb-pages a { color: var(--accent, #0f7a62); text-decoration: none; }
 
 @media (max-width: 840px) {
-  .codex { grid-template-columns: 1fr; height: auto; min-height: 100dvh; }
+  .codex {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100dvh;
+  }
   .wiki-agent.standalone .codex { height: auto; }
-  .codex-chat { min-height: 42vh; }
-  .codex-browser { min-height: 50vh; }
+  .codex-chat {
+    min-height: 42vh;
+    padding-bottom: 8px;
+  }
+  .codex-chat header {
+    padding: 16px 16px 12px;
+  }
+  .codex-thread {
+    padding: 12px 16px;
+  }
+  .status-banner {
+    margin: 8px 16px 0;
+  }
+  .lede-desktop { display: none; }
+  .lede-mobile { display: block; }
+  .codex-composer {
+    padding: 12px 16px 20px;
+  }
+  .codex-composer textarea {
+    min-height: 140px;
+    width: 100%;
+  }
+  .codex-browser {
+    min-height: 50vh;
+    border-top: 1px solid var(--line, #2a332e);
+  }
+  .cb-chrome {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cb-log,
+  .cb-pages {
+    margin: 0 12px 12px;
+  }
+  .codex-browser iframe {
+    min-height: 42vh;
+  }
 }
 
 @media (pointer: coarse) {
@@ -205,6 +255,12 @@
 }
 
 @media (max-width: 520px) {
-  .codex-chat header h1 { font-size: 16px; }
-  .codex-actions .btn { flex: 1 1 calc(50% - 6px); }
+  .codex-chat header h1 { font-size: 18px; letter-spacing: -.03em; }
+  .codex-actions .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+  }
+  .codex-actions .btn.primary {
+    flex: 1 1 100%;
+  }
 }

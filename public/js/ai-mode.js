@@ -369,13 +369,26 @@ export function mountAIMode(root, tool) {
   };
 
   function currentRequest() {
+    const promptEl = $('prompt');
+    const modeEl = $('mode');
+    const targetEl = $('target');
+    if (!promptEl || !modeEl || !targetEl) {
+      return {
+        prompt: '',
+        files: state.files.map(f => ({ name: f.name, size: f.size, type: f.type })),
+        links: state.links.slice(),
+        options: { mode: 'auto', target: 'local', hasKey: false, includeImages: true },
+        tools: state.tools,
+        index: state.index || undefined
+      };
+    }
     return {
-      prompt: $('prompt').value.trim(),
+      prompt: promptEl.value.trim(),
       files: state.files.map(f => ({ name: f.name, size: f.size, type: f.type })),
       links: state.links.slice(),
       options: {
-        mode: $('mode').value,
-        target: $('target').value,
+        mode: modeEl.value,
+        target: targetEl.value,
         hasKey: false,
         includeImages: true
       },
@@ -385,6 +398,7 @@ export function mountAIMode(root, tool) {
   }
 
   function refreshPlan() {
+    if (!planSummary || !stepsEl || !root.isConnected) return;
     const req = currentRequest();
     if (!state.index) {
       planSummary.textContent = 'Loading tool library…';

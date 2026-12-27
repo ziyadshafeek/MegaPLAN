@@ -51,7 +51,7 @@ function spiralToCoords(index) {
 - **GitHub Action:** `.github/workflows/map-scraper.yml` — cron every 2h, runs `scripts/map-scraper-runner.mjs --start lastIndex+1 --batch 10`, commits to repo, so directory grows even when no user online
 
 ### 6. AI Classification — NVIDIA
-- Uses `api/ai.js` (NVIDIA_API_KEY, model deepseek-ai/deepseek-v4.1-flash)
+- Uses `api/ai.js` (NVIDIA_API_KEY, model z-ai/glm-5.3-flash)
 - Prompt: classify sample places into road-wise, business-wise, new sections
 - In GitHub Action: direct call to `https://integrate.api.nvidia.com/v1/chat/completions`
 - Creates new sections automatically when AI detects deficit (e.g., new business type)

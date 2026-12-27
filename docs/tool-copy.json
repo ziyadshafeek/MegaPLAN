@@ -421,11 +421,11 @@
   },
   "audio-dereverb": {
     "title": "Audio Dereverb",
-    "description": "Limited for now: uses a basic noise gate; it does not remove reverb or isolate a voice."
+    "description": "High-pass filter plus noise gate to cut rumble and hiss. Does not remove echo or reverb tails. Runs in your browser."
   },
   "voice-isolation": {
     "title": "Voice Isolation",
-    "description": "Limited for now: uses a basic noise gate; it does not remove reverb or isolate a voice."
+    "description": "High-pass filter plus gate to drop quiet background. Does not separate speakers or strip music. Runs in your browser."
   },
   "audio-trimmer": {
     "title": "Audio Trimmer",
@@ -493,7 +493,7 @@
   },
   "sample-rate-converter": {
     "title": "Sample Rate Converter",
-    "description": "Beta: currently inspects audio duration and does not resample audio. Runs in your browser."
+    "description": "Resample audio with OfflineAudioContext and download WAV (or MP3 when the encoder loads). Runs in your browser."
   },
   "volume-changer": {
     "title": "Volume Changer",
@@ -529,7 +529,7 @@
   },
   "speech-to-text": {
     "title": "Speech to Text",
-    "description": "Speech to Text: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Dictate with the browser speech recognizer when available. Audio stays on device; unsupported in some browsers."
   },
   "transcript-cleaner": {
     "title": "Transcript Cleaner",
@@ -609,7 +609,7 @@
   },
   "subtitle-timing-helper": {
     "title": "Subtitle Timing Helper",
-    "description": "Subtitle timing shifts are not implemented; currently echoes pasted caption text."
+    "description": "Shift or scale SRT/VTT timestamps by a fixed offset. Paste captions and download the result."
   },
   "transcript-to-srt": {
     "title": "Transcript to SRT",
@@ -1309,7 +1309,7 @@
   },
   "barcode-generator": {
     "title": "Barcode Generator",
-    "description": "Create a barcode image from the text or number you enter and download the PNG."
+    "description": "Draw a Code 128 or EAN-style barcode PNG from text or numbers and download it. Runs in your browser."
   },
   "label-maker": {
     "title": "Label Maker",
@@ -1421,7 +1421,7 @@
   },
   "citation-formatter": {
     "title": "Citation Formatter",
-    "description": "Citation style formatting is not implemented; currently echoes pasted references."
+    "description": "Format a DOI, PMID, URL, or citation text as APA, MLA, Chicago, or Vancouver. Missing author/year show as placeholders."
   },
   "apa-citation-helper": {
     "title": "APA Citation Helper",
@@ -1453,7 +1453,7 @@
   },
   "pdf-study-pack-maker": {
     "title": "PDF Study Pack Maker",
-    "description": "PDF Study Pack Maker: enter the values you have and get a result you can copy. Runs in your browser."
+    "description": "Build a study pack from a PDF: outline, practice questions, and a printable multi-page PDF. Runs in your browser."
   },
   "question-paper-formatter": {
     "title": "Question Paper Formatter",
@@ -1765,7 +1765,7 @@
   },
   "csv-to-xlsx": {
     "title": "CSV to XLSX",
-    "description": "Beta: currently exports CSV for spreadsheet applications; it does not generate an XLSX file. Runs in your browser."
+    "description": "Download your CSV so spreadsheet apps can open it. A full XLSX binary writer is not included here."
   },
   "xlsx-to-csv": {
     "title": "XLSX to CSV",
@@ -1829,7 +1829,7 @@
   },
   "decision-table-maker": {
     "title": "Decision Table Maker",
-    "description": "Decision matrix construction is not implemented; currently echoes pasted text."
+    "description": "Score options against weighted criteria and rank the totals. Paste a simple table; runs in your browser."
   },
   "meeting-agenda": {
     "title": "Meeting Agenda",
@@ -1837,7 +1837,7 @@
   },
   "meeting-minutes": {
     "title": "Meeting Minutes",
-    "description": "Beta: currently creates a numbered agenda, not structured meeting minutes. Runs in your browser."
+    "description": "Turn pasted notes into a simple minutes outline with numbered items. Runs in your browser."
   },
   "task-priority-matrix": {
     "title": "Task Priority Matrix",
@@ -1959,13 +1959,9 @@
     "title": "QR Landing Page Maker",
     "description": "QR Landing Page Maker: generate or preview the asset locally and copy the result."
   },
-  "og-image-maker": {
-    "title": "OG Image Maker",
-    "description": "OG Image Maker: generate or preview the asset locally and copy the result."
-  },
   "placeholder-image-generator": {
-    "title": "Placeholder Image Generator",
-    "description": "Draw a sized placeholder image with optional label text and download the PNG."
+    "title": "Open Graph Image Maker",
+    "description": "Draw a social image with your title at 1200×630 or 1080×1080 and download the PNG. Runs in your browser."
   },
   "svg-pattern-generator": {
     "title": "SVG Pattern Generator",
@@ -2048,12 +2044,12 @@
     "description": "Calculate LTV figures from the numbers you enter and copy the result. Runs in your browser."
   },
   "youtube-video-downloader": {
-    "title": "YouTube Video Downloader",
-    "description": "MegaPLAN will not download YouTube video files or bypass platform controls. Use Transcript or Playlist tools for captions and lists."
+    "title": "YouTube Caption Downloader",
+    "description": "Pull captions from a public YouTube URL or paste timed text, then download SRT or VTT. Does not download video files."
   },
   "youtube-audio-extractor": {
-    "title": "YouTube Audio Extractor",
-    "description": "MegaPLAN will not extract or download YouTube audio. Use captions/transcript tools for study workflows."
+    "title": "YouTube Chapters from Captions",
+    "description": "Build chapter markers from YouTube captions or pasted timed text. Does not extract or download audio."
   },
   "youtube-thumbnail-downloader": {
     "title": "YouTube Thumbnail Downloader",
@@ -2064,20 +2060,20 @@
     "description": "YouTube Subtitle Helper: use the form, get a result, download or copy it. Runs in your browser."
   },
   "slideshare-downloader": {
-    "title": "SlideShare Downloader",
-    "description": "MegaPLAN will not download SlideShare decks or bypass platform controls. Upload a PDF you own into PDF tools instead."
+    "title": "Slide Outline from PDF",
+    "description": "Upload a PDF deck you own and get a page-by-page text outline for study notes. Does not scrape SlideShare."
   },
   "public-video-frame-extractor": {
     "title": "Public Video Frame Extractor",
     "description": "Public Video Frame Extractor: use the form, get a result, download or copy it. Runs in your browser."
   },
   "webpage-asset-saver": {
-    "title": "Webpage Asset Saver",
-    "description": "Webpage Asset Saver: use the form, get a result, download or copy it. Runs in your browser."
+    "title": "Public Page Text Extractor",
+    "description": "Fetch public page metadata and a readable text snippet for a URL you paste. Blocks private/localhost targets."
   },
   "public-image-downloader": {
-    "title": "Public Image Downloader",
-    "description": "Public Image Downloader: use the form, get a result, download or copy it. Runs in your browser."
+    "title": "Image URL Saver",
+    "description": "Fetch a public image URL you have rights to and save it when the host allows CORS. Honest failure if blocked."
   },
   "egfr-reference-helper": {
     "title": "eGFR Reference Helper",
@@ -2167,13 +2163,9 @@
     "title": "QR Code",
     "description": "QR Code: use the form, get a result, download or copy it. Runs in your browser."
   },
-  "barcode": {
-    "title": "Barcode",
-    "description": "Barcode: use the form, get a result, download or copy it. Runs in your browser."
-  },
   "color-blindness-simulator": {
-    "title": "Color Blindness Simulator",
-    "description": "Preview how an image may look under common color-vision conditions."
+    "title": "Color-vision simulation",
+    "description": "Preview an image under protan, deutan, or tritan simulation matrices. Runs in your browser."
   },
   "typing-speed-test": {
     "title": "Typing Speed Test",
@@ -2196,8 +2188,8 @@
     "description": "Browser Feature Checker: use the form, get a result, download or copy it."
   },
   "network-speed-test-interface": {
-    "title": "Network Speed Test Interface",
-    "description": "Shows connection hints available in your browser. It does not run a real speed test against MegaPLAN servers."
+    "title": "Connection Information",
+    "description": "Show online/offline, browser connection hints, and optional RTT via a public URL you paste. Not a bandwidth speed farm."
   },
   "internet-time-checker": {
     "title": "Internet Time Checker",
@@ -2233,7 +2225,7 @@
   },
   "youtube-chapter-generator": {
     "title": "YouTube Chapter Generator",
-    "description": "Generate chapters from YouTube transcript timestamps. Creates clickable chapter list for description. Runs in your browser."
+    "description": "Suggest chapter timestamps from a YouTube transcript or pasted captions. Does not download media."
   },
   "ai-mode": {
     "title": "AI Mode — Combine Tools",
@@ -2281,63 +2273,31 @@
   },
   "tetris": {
     "title": "Tetris",
-    "description": "Classic Tetris 10x20 grid, 7 tetrominoes, levels, score, next preview, arrow keys + mobile buttons, best score saved locally. Open source HTML5."
+    "description": "Play Tetris in the browser. Arrow keys move and rotate; no account required."
   },
   "map-directory": {
     "title": "Map Directory — Trivandrum Massive",
-    "description": "Browse the published OpenStreetMap directory snapshot or manually scan a cell to keep a local IndexedDB copy. Published coverage starts empty and depends on successful scheduled indexing jobs."
+    "description": "Browse published OSM place snapshots for Trivandrum with attribution. Read-only public data."
   },
   "map-auto-scraper": {
-    "title": "Map Auto Scraper — Background",
-    "description": "Review published OSM cell snapshots and collection status. Visitors do not run scraping from this page."
-  },
-  "road-directory": {
-    "title": "Road Directory — Wise Listing",
-    "description": "Road-wise directory — lists all roads from massive Trivandrum directory, places per road, search by road name. Part of massive directory map, auto-built via scraper. Uses this device plus MegaPLAN when needed."
-  },
-  "business-directory": {
-    "title": "Business Directory — By Type",
-    "description": "Business-wise directory — restaurants, cafes, mosques, churches, temples, schools, hospitals, banks, shops etc classified from OSM. Auto-built from Trivandrum origin via scraper + AI. Uses this device plus MegaPLAN wh."
+    "title": "Saved Map Scans",
+    "description": "Browse map scans you saved on this device. Visitor auto-scraping is retired; manual scans stay local."
   },
   "kerala-expansion": {
-    "title": "Kerala Expansion — 10 Day Sprint",
-    "description": "Operator collection controls are not a visitor tool. Use map and district lookups against published snapshots instead."
-  },
-  "kerala-districts": {
-    "title": "Kerala Districts — Directory",
-    "description": "14 districts of Kerala directory — Thiruvananthapuram, Kollam, Pathanamthitta, Alappuzha, Kottayam, Idukki, Ernakulam, Thrissur, Palakkad, Malappuram, Kozhikode, Wayanad, Kannur, Kasaragod — each with road-wise & busi."
-  },
-  "kerala-directory-full": {
-    "title": "Kerala Directory — Full Business Info",
-    "description": "Browse verified OpenStreetMap cells and tagged business details from a bounded Kerala sample; not all Kerala businesses, roads, or live availability. ODbL attribution required. Uses this device plus MegaPLAN when needed."
-  },
-  "kerala-ai": {
-    "title": "Kerala AI — Map Intelligence",
-    "description": "Kerala AI — AI-friendly API for massive directory map, fully indexable, free storage, endpoints: distance (haversine+OSRM+traffic heuristic), nearby, search, business full info, road with length/maxspeed/traffic, rail."
-  },
-  "spatial-index": {
-    "title": "Spatial Index — Geohash Grid System",
-    "description": "Spatial index system via longitude/latitude — geohash6 (~1.2km), geohash7 (~150m), grid01 0.01°, grid02 0.02°, grid05 0.05°, latIdx_lngIdx, hierarchical for AI distance queries, railways/roads mapped via lat/lng, traf."
+    "title": "Kerala District Lookup",
+    "description": "Look up Kerala districts against the published OSM snapshot and public map geocode. Read-only public data."
   },
   "inception-labs": {
-    "title": "Inception Labs — Mercury Diffusion LLM",
-    "description": "Opens Self Agent so you can use your own key with a compatible provider. MegaPLAN does not host a separate Inception integration for visitors."
+    "title": "Self Agent Shortcut",
+    "description": "Open Self Agent with your own OpenAI-compatible API key. The key stays in this tab and is never sent to MegaPLAN."
   },
   "product-directory": {
-    "title": "Product Directory — Nationwide (Limited)",
-    "description": "Browse verified authorized product listings when a feed is configured. MegaPLAN does not scrape shop sites."
-  },
-  "product-scraper": {
-    "title": "Product Search — Retail Sources (Limited)",
-    "description": "Browse verified authorized retailer-feed listings. Unlicensed Flipkart/Amazon HTML scraping is disabled; a permissioned feed is required for product details and current prices. Uses this device plus MegaPLAN when needed."
+    "title": "Price List CSV Cleaner",
+    "description": "Normalize a price list CSV you already have: title, price, currency, URL. Does not scrape shops or invent prices."
   },
   "music-directory": {
-    "title": "Music Directory — Worldwide Open Search",
-    "description": "On-demand MusicBrainz recording search worldwide (not Trivandrum and not a complete Spotify catalogue). Spotify links open an unverified search; no Spotify tracks stored. Uses this device plus MegaPLAN when needed."
-  },
-  "music-scraper": {
-    "title": "Music Search — Open Recordings",
-    "description": "On-demand open MusicBrainz recording search; unlicensed Spotify scraping disabled. No full Spotify dataset or verified Spotify ID matching. Uses this device plus MegaPLAN when needed."
+    "title": "Music Directory",
+    "description": "Search the published MusicBrainz name snapshot on this site. Read-only; empty results stay empty."
   },
   "trivandrum-music-places": {
     "title": "Trivandrum Music Places Directory",
@@ -2345,7 +2305,7 @@
   },
   "trivandrum-shop-directory": {
     "title": "Trivandrum Shop Directory",
-    "description": "Attributed OpenStreetMap shops within 6.5 km of central Thiruvananthapuram. Bounded published snapshot, not live inventory; starts empty until a verified indexing job succeeds. Uses this device plus MegaPLAN when needed."
+    "description": "Browse published OSM shop rows for Trivandrum with attribution. Read-only; does not invent listings."
   },
   "presentation-creator": {
     "title": "Presentation Creator — Research to PPTX",
@@ -2358,5 +2318,9 @@
   "data-sources-status": {
     "title": "Data Sources — Coverage & Health",
     "description": "Live verified counts, last collection times, licensing and completeness limits for world song names, local map cells, retailer feeds and reviewed image links."
+  },
+  "trivandrum-music-places-directory": {
+    "title": "Trivandrum Music Places Directory",
+    "description": "Browse published music-place snapshot rows for Trivandrum. Read-only public data."
   }
 }

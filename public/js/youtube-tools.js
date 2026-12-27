@@ -749,7 +749,12 @@ export function register(handlers) {
 }
 
 // Minimal layout helpers used by playlist/segment lists (design tokens via existing classes).
-if (typeof document !== 'undefined' && !document.getElementById('mp-yt-tools-style')) {
+if (
+  typeof document !== 'undefined'
+  && typeof document.createElement === 'function'
+  && document.head
+  && !document.getElementById('mp-yt-tools-style')
+) {
   const style = document.createElement('style');
   style.id = 'mp-yt-tools-style';
   style.textContent = `
