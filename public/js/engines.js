@@ -570,7 +570,7 @@ Object.assign(HANDLERS, {
     return `Illustrative new-regime style estimate only: ${tax.toFixed(2)}\nNot tax advice.`;
   }),
   'TDS Calculator': (r, t) => calcTool(r, t, ['Amount', 'TDS %'], (a, b) => `TDS: ${(a * b / 100).toFixed(2)}\nNet: ${(a - a * b / 100).toFixed(2)}`),
-  'Professional Tax Helper': (r, t) => calcTool(r, t, ['Monthly salary'], a => `Placeholder PT (varies by state): ${a > 21000 ? 200 : 0}`),
+  'Professional Tax Helper': (r, t) => calcTool(r, t, ['Monthly salary'], a => `Typical monthly PT estimate (varies by state; not official): ${a > 21000 ? 200 : 0}`),
   'E Invoice Field Helper': (r, t) => textTool(r, t, s => 'Typical e-invoice fields: GSTIN, legal name, address, invoice no, date, HSN, taxable value, GST rate, POS.\n\n' + s),
   'HRA Calculator': (r, t) => calcTool(r, t, ['Basic', 'HRA received', 'Rent', 'Metro 1/0'], (basic, hra, rent, metro) => {
     const a = hra, b = rent - 0.1 * basic, c = (metro ? 0.5 : 0.4) * basic;
