@@ -48,7 +48,7 @@ const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'
 const includeFiles = String(vercel.functions?.['api/index.js']?.includeFiles || '');
 assert.equal(
   includeFiles,
-  '{node_modules/{pptxgenjs,jszip,image-size,https}/**,data/{product-directory,trains,music-directory}/**}',
+  '{node_modules/{pptxgenjs,jszip,image-size,https}/**,data/{product-directory,trains,music-directory}/**,public/data/{map-directory/{search/**,index.json},kerala-encyclopedia/**,restaurant-directory/**}}',
   'includeFiles must be one brace glob (comma lists are a single invalid pattern)'
 );
 assert.ok(includeFiles.startsWith('{') && includeFiles.endsWith('}'), 'includeFiles must be wrapped in outer braces');
@@ -61,7 +61,11 @@ assert.deepEqual(expanded, [
   'node_modules/https/**',
   'node_modules/image-size/**',
   'node_modules/jszip/**',
-  'node_modules/pptxgenjs/**'
+  'node_modules/pptxgenjs/**',
+  'public/data/kerala-encyclopedia/**',
+  'public/data/map-directory/index.json',
+  'public/data/map-directory/search/**',
+  'public/data/restaurant-directory/**'
 ].sort());
 
 const matched = listIncludeMatches(root, includeFiles);
@@ -69,15 +73,19 @@ assert.ok(matched.some(f => f.startsWith('data/music-directory/shards/') && f.en
 assert.ok(matched.some(f => f.startsWith('data/product-directory/shards/') && f.endsWith('.json')), 'includeFiles glob must match product shards');
 assert.ok(matched.some(f => f.startsWith('data/trains/') && f.endsWith('.json')), 'includeFiles glob must match train snapshot files');
 assert.ok(matched.some(f => f.startsWith('node_modules/pptxgenjs/')), 'includeFiles glob must match pptxgenjs');
+assert.ok(
+  matched.some(f => f === 'public/data/map-directory/index.json') || matched.some(f => f.startsWith('public/data/map-directory/')),
+  'includeFiles should cover map-directory index/search when present'
+);
 
 let includeBytes = 0;
-for (const rel of matched.filter(f => f.startsWith('data/'))) {
+for (const rel of matched.filter(f => f.startsWith('data/') || f.startsWith('public/data/'))) {
   includeBytes += fs.statSync(path.join(root, rel)).size;
 }
 assert.ok(includeBytes < INCLUDE_DATASETS_SOFT_LIMIT_BYTES, `includeFiles datasets too large for Hobby function: ${includeBytes}`);
 
 const projected = projectedFullCatalogBytes();
-assert.ok(projected.functionDatasets <= INCLUDE_DATASETS_SOFT_LIMIT_BYTES, `projected full music+product+trains exceed function soft limit: ${projected.functionDatasets}`);
+assert.ok(projected.functionDatasets <= INCLUDE_DATASETS_SOFT_LIMIT_BYTES, `projected full function datasets exceed soft limit: ${projected.functionDatasets}`);
 assert.ok(projected.catalogCombined <= HOBBY_CATALOG_BUDGET_BYTES, `projected full catalog exceeds hobby budget: ${projected.catalogCombined}`);
 
 for (const rel of [...bundled].filter(f => f.startsWith('data/'))) {

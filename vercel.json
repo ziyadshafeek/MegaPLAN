@@ -26,7 +26,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{node_modules/{pptxgenjs,jszip,image-size,https}/**,data/{product-directory,trains,music-directory}/**}"
+      "includeFiles": "{node_modules/{pptxgenjs,jszip,image-size,https}/**,data/{product-directory,trains,music-directory}/**,public/data/{map-directory/{search/**,index.json},kerala-encyclopedia/**,restaurant-directory/**}}"
     }
   }
 }

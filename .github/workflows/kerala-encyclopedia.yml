@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       summary_limit:
-        description: Max Wikipedia summaries per kind
+        description: Max new Wikipedia summaries per kind (existing summaries are preserved)
         required: false
-        default: '40'
+        default: '300'
 permissions:
   contents: write
 concurrency:
@@ -23,7 +23,8 @@ jobs:
         with: { node-version: '24' }
       - name: Wikidata + Wikipedia Kerala encyclopedia
         env:
-          ENCYCLOPEDIA_SUMMARY_LIMIT: ${{ github.event.inputs.summary_limit || '40' }}
+          ENCYCLOPEDIA_SUMMARY_LIMIT: ${{ github.event.inputs.summary_limit || '300' }}
+          ENCYCLOPEDIA_PRESERVE_SUMMARIES: '1'
         run: node scripts/kerala-encyclopedia-runner.mjs
       - name: Publish encyclopedia shards
         env:

@@ -18,6 +18,7 @@ import { register as registerWeb } from './web-tools-extra.js';
 import { register as registerYoutube } from './youtube-tools.js';
 import { register as registerMaps } from './maps-tool.js';
 import { register as registerMapDir } from './map-directory.js';
+import { register as registerEncyclopedia } from './kerala-encyclopedia.js';
 import { register as registerKerala } from './kerala-directory-full.js';
 import { register as registerCity } from './city-directory.js';
 import { register as registerMusic } from './music-directory.js';
@@ -832,6 +833,7 @@ const REGISTER_CHAIN = [
   registerBusiness,  // wins Invoice PDF Maker over studio alias
   registerMaps,
   registerMapDir,
+  registerEncyclopedia,
   registerKerala,
   registerCity,
   registerMusic,

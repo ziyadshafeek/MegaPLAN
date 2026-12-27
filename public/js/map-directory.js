@@ -111,7 +111,7 @@ export function mountMapDirectory(root, tool) {
   root.innerHTML = '';
   const body = mountShell(root, tool, `
     <div class="panel" style="padding:14px;max-width:1100px">
-      <p class="lede" style="margin-top:0">Browse the published OpenStreetMap directory snapshot. Manual cell scans stay on this device. Visitor auto-scraping is off.</p>
+      <p class="lede" style="margin-top:0">Browse the published OpenStreetMap Kerala directory (district shards). Manual cell scans stay on this device. Visitor auto-scraping is off.</p>
       <div class="button-row">
         <button class="btn primary" id="${id}-scan1" type="button">Scan 1 cell (local)</button>
         <button class="btn secondary" id="${id}-refresh" type="button">Refresh published</button>
@@ -119,9 +119,14 @@ export function mountMapDirectory(root, tool) {
         <button class="btn ghost" id="${id}-clear" type="button">Clear local</button>
       </div>
       <div class="field-row" style="margin-top:10px">
+        <select id="${id}-mode" class="field" style="max-width:160px">
+          <option value="places">Places</option>
+          <option value="restaurants">Restaurants</option>
+        </select>
         <input id="${id}-q" class="field" placeholder="Search published places">
         <button class="btn secondary" id="${id}-search" type="button">Search</button>
       </div>
+      <div id="${id}-districts" class="chip-row" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
       <div id="${id}-stats" class="note" style="margin-top:10px">Loading…</div>
       <div id="${id}-results" style="margin-top:12px"></div>
       <div id="${id}-map" style="height:360px;margin-top:12px;border:1px solid var(--line);border-radius:var(--radius)"></div>
@@ -131,6 +136,7 @@ export function mountMapDirectory(root, tool) {
 
   const $ = sid => body.querySelector('#' + id + '-' + sid);
   let map = null;
+  let districtFilter = '';
 
   async function initMap() {
     try {
@@ -145,19 +151,55 @@ export function mountMapDirectory(root, tool) {
     }
   }
 
+  function renderRows(rows) {
+    $(`results`).innerHTML = rows.length
+      ? rows.slice(0, 40).map(p => `
+          <div class="panel" style="padding:8px;margin:6px 0;cursor:pointer" data-lat="${esc(p.lat ?? '')}" data-lng="${esc(p.lng ?? '')}">
+            <b>${esc(p.name || 'Unnamed')}</b>
+            <div class="muted">${esc(p.amenity || p.shop || p.type || '')}${p.district ? ` · ${esc(p.district)}` : ''}${p.road ? ` · ${esc(p.road)}` : ''}</div>
+          </div>
+        `).join('')
+      : '<p class="muted">No published matches. The index does not invent places.</p>';
+    $(`results`).querySelectorAll('[data-lat]').forEach(el => {
+      el.onclick = () => {
+        if (!map || !el.dataset.lat || !el.dataset.lng) return;
+        map.setView([Number(el.dataset.lat), Number(el.dataset.lng)], 16);
+      };
+    });
+  }
+
   async function refreshStats() {
     const idb = await getIDBStats();
     let server = null;
+    let districts = [];
     try {
       const r = await fetch('/api/map-directory?action=stats');
       const j = await r.json();
       if (r.ok) server = j.index || j;
     } catch { /* offline */ }
+    try {
+      const r = await fetch('/api/map-directory?action=districts');
+      const j = await r.json();
+      if (r.ok) districts = j.districts || [];
+    } catch { /* offline */ }
     const cells = server?.totalCells ?? 0;
     const places = server?.totalPlaces ?? 0;
-    $(`stats`).innerHTML = `Published: <b>${esc(cells)}</b> cells · <b>${esc(places)}</b> place occurrences · Local scans: <b>${esc(idb.cellsCount)}</b> cells / <b>${esc(idb.placesCount)}</b> places${
+    const districtCount = server?.totalDistricts ?? districts.length;
+    $(`stats`).innerHTML = `Published: <b>${esc(districtCount)}</b> districts · <b>${esc(places)}</b> places · <b>${esc(cells)}</b> legacy cells · Local scans: <b>${esc(idb.cellsCount)}</b> cells / <b>${esc(idb.placesCount)}</b> places${
       server?.lastScannedAt ? ` · last published ${esc(new Date(server.lastScannedAt).toLocaleString())}` : ''
     }${places ? '' : '. Published snapshot may be empty until a scheduled job succeeds.'}`;
+    $(`districts`).innerHTML = [
+      `<button class="btn ${!districtFilter ? 'primary' : 'ghost'}" type="button" data-d="">All districts</button>`,
+      ...districts.map(d =>
+        `<button class="btn ${districtFilter === d.slug ? 'primary' : 'ghost'}" type="button" data-d="${esc(d.slug)}">${esc(d.name || d.slug)} (${esc(d.places || 0)})</button>`
+      )
+    ].join('');
+    $(`districts`).querySelectorAll('[data-d]').forEach(btn => {
+      btn.onclick = () => {
+        districtFilter = btn.dataset.d || '';
+        refreshStats();
+      };
+    });
   }
 
   async function scanOne() {
@@ -199,24 +241,26 @@ export function mountMapDirectory(root, tool) {
     if (!q) return toast('Enter a search term');
     $(`results`).textContent = 'Searching…';
     try {
-      const r = await fetch(`/api/map-directory?action=search&q=${encodeURIComponent(q)}`);
+      const mode = $(`mode`).value;
+      if (mode === 'restaurants') {
+        const r = await fetch(`/api/restaurant-directory?action=search&q=${encodeURIComponent(q)}${districtFilter ? `&district=${encodeURIComponent(districtFilter)}` : ''}`);
+        const j = await r.json();
+        if (!r.ok) throw Error(j.error || 'Search failed');
+        renderRows((j.results || []).map(p => ({
+          name: p.name,
+          type: p.type,
+          district: p.district,
+          lat: p.lat ?? p.la,
+          lng: p.lng ?? p.lo
+        })));
+        return;
+      }
+      const params = new URLSearchParams({ action: 'search', q });
+      if (districtFilter) params.set('district', districtFilter);
+      const r = await fetch(`/api/map-directory?${params}`);
       const j = await r.json();
       if (!r.ok) throw Error(j.error || 'Search failed');
-      const rows = j.results || [];
-      $(`results`).innerHTML = rows.length
-        ? rows.slice(0, 40).map(p => `
-            <div class="panel" style="padding:8px;margin:6px 0;cursor:pointer" data-lat="${esc(p.lat)}" data-lng="${esc(p.lng)}">
-              <b>${esc(p.name || 'Unnamed')}</b>
-              <div class="muted">${esc(p.amenity || p.shop || '')} · ${esc(p.road || '')}</div>
-            </div>
-          `).join('')
-        : '<p class="muted">No published matches. The index does not invent places.</p>';
-      $(`results`).querySelectorAll('[data-lat]').forEach(el => {
-        el.onclick = () => {
-          if (!map) return;
-          map.setView([Number(el.dataset.lat), Number(el.dataset.lng)], 16);
-        };
-      });
+      renderRows(j.results || []);
     } catch (e) {
       $(`results`).textContent = e.message;
     }

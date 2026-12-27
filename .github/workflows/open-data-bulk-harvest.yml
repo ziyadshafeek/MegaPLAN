@@ -54,7 +54,8 @@ jobs:
         with: { node-version: '24' }
       - name: Wikidata + Wikipedia Kerala encyclopedia
         env:
-          ENCYCLOPEDIA_SUMMARY_LIMIT: '60'
+          ENCYCLOPEDIA_SUMMARY_LIMIT: '300'
+          ENCYCLOPEDIA_PRESERVE_SUMMARIES: '1'
         run: node scripts/kerala-encyclopedia-runner.mjs
       - name: Publish encyclopedia shards
         env:

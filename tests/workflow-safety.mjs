@@ -93,10 +93,18 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.deepEqual(jobs.music.needs, ['gate', 'encyclopedia']);
   assert.deepEqual(jobs.products.needs, ['gate', 'music']);
   assert.match(JSON.stringify(jobs.places), /publish-collection\.mjs map/);
+  assert.match(JSON.stringify(jobs.places), /publish-collection\.mjs restaurants/);
+  const placesPublish = jobs.places.steps.find(s => /Publish Kerala place/.test(s.name || ''));
+  assert.ok(placesPublish, 'places publish step');
+  assert.doesNotMatch(placesPublish.run || '', /\|\| true/, 'restaurants publish must not be swallowed');
   assert.match(JSON.stringify(jobs.encyclopedia), /publish-collection\.mjs encyclopedia/);
+  assert.match(JSON.stringify(jobs.encyclopedia), /ENCYCLOPEDIA_SUMMARY_LIMIT.*300|SUMMARY_LIMIT: '300'/);
   assert.match(JSON.stringify(jobs.music), /publish-collection\.mjs music/);
   assert.match(JSON.stringify(jobs.products), /publish-collection\.mjs product|open-product-runner/);
+  assert.match(JSON.stringify(jobs.products), /VERCEL_DEPLOY_HOOK_URL/);
   assert.match(JSON.stringify(jobs['mark-done']), /initial-bulk-harvest\.done/);
+  assert.match(JSON.stringify(jobs['mark-done']), /refusing done marker|Not all four/);
+  assert.match(JSON.stringify(jobs.gate), /initial-bulk-places\.ok|need_places/);
   assert.ok(Number(jobs.places['timeout-minutes']) <= 360);
   assert.ok(Number(jobs.music['timeout-minutes']) <= 360);
 }
@@ -124,6 +132,8 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.equal(enc.permissions.contents, 'write');
   assert.match(JSON.stringify(enc.jobs), /kerala-encyclopedia-runner/);
   assert.match(JSON.stringify(enc.jobs), /publish-collection\.mjs encyclopedia/);
+  assert.match(JSON.stringify(enc.jobs), /ENCYCLOPEDIA_PRESERVE_SUMMARIES/);
+  assert.match(JSON.stringify(enc.jobs), /SUMMARY_LIMIT.*300|summary_limit \|\| '300'/);
 }
 
 // Bulk places+encyclopedia harvest (no music/shopping in this agent's scope).
@@ -135,6 +145,8 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.match(jobsJson, /kerala-encyclopedia-runner/);
   assert.match(jobsJson, /publish-collection\.mjs map/);
   assert.match(jobsJson, /publish-collection\.mjs encyclopedia/);
+  assert.match(jobsJson, /ENCYCLOPEDIA_SUMMARY_LIMIT":"?300"?/);
+  assert.match(jobsJson, /ENCYCLOPEDIA_PRESERVE_SUMMARIES/);
   assert.doesNotMatch(jobsJson, /bulk-music-import|bulk-shopping-import/);
 }
 

@@ -61,8 +61,9 @@ const first = await collectKeralaDistricts({
 });
 assert.equal(first.published.length, 1);
 assert.equal(first.published[0].slug, 'thiruvananthapuram');
-assert.ok(fs.existsSync(path.join(root, 'data/map-directory/districts/thiruvananthapuram/part-000.json')));
 assert.ok(fs.existsSync(path.join(root, 'public/data/map-directory/districts/thiruvananthapuram/part-000.json')));
+assert.ok(fs.existsSync(path.join(root, 'public/data/map-directory/search/thiruvananthapuram.json')));
+assert.equal(fs.existsSync(path.join(root, 'data/map-directory/districts/thiruvananthapuram')), false, 'district shards are single-copy under public/');
 const second = await collectKeralaDistricts({
   root,
   cacheDir: path.join(root, 'cache'),
@@ -76,8 +77,9 @@ assert.deepEqual(progress.completedDistricts.sort(), ['kollam', 'thiruvananthapu
 const encRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kerala-enc-'));
 const enc = await encyclopediaStubForTests(encRoot);
 assert.ok(enc.kinds.district?.count >= 1);
-assert.ok(fs.existsSync(path.join(encRoot, 'data/kerala-encyclopedia/index.json')));
 assert.ok(fs.existsSync(path.join(encRoot, 'public/data/kerala-encyclopedia/index.json')));
+assert.ok(fs.existsSync(path.join(encRoot, 'data/kerala-encyclopedia/index.json')), 'slim data index for source-status');
+assert.ok(fs.existsSync(path.join(encRoot, 'public/data/kerala-encyclopedia/district')));
 fs.rmSync(encRoot, { recursive: true, force: true });
 fs.rmSync(root, { recursive: true, force: true });
 console.log('Kerala coverage: district assignment, compact places, resumable Geofabrik shard publish, encyclopedia stub OK');

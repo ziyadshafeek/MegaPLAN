@@ -1,5 +1,6 @@
 # One-time post-merge bulk: places → encyclopedia → music → products.
 # Starts automatically on push to main while data/collection-markers/initial-bulk-harvest.done is absent.
+# Per-step *.ok markers let a retry skip steps that already succeeded.
 # Jobs are chained (needs:) so the 6-hour Actions job limit is respected; each job publishes before the next starts.
 # Shares concurrency group open-directory-${{ github.ref }} with cancel-in-progress: false so the
 # 4×-daily map-scraper cannot cancel a pending/queued step of this run (or vice versa).
@@ -18,22 +19,40 @@ jobs:
     timeout-minutes: 5
     outputs:
       run: ${{ steps.check.outputs.run }}
+      need_places: ${{ steps.check.outputs.need_places }}
+      need_encyclopedia: ${{ steps.check.outputs.need_encyclopedia }}
+      need_music: ${{ steps.check.outputs.need_music }}
+      need_products: ${{ steps.check.outputs.need_products }}
     steps:
       - uses: actions/checkout@v4
       - id: check
-        name: Run only until the committed marker exists
+        name: Run until done marker exists; skip steps that already have *.ok
         run: |
-          if [ -f data/collection-markers/initial-bulk-harvest.done ]; then
+          MARKER=data/collection-markers/initial-bulk-harvest.done
+          if [ -f "$MARKER" ]; then
             echo 'Marker present — skipping one-time bulk harvest.'
             echo 'run=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'Marker absent — starting sequential places → encyclopedia → music → products.'
-            echo 'run=true' >> "$GITHUB_OUTPUT"
+            echo 'need_places=false' >> "$GITHUB_OUTPUT"
+            echo 'need_encyclopedia=false' >> "$GITHUB_OUTPUT"
+            echo 'need_music=false' >> "$GITHUB_OUTPUT"
+            echo 'need_products=false' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo 'Marker absent — evaluating per-step success files.'
+          echo 'run=true' >> "$GITHUB_OUTPUT"
+          for step in places encyclopedia music products; do
+            if [ -f "data/collection-markers/initial-bulk-${step}.ok" ]; then
+              echo "need_${step}=false" >> "$GITHUB_OUTPUT"
+              echo "Step ${step} already ok — will skip."
+            else
+              echo "need_${step}=true" >> "$GITHUB_OUTPUT"
+              echo "Step ${step} needs run."
+            fi
+          done
 
   places:
     needs: gate
-    if: needs.gate.outputs.run == 'true'
+    if: needs.gate.outputs.run == 'true' && needs.gate.outputs.need_places == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -53,16 +72,32 @@ jobs:
           KERALA_COLLECT_MODE: bulk
           DISTRICTS_PER_RUN: '14'
         run: node scripts/geofabrik-places-runner.mjs
-      - name: Publish Kerala place (+ restaurant) shards
+      - name: Extract restaurants from place shards
+        run: node scripts/extract-restaurants-from-places.mjs
+      - name: Publish Kerala place + restaurant shards
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           node scripts/publish-collection.mjs map
-          node scripts/publish-collection.mjs restaurants || true
+          node scripts/publish-collection.mjs restaurants
+      - name: Record places step success
+        run: |
+          mkdir -p data/collection-markers
+          echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/collection-markers/initial-bulk-places.ok
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/collection-markers/initial-bulk-places.ok
+          git diff --cached --quiet || git commit -m 'data: mark initial bulk places step ok'
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   encyclopedia:
     needs: [gate, places]
-    if: always() && needs.gate.outputs.run == 'true' && needs.places.result != 'cancelled'
+    if: |
+      always() && needs.gate.outputs.run == 'true'
+      && needs.gate.outputs.need_encyclopedia == 'true'
+      && (needs.places.result == 'success' || needs.places.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -71,16 +106,31 @@ jobs:
         with: { node-version: '24' }
       - name: Wikidata + Wikipedia Kerala encyclopedia
         env:
-          ENCYCLOPEDIA_SUMMARY_LIMIT: '60'
+          ENCYCLOPEDIA_SUMMARY_LIMIT: '300'
+          ENCYCLOPEDIA_PRESERVE_SUMMARIES: '1'
         run: node scripts/kerala-encyclopedia-runner.mjs
       - name: Publish encyclopedia shards
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: node scripts/publish-collection.mjs encyclopedia
+      - name: Record encyclopedia step success
+        run: |
+          mkdir -p data/collection-markers
+          echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/collection-markers/initial-bulk-encyclopedia.ok
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/collection-markers/initial-bulk-encyclopedia.ok
+          git diff --cached --quiet || git commit -m 'data: mark initial bulk encyclopedia step ok'
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   music:
     needs: [gate, encyclopedia]
-    if: always() && needs.gate.outputs.run == 'true' && needs.encyclopedia.result != 'cancelled'
+    if: |
+      always() && needs.gate.outputs.run == 'true'
+      && needs.gate.outputs.need_music == 'true'
+      && (needs.encyclopedia.result == 'success' || needs.encyclopedia.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -95,10 +145,24 @@ jobs:
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: node scripts/publish-collection.mjs music
+      - name: Record music step success
+        run: |
+          mkdir -p data/collection-markers
+          echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/collection-markers/initial-bulk-music.ok
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/collection-markers/initial-bulk-music.ok
+          git diff --cached --quiet || git commit -m 'data: mark initial bulk music step ok'
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   products:
     needs: [gate, music]
-    if: always() && needs.gate.outputs.run == 'true' && needs.music.result != 'cancelled'
+    if: |
+      always() && needs.gate.outputs.run == 'true'
+      && needs.gate.outputs.need_products == 'true'
+      && (needs.music.result == 'success' || needs.music.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -110,11 +174,24 @@ jobs:
           PRODUCT_IMPORT_MODE: bulk
         run: node scripts/open-product-runner.mjs
       - name: Publish product shards (data/) + slim public index
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           git config user.name 'megaplan-collector[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           rm -rf public/data/product-directory/shards
           node scripts/publish-collection.mjs product
+      - name: Record products step success
+        run: |
+          mkdir -p data/collection-markers
+          echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)" > data/collection-markers/initial-bulk-products.ok
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/collection-markers/initial-bulk-products.ok
+          git diff --cached --quiet || git commit -m 'data: mark initial bulk products step ok'
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   mark-done:
     needs: [gate, places, encyclopedia, music, products]
@@ -123,21 +200,44 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Commit one-time marker so this workflow never repeats
+      - name: Commit done marker only when all four steps succeeded
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           mkdir -p data/collection-markers
+          PLACES_OK=false; ENC_OK=false; MUSIC_OK=false; PROD_OK=false
+          [ -f data/collection-markers/initial-bulk-places.ok ] && PLACES_OK=true
+          [ -f data/collection-markers/initial-bulk-encyclopedia.ok ] && ENC_OK=true
+          [ -f data/collection-markers/initial-bulk-music.ok ] && MUSIC_OK=true
+          [ -f data/collection-markers/initial-bulk-products.ok ] && PROD_OK=true
+          # Also accept this-run job success when need_* was true
+          if [ "${{ needs.places.result }}" = "success" ]; then PLACES_OK=true; fi
+          if [ "${{ needs.encyclopedia.result }}" = "success" ]; then ENC_OK=true; fi
+          if [ "${{ needs.music.result }}" = "success" ]; then MUSIC_OK=true; fi
+          if [ "${{ needs.products.result }}" = "success" ]; then PROD_OK=true; fi
+          # Skipped because already ok counts as success for the gate
+          if [ "${{ needs.gate.outputs.need_places }}" = "false" ]; then PLACES_OK=true; fi
+          if [ "${{ needs.gate.outputs.need_encyclopedia }}" = "false" ]; then ENC_OK=true; fi
+          if [ "${{ needs.gate.outputs.need_music }}" = "false" ]; then MUSIC_OK=true; fi
+          if [ "${{ needs.gate.outputs.need_products }}" = "false" ]; then PROD_OK=true; fi
+
+          echo "places=$PLACES_OK encyclopedia=$ENC_OK music=$MUSIC_OK products=$PROD_OK"
+          if [ "$PLACES_OK" != true ] || [ "$ENC_OK" != true ] || [ "$MUSIC_OK" != true ] || [ "$PROD_OK" != true ]; then
+            echo 'Not all four jobs succeeded — refusing done marker so a later push can retry failed steps.'
+            exit 1
+          fi
+
           {
             echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            echo "places: ${{ needs.places.result }}"
-            echo "encyclopedia: ${{ needs.encyclopedia.result }}"
-            echo "music: ${{ needs.music.result }}"
-            echo "products: ${{ needs.products.result }}"
+            echo "places: ok"
+            echo "encyclopedia: ok"
+            echo "music: ok"
+            echo "products: ok"
           } > data/collection-markers/initial-bulk-harvest.done
           git config user.name 'megaplan-collector[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/collection-markers/initial-bulk-harvest.done
+          git add data/collection-markers/initial-bulk-*.ok || true
           if git diff --cached --quiet; then echo 'Marker already committed'; exit 0; fi
           git commit -m 'data: mark initial open-directory bulk harvest complete'
           for attempt in 1 2 3 4; do
@@ -169,6 +269,6 @@ jobs:
             echo "| music | ${{ needs.music.result }} |"
             echo "| products | ${{ needs.products.result }} |"
             echo ''
-            echo 'Marker `data/collection-markers/initial-bulk-harvest.done` prevents a second automatic run.'
-            echo 'Concurrency: `open-directory-${{ github.ref }}` with `cancel-in-progress: false` (map-scraper cannot cancel pending steps).'
+            echo 'Done marker is written only when all four succeed. Per-step `initial-bulk-*.ok` files skip completed steps on retry.'
+            echo 'Concurrency: `open-directory-${{ github.ref }}` with `cancel-in-progress: false`.'
           } >> "$GITHUB_STEP_SUMMARY"

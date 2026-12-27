@@ -19,7 +19,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Aadhaar Masking Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Aadhaar Masking Helper: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -127,7 +127,7 @@
   },
   {
     "slug": "ai-mode",
-    "title": "AI Mode \u2014 Combine Tools",
+    "title": "AI Mode — Combine Tools",
     "category": "OCR & AI",
     "status": "live",
     "processing": "hybrid",
@@ -270,7 +270,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Compressor: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Compressor: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -284,7 +284,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Cutter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Cutter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -298,7 +298,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Reduce steady background noise with a simple gate. Light cleanup only \u2014 not a studio denoiser.",
+    "description": "Reduce steady background noise with a simple gate. Light cleanup only — not a studio denoiser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -326,7 +326,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Duration: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Duration: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -340,7 +340,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Fade In: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Fade In: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -354,7 +354,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Fade Out: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Fade Out: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -368,7 +368,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Merger: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Merger: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -382,7 +382,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Metadata Viewer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Metadata Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -396,7 +396,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Normalizer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Normalizer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -410,7 +410,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Splitter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Splitter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -438,7 +438,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Audio Trimmer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Audio Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -1482,7 +1482,7 @@
   },
   {
     "slug": "data-sources-status",
-    "title": "Data Sources \u2014 Coverage & Health",
+    "title": "Data Sources — Coverage & Health",
     "category": "OSINT / Public Data",
     "status": "live",
     "processing": "server",
@@ -1793,7 +1793,7 @@
     "category": "Images",
     "status": "live",
     "processing": "browser",
-    "description": "Estimate print size from an image\u2019s pixel dimensions and DPI.",
+    "description": "Estimate print size from an image’s pixel dimensions and DPI.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -1849,7 +1849,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "E Invoice Field Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "E Invoice Field Helper: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2283,7 +2283,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "FLAC Converter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "FLAC Converter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2437,7 +2437,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "GST Calculator India: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "GST Calculator India: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2717,7 +2717,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "IFSC Lookup Interface: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "IFSC Lookup Interface: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3057,7 +3057,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Indian Date Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Indian Date Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3071,7 +3071,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Indian Number Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Indian Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3113,7 +3113,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Indian Time Zone Converter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Indian Time Zone Converter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3155,7 +3155,7 @@
     "category": "OSINT / Public Data",
     "status": "live",
     "processing": "hybrid",
-    "description": "Public Instagram profile checker \u2014 checks if public URL exists, no login, no data. Also checks 20+ platforms for username. Safety: public OSINT only. Uses this device plus MegaPLAN when needed.",
+    "description": "Public Instagram profile checker — checks if public URL exists, no login, no data. Also checks 20+ platforms for username. Safety: public OSINT only. Uses this device plus MegaPLAN when needed.",
     "privacy": "hybrid",
     "adSlots": [
       "top",
@@ -3537,7 +3537,7 @@
     "category": "India",
     "status": "live",
     "processing": "hybrid",
-    "description": "Search Kerala railway stations, routes, and published timetables from open sources. Static snapshot \u2014 not live IRCTC status.",
+    "description": "Search Kerala railway stations, routes, and published timetables from open sources. Static snapshot — not live IRCTC status.",
     "keywords": [
       "kerala",
       "trains",
@@ -3595,7 +3595,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Lakh Crore Converter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Lakh Crore Converter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3777,7 +3777,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "M4A to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "M4A to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3817,13 +3817,14 @@
   },
   {
     "slug": "map-directory",
-    "title": "Map Directory \u2014 Trivandrum Massive",
+    "title": "Map Directory — Trivandrum Massive",
     "category": "Productivity",
-    "description": "Browse published OSM place snapshots for Trivandrum with attribution. Read-only public data.",
+    "description": "Browse published OSM Kerala district place shards and restaurants with attribution. Read-only public data.",
     "keywords": [
       "map",
       "directory",
       "trivandrum",
+      "kerala",
       "scraper",
       "osm",
       "road",
@@ -3835,12 +3836,29 @@
     "status": "live"
   },
   {
+    "slug": "kerala-encyclopedia",
+    "title": "Kerala Encyclopedia",
+    "category": "Productivity",
+    "description": "Browse and search open Kerala encyclopedia notes from Wikidata and Wikipedia extracts, with source attribution.",
+    "keywords": [
+      "kerala",
+      "encyclopedia",
+      "wikidata",
+      "wikipedia",
+      "district",
+      "temple",
+      "landmark"
+    ],
+    "processing": "hybrid",
+    "status": "live"
+  },
+  {
     "slug": "maps",
     "title": "Maps",
     "category": "Productivity",
     "status": "live",
     "processing": "hybrid",
-    "description": "OpenStreetMap + Leaflet maps \u2014 search places via Nominatim, nearby cafes/restaurants/hospitals/schools/banks/parks via Overpass, directions via OSRM, distance calculator, current location. Google Maps alternative, no.",
+    "description": "OpenStreetMap + Leaflet maps — search places via Nominatim, nearby cafes/restaurants/hospitals/schools/banks/parks via Overpass, directions via OSRM, distance calculator, current location. Google Maps alternative, no.",
     "privacy": "hybrid",
     "adSlots": [
       "top",
@@ -4175,7 +4193,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Mono to Stereo: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Mono to Stereo: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4231,7 +4249,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "MP3 to WAV: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "MP3 to WAV: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4401,7 +4419,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "OGG to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "OGG to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4429,7 +4447,7 @@
     "category": "OSINT / Public Data",
     "status": "live",
     "processing": "hybrid",
-    "description": "Advanced public OSINT \u2014 username across platforms, URL metadata, DNS, TLS, WHOIS hint, favicon. No data, no bypass. Uses this device plus MegaPLAN when needed.",
+    "description": "Advanced public OSINT — username across platforms, URL metadata, DNS, TLS, WHOIS hint, favicon. No data, no bypass. Uses this device plus MegaPLAN when needed.",
     "privacy": "hybrid",
     "adSlots": [
       "top",
@@ -4541,7 +4559,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "PAN Format Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "PAN Format Helper: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4975,7 +4993,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Pincode Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Pincode Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4989,7 +5007,7 @@
     "category": "Design & Web",
     "status": "live",
     "processing": "browser",
-    "description": "Draw a social image with your title at 1200\u00d7630 or 1080\u00d71080 and download the PNG. Runs in your browser.",
+    "description": "Draw a social image with your title at 1200×630 or 1080×1080 and download the PNG. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5045,7 +5063,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Podcast Intro Trimmer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Podcast Intro Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5059,7 +5077,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Podcast Loudness Checker: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Podcast Loudness Checker: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5101,7 +5119,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Post Office Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Post Office Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5125,7 +5143,7 @@
   },
   {
     "slug": "presentation-creator",
-    "title": "Presentation Creator \u2014 Research to PPTX",
+    "title": "Presentation Creator — Research to PPTX",
     "category": "AI",
     "status": "live",
     "processing": "server",
@@ -5218,7 +5236,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Professional Tax Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Professional Tax Helper: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5708,7 +5726,7 @@
     "category": "PDF",
     "status": "live",
     "processing": "browser",
-    "description": "Permanently redact sensitive text \u2014 true removal, not overlay. Secure. Runs in browser.",
+    "description": "Permanently redact sensitive text — true removal, not overlay. Secure. Runs in browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5792,7 +5810,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Remove Audio Metadata: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Remove Audio Metadata: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6043,7 +6061,7 @@
     "category": "PDF",
     "status": "live",
     "processing": "browser",
-    "description": "Rotate PDF pages 90\u00b0, 180\u00b0, 270\u00b0. Fix scanned orientation. Runs in browser.",
+    "description": "Rotate PDF pages 90°, 180°, 270°. Fix scanned orientation. Runs in browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6057,7 +6075,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Re-record a video rotated by 90\u00b0 steps.",
+    "description": "Re-record a video rotated by 90° steps.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6337,7 +6355,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Silence Detector: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Silence Detector: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6477,7 +6495,7 @@
     "category": "Games",
     "status": "live",
     "processing": "browser",
-    "description": "Classic snake game \u2014 eat food, grow, avoid walls and self. Score and best score, arrow keys. Based on RetroBrowserGames.",
+    "description": "Classic snake game — eat food, grow, avoid walls and self. Score and best score, arrow keys. Based on RetroBrowserGames.",
     "privacy": "local",
     "adSlots": [
       "top",
@@ -6644,7 +6662,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Stereo to Mono: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Stereo to Mono: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7203,7 +7221,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Transcript Cleaner: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Transcript Cleaner: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7444,7 +7462,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "UPI QR Payload Builder: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "UPI QR Payload Builder: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7640,7 +7658,7 @@
     "category": "India",
     "status": "live",
     "processing": "browser",
-    "description": "Vehicle Number Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser.",
+    "description": "Vehicle Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7808,7 +7826,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Volume Changer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Volume Changer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7850,7 +7868,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "WAV to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "WAV to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7864,7 +7882,7 @@
     "category": "Audio",
     "status": "live",
     "processing": "browser",
-    "description": "Waveform Viewer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb.",
+    "description": "Waveform Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb.",
     "privacy": "local where practical",
     "adSlots": [
       "top",

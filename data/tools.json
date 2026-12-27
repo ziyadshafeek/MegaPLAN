@@ -3819,17 +3819,35 @@
     "slug": "map-directory",
     "title": "Map Directory \u2014 Trivandrum Massive",
     "category": "Productivity",
-    "description": "Browse published OSM place snapshots for Trivandrum with attribution. Read-only public data.",
+    "description": "Browse published OSM Kerala district place shards and restaurants with attribution. Read-only public data.",
     "keywords": [
       "map",
       "directory",
       "trivandrum",
+      "kerala",
       "scraper",
       "osm",
       "road",
       "business",
       "mosque",
       "restaurant"
+    ],
+    "processing": "hybrid",
+    "status": "live"
+  },
+  {
+    "slug": "kerala-encyclopedia",
+    "title": "Kerala Encyclopedia",
+    "category": "Productivity",
+    "description": "Browse and search open Kerala encyclopedia notes from Wikidata and Wikipedia extracts, with source attribution.",
+    "keywords": [
+      "kerala",
+      "encyclopedia",
+      "wikidata",
+      "wikipedia",
+      "district",
+      "temple",
+      "landmark"
     ],
     "processing": "hybrid",
     "status": "live"

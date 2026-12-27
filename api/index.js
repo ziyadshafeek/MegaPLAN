@@ -6,7 +6,7 @@
  */
 
 // Literal imports are required for Vercel @vercel/nft to bundle every handler.
-const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "split-pdf", "source-status", "trains", "youtube-playlist", "youtube-transcript"];
+const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-encyclopedia", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "restaurant-directory", "split-pdf", "source-status", "trains", "youtube-playlist", "youtube-transcript"];
 const handlerCache = new Map();
 
 async function getHandler(route) {
@@ -27,6 +27,7 @@ async function getHandler(route) {
     case 'inspect': mod = await import('../lib/api/inspect.js'); break;
     case 'kerala-ai': mod = await import('../lib/api/kerala-ai.js'); break;
     case 'kerala': mod = await import('../lib/api/kerala-ai.js'); break;
+    case 'kerala-encyclopedia': mod = await import('../lib/api/kerala-encyclopedia.js'); break;
     case 'kerala-expansion': mod = await import('../lib/api/kerala-expansion.js'); break;
     case 'map-auto': mod = await import('../lib/api/map-auto.js'); break;
     case 'map-directory': mod = await import('../lib/api/map-directory.js'); break;
@@ -41,6 +42,7 @@ async function getHandler(route) {
     case 'product-scraper': mod = await import('../lib/api/product-scraper.js'); break;
     case 'presentation': mod = await import('../lib/api/presentation.js'); break;
     case 'rate-limiter': mod = await import('../lib/api/rate-limiter.js'); break;
+    case 'restaurant-directory': mod = await import('../lib/api/restaurant-directory.js'); break;
     case 'split-pdf': mod = await import('../lib/api/split-pdf.js'); break;
     case 'source-status': mod = await import('../lib/api/source-status.js'); break;
     case 'trains': mod = await import('../lib/api/trains.js'); break;
