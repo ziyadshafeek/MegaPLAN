@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { looksSecretPath } from '../scripts/publish-collection.mjs';
+import fs from 'node:fs';
+import { looksSecretPath, ALLOWED } from '../scripts/publish-collection.mjs';
 import { expandBraceGlob, listIncludeMatches } from '../lib/vercel-include-glob.mjs';
 import { projectedFullCatalogBytes, HOBBY_CATALOG_BUDGET_BYTES, INCLUDE_DATASETS_SOFT_LIMIT_BYTES } from '../lib/data-budget.mjs';
+
+assert.ok(ALLOWED.map.includes('data/restaurant-directory/'));
+assert.ok(ALLOWED.map.includes('public/data/restaurant-directory/'));
+const publishSrc = fs.readFileSync(new URL('../scripts/publish-collection.mjs', import.meta.url), 'utf8');
+assert.match(publishSrc, /rebase', '--autostash'/);
 
 assert.equal(looksSecretPath('data/product-directory/shards/seed.json'), false);
 assert.equal(looksSecretPath('data/music-directory/shards/bulk-ml-000.json'), false);

@@ -59,6 +59,15 @@ export function review(source, root = process.cwd(), run = spawnSync) {
   // Include new files without staging anything or requiring Git write permissions.
   fs.cpSync(path.join(root, 'data', `${source}-directory`), path.join(output, 'data', `${source}-directory`), { recursive: true });
   fs.cpSync(path.join(root, 'public/data', `${source}-directory`), path.join(output, 'public/data', `${source}-directory`), { recursive: true });
+  // Geofabrik places runner also rewrites restaurant-directory; mirror it into the
+  // review artifact so map review stays complete (publish-collection map commits both).
+  if (source === 'map') {
+    for (const prefix of ['data', 'public/data']) {
+      const rest = path.join(root, prefix, 'restaurant-directory');
+      if (!fs.existsSync(rest)) continue;
+      fs.cpSync(rest, path.join(output, prefix, 'restaurant-directory'), { recursive: true });
+    }
+  }
   console.log(JSON.stringify(report, null, 2));
   return report;
 }

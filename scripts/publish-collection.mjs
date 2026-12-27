@@ -7,12 +7,16 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = process.argv[2];
-const ALLOWED = {
+export const ALLOWED = {
   map: [
     'data/map-directory/',
     'public/data/map-directory/',
     'data/city-directory/',
-    'public/data/city-directory/'
+    'public/data/city-directory/',
+    // geofabrik-places-runner also rewrites restaurants; keep them in the same commit
+    // so rebase is not blocked by leftover unstaged restaurant-directory files.
+    'data/restaurant-directory/',
+    'public/data/restaurant-directory/'
   ],
   encyclopedia: [
     'data/kerala-encyclopedia/',
@@ -24,7 +28,7 @@ const ALLOWED = {
   images: ['data/image-links/candidates.json']
 };
 const MESSAGES = {
-  map: 'data: publish Kerala OSM district shards',
+  map: 'data: publish Kerala OSM district shards (+ restaurants)',
   encyclopedia: 'data: publish Kerala encyclopedia shards',
   music: 'data: refresh open music metadata shards',
   product: 'data: refresh open product catalog',
@@ -96,7 +100,7 @@ if (isMain) {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       git(['fetch', 'origin', branch]);
-      const rebase = spawnSync('git', ['rebase', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
+      const rebase = spawnSync('git', ['rebase', '--autostash', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
       if (rebase.status !== 0) {
         spawnSync('git', ['rebase', '--abort'], { cwd: root });
         throw Error(`rebase onto origin/${branch} failed: ${(rebase.stderr || rebase.stdout || '').trim()}`);

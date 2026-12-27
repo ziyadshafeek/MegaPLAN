@@ -89,7 +89,7 @@ jobs:
           git add data/collection-markers/initial-bulk-places.ok
           git diff --cached --quiet || git commit -m 'data: mark initial bulk places step ok'
           git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git rebase --autostash FETCH_HEAD || { git rebase --abort || true; exit 1; }
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
   encyclopedia:
@@ -97,7 +97,7 @@ jobs:
     if: |
       always() && needs.gate.outputs.run == 'true'
       && needs.gate.outputs.need_encyclopedia == 'true'
-      && (needs.places.result == 'success' || needs.places.result == 'skipped')
+      && needs.places.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -122,7 +122,7 @@ jobs:
           git add data/collection-markers/initial-bulk-encyclopedia.ok
           git diff --cached --quiet || git commit -m 'data: mark initial bulk encyclopedia step ok'
           git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git rebase --autostash FETCH_HEAD || { git rebase --abort || true; exit 1; }
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
   music:
@@ -130,7 +130,7 @@ jobs:
     if: |
       always() && needs.gate.outputs.run == 'true'
       && needs.gate.outputs.need_music == 'true'
-      && (needs.encyclopedia.result == 'success' || needs.encyclopedia.result == 'skipped')
+      && needs.encyclopedia.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -154,7 +154,7 @@ jobs:
           git add data/collection-markers/initial-bulk-music.ok
           git diff --cached --quiet || git commit -m 'data: mark initial bulk music step ok'
           git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git rebase --autostash FETCH_HEAD || { git rebase --abort || true; exit 1; }
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
   products:
@@ -162,7 +162,7 @@ jobs:
     if: |
       always() && needs.gate.outputs.run == 'true'
       && needs.gate.outputs.need_products == 'true'
-      && (needs.music.result == 'success' || needs.music.result == 'skipped')
+      && needs.music.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -190,7 +190,7 @@ jobs:
           git add data/collection-markers/initial-bulk-products.ok
           git diff --cached --quiet || git commit -m 'data: mark initial bulk products step ok'
           git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD || { git rebase --abort || true; exit 1; }
+          git rebase --autostash FETCH_HEAD || { git rebase --abort || true; exit 1; }
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
   mark-done:
@@ -242,7 +242,7 @@ jobs:
           git commit -m 'data: mark initial open-directory bulk harvest complete'
           for attempt in 1 2 3 4; do
             git fetch origin "${GITHUB_REF_NAME}"
-            if ! git rebase FETCH_HEAD; then
+            if ! git rebase --autostash FETCH_HEAD; then
               git rebase --abort || true
               sleep $((attempt * 2))
               continue

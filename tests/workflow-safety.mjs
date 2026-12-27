@@ -57,7 +57,7 @@ assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runne
   const added = [...publish.run.matchAll(/git add ([^\n]+)/g)].flatMap(match => match[1].trim().split(/\s+/));
   assert.deepEqual(added, ['data/music-directory/', 'public/data/music-directory/']);
   assert.match(JSON.stringify(steps), /GITHUB_STEP_SUMMARY/);
-  assert.match(publish.run, /git rebase FETCH_HEAD|git pull --rebase/, 'music publish rebases before push');
+  assert.match(publish.run, /git rebase(--autostash)? FETCH_HEAD|git pull --rebase|rebase --autostash/, 'music publish rebases before push');
   assert.match(publish.run, /for attempt in 1 2 3 4/, 'music publish retries rebase/push on conflict');
   assert.ok(Number(w.jobs.collect['timeout-minutes']) >= 120, 'dump streaming needs a longer Actions budget');
   assert.doesNotMatch(publish.run, /\[skip ci\]/, 'music data commits must not skip Vercel redeploy');
@@ -99,6 +99,10 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.doesNotMatch(placesPublish.run || '', /\|\| true/, 'restaurants publish must not be swallowed');
   assert.match(JSON.stringify(jobs.encyclopedia), /publish-collection\.mjs encyclopedia/);
   assert.match(JSON.stringify(jobs.encyclopedia), /ENCYCLOPEDIA_SUMMARY_LIMIT.*300|SUMMARY_LIMIT: '300'/);
+  assert.match(String(jobs.encyclopedia.if), /places\.result != 'cancelled'|places\.result != \"cancelled\"/);
+  assert.match(String(jobs.music.if), /encyclopedia\.result != 'cancelled'|encyclopedia\.result != \"cancelled\"/);
+  assert.match(String(jobs.products.if), /music\.result != 'cancelled'|music\.result != \"cancelled\"/);
+  assert.match(JSON.stringify(jobs), /rebase --autostash FETCH_HEAD/);
   assert.match(JSON.stringify(jobs.music), /publish-collection\.mjs music/);
   assert.match(JSON.stringify(jobs.products), /publish-collection\.mjs product|open-product-runner/);
   assert.match(JSON.stringify(jobs.products), /VERCEL_DEPLOY_HOOK_URL/);
