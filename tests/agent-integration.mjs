@@ -63,7 +63,10 @@ const originalFetch = globalThis.fetch, originalKey = process.env.NVIDIA_API_KEY
 try {
   process.env.NVIDIA_API_KEY = 'test-only';
   globalThis.fetch = async (_url, options) => {
-    assert.ok(JSON.parse(options.body).messages[1].content.includes('tax calculator'));
+    const body = JSON.parse(options.body);
+    assert.ok(body.messages[1].content.includes('tax calculator'));
+    assert.notEqual(body.model, 'deepseek-ai/deepseek-v4.1-flash');
+    assert.equal(body.reasoning_effort, 'none');
     return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(spec) } }] }), { status: 200 });
   };
   const planned = await call(router, 'POST', '/api/agent-plan', { prompt: 'Build a tax calculator page' });
