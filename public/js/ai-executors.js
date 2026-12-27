@@ -249,7 +249,7 @@ function rawFile(f) {
  * ------------------------------------------------------------------ */
 
 async function runResearch(step) {
-  const query = String(step.params?.query || '').trim();
+  const query = String(step.params?.query || step.params?.topic || step.params?.subject || step.title || '').trim();
   if (!query) return fail('No subject was detected to research.');
   const lang = step.params?.language || 'en';
   try {
@@ -285,7 +285,7 @@ async function runWebRead(step) {
   const url = String(step.params?.url || '');
   if (!/^https:\/\//i.test(url)) return fail('Only public https links can be read.');
   try {
-    const out = await apiPost('/api/inspect', { action: 'fetch', url });
+    const out = await apiPost('/api/inspect', { action: 'readable', url });
     const title = out.title || url;
     const body = String(out.text || out.body || out.snippet || '').trim();
     if (body.length < 40) return fail('The page returned almost no readable text.');
@@ -444,7 +444,7 @@ async function geocode(query) {
 }
 
 async function runMapPlace(step) {
-  const query = String(step.params?.query || '').trim();
+  const query = String(step.params?.query || step.params?.topic || step.params?.subject || step.title || '').trim();
   if (!query) return fail('No place name was detected.');
   try {
     const place = await geocode(query);
