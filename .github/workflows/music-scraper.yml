@@ -65,9 +65,22 @@ jobs:
           git add data/music-directory/ public/data/music-directory/
           if git diff --cached --quiet; then echo 'No music snapshot changes'; exit 0; fi
           git commit -m 'data: publish Malayalam/Indian music metadata snapshot [skip ci]'
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              echo "Rebase attempt $attempt failed"
+              sleep $((attempt * 2))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Published on attempt $attempt"
+              break
+            fi
+            echo "Push attempt $attempt failed; retrying after rebase"
+            sleep $((attempt * 2))
+            if [ "$attempt" = 4 ]; then echo 'Publish failed after retries'; exit 1; fi
+          done
       - name: Summarize published snapshot
         if: always()
         env:

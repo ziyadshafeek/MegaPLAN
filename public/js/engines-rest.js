@@ -411,6 +411,7 @@ Object.assign(HANDLERS, {
   'Video Cutter': (r, t) => HANDLERS['Mute Video'](r, t),
   'Video Merger': (r, t) => HANDLERS['Mute Video'](r, t),
   'Extract Audio': (r, t) => HANDLERS['Mute Video'](r, t),
+  'GIF to Video': (r, t) => HANDLERS['Mute Video'](r, t),
   'GIF to MP4': (r, t) => HANDLERS['Mute Video'](r, t),
   'MP4 to WebM': (r, t) => HANDLERS['Mute Video'](r, t),
   'WebM to MP4': (r, t) => HANDLERS['Mute Video'](r, t),

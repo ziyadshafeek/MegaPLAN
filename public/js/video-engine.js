@@ -541,7 +541,13 @@ const formatSeconds = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 export async function gifToVideo({ file, seconds = 3, width = null, deps = {} }, onProgress = () => {}) {
   const { createImage, createCanvas, MediaRecorderCtor, createObjectURL, revokeObjectURL, isTypeSupported } = deps;
   if (!createImage || !createCanvas || !MediaRecorderCtor) throw Error('Browser cannot record video.');
-  const mimeType = pickRecorderType(isTypeSupported || (() => false));
+  // Prefer MP4 when the browser can encode it; most Chromium builds only offer WebM.
+  const mimeType = pickRecorderType(isTypeSupported || (() => false), [
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm;codecs=vp8',
+    'video/webm'
+  ]);
   if (!mimeType) throw Error('Browser has no supported video recorder format.');
   const url = createObjectURL(file);
   try {

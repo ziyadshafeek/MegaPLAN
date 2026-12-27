@@ -66,14 +66,27 @@ if (staged.split('\n').some(f => /(^|\/)\.env|secret|token|credential|\.cache\//
 
 git(['commit', '-m', MESSAGES[source]]);
 const branch = process.env.GITHUB_REF_NAME || git(['rev-parse', '--abbrev-ref', 'HEAD']);
-git(['fetch', 'origin', branch]);
-const rebase = spawnSync('git', ['rebase', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
-if (rebase.status !== 0) {
-  spawnSync('git', ['rebase', '--abort'], { cwd: root });
-  throw Error(`rebase onto origin/${branch} failed; publish aborted`);
+const maxAttempts = 4;
+let lastError = '';
+for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+  try {
+    git(['fetch', 'origin', branch]);
+    const rebase = spawnSync('git', ['rebase', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
+    if (rebase.status !== 0) {
+      spawnSync('git', ['rebase', '--abort'], { cwd: root });
+      throw Error(`rebase onto origin/${branch} failed: ${(rebase.stderr || rebase.stdout || '').trim()}`);
+    }
+    git(['push', 'origin', `HEAD:${branch}`]);
+    console.log(`Published ${source} collection to ${branch} (attempt ${attempt})`);
+    lastError = '';
+    break;
+  } catch (err) {
+    lastError = err.message || String(err);
+    console.error(`Publish attempt ${attempt}/${maxAttempts} failed: ${lastError}`);
+    if (attempt === maxAttempts) throw Error(`publish failed after ${maxAttempts} rebase/push attempts: ${lastError}`);
+    spawnSync('git', ['rebase', '--abort'], { cwd: root });
+  }
 }
-git(['push', 'origin', `HEAD:${branch}`]);
-console.log(`Published ${source} collection to ${branch}`);
 
 const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
 if (hook && /^https:\/\//.test(hook)) {

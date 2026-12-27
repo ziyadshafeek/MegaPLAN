@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { nodeFileTrace } from '@vercel/nft';
+import {
+  dirBytes,
+  HOBBY_CATALOG_BUDGET_BYTES,
+  PUBLIC_DATA_BUDGET_BYTES,
+  MAX_FILE_BYTES
+} from '../lib/data-budget.mjs';
+
+const root = new URL('..', import.meta.url).pathname;
 
 // Exercise the same Node file tracer Vercel uses instead of merely importing
 // handlers locally (a variable import succeeds locally but disappears in /var/task).
-const { fileList, warnings } = await nodeFileTrace(['api/index.js'], { base: new URL('..', import.meta.url).pathname });
+const { fileList, warnings } = await nodeFileTrace(['api/index.js'], { base: root });
 const bundled = new Set(fileList);
 const handlers = fs.readdirSync(new URL('../lib/api/', import.meta.url)).filter(name => name.endsWith('.js'));
 for (const name of handlers) assert.ok(bundled.has('lib/api/' + name), `Vercel bundle misses lib/api/${name}`);
@@ -26,4 +35,38 @@ assert.ok(
 );
 
 assert.equal(warnings.size, 0, [...warnings].map(String).join('\n'));
-console.log(`Vercel nft bundle ok: ${handlers.length} handlers, pptxgenjs, and shared dependencies traced (${bundled.size} files)`);
+
+// Catalog trees + explicitly included serverless datasets must stay on free-tier budgets.
+const dataBytes = dirBytes(path.join(root, 'data'));
+const publicDataBytes = dirBytes(path.join(root, 'public/data'));
+assert.ok(dataBytes + publicDataBytes < HOBBY_CATALOG_BUDGET_BYTES, `catalog trees exceed hobby budget: ${dataBytes + publicDataBytes}`);
+assert.ok(publicDataBytes < PUBLIC_DATA_BUDGET_BYTES, `public/data exceeds budget: ${publicDataBytes}`);
+
+const includeDirs = [
+  'data/product-directory',
+  'data/trains',
+  'data/music-directory'
+];
+let includeBytes = 0;
+for (const rel of includeDirs) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs)) continue;
+  includeBytes += dirBytes(abs);
+}
+// AWS/Vercel serverless unzipped limit is 250MB; keep included datasets well under 45MB with margin for node_modules.
+const INCLUDE_SOFT_LIMIT = 45 * 1024 * 1024;
+assert.ok(includeBytes < INCLUDE_SOFT_LIMIT, `includeFiles datasets too large for Hobby function: ${includeBytes}`);
+
+for (const rel of [...bundled].filter(f => f.startsWith('data/'))) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) continue;
+  assert.ok(fs.statSync(abs).size <= MAX_FILE_BYTES, `traced data file exceeds shard cap: ${rel}`);
+}
+
+const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+const includeFiles = String(vercel.functions?.['api/index.js']?.includeFiles || '');
+assert.match(includeFiles, /data\/product-directory/);
+assert.match(includeFiles, /data\/trains/);
+assert.match(includeFiles, /data\/music-directory/);
+
+console.log(`Vercel nft bundle ok: ${handlers.length} handlers, pptxgenjs, datasets ${includeBytes}B include / ${dataBytes + publicDataBytes}B catalog (${bundled.size} files)`);

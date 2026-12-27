@@ -404,7 +404,7 @@ aTest('a trim keeps only the section asked for', async () => {
 });
 
 aTest('a GIF is recorded as video, not treated as a video file', async () => {
-  class R { constructor() { this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: { size: 512 } }); this.onstop(); } }
+  class R { constructor(_, opts) { this.mimeType = opts?.mimeType || ''; this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: { size: 512, type: this.mimeType } }); this.onstop(); } }
   const canvas = { width: 0, height: 0, getContext: () => ({ drawImage() {}, fillRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, fillStyle: '' }), captureStream: () => ({ getTracks: () => [{ kind: 'video' }] }) };
   let t = 0;
   const res = await gifToVideo({
@@ -421,8 +421,28 @@ aTest('a GIF is recorded as video, not treated as a video file', async () => {
   });
   assert.equal(res.width, 200, 'the GIF keeps its own size when no width is asked for');
   assert.equal(res.height, 100);
-  assert.match(res.blob.type, /^video\/webm/);
+  assert.match(res.mimeType, /^video\/webm/);
   assert.ok(res.blob.size > 0, 'a real recording came back');
+});
+
+aTest('GIF recording prefers MP4 when the browser can encode it', async () => {
+  class R { constructor(_, opts) { this.mimeType = opts?.mimeType || ''; this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: { size: 256, type: this.mimeType } }); this.onstop(); } }
+  const canvas = { width: 0, height: 0, getContext: () => ({ drawImage() {} }), captureStream: () => ({ getTracks: () => [{ kind: 'video' }] }) };
+  let t = 0;
+  const res = await gifToVideo({
+    file: { name: 'a.gif' }, seconds: 0.05,
+    deps: {
+      createImage: async () => ({ naturalWidth: 100, naturalHeight: 80 }),
+      createCanvas: (w, h) => { canvas.width = w; canvas.height = h; return canvas; },
+      MediaRecorderCtor: R,
+      createObjectURL: () => 'blob:x', revokeObjectURL() {},
+      isTypeSupported: x => x === 'video/mp4' || /webm/.test(x),
+      requestAnimationFrame: cb => { t++; return setTimeout(() => cb(t), 1); },
+      cancelAnimationFrame: clearTimeout
+    }
+  });
+  assert.match(res.mimeType, /^video\/mp4/);
+  assert.equal(extensionFor(res.mimeType), 'mp4');
 });
 
 aTest('audio falls back honestly when the browser cannot decode the track', async () => {

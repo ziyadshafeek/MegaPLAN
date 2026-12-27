@@ -95,7 +95,7 @@ export function videoTool(root, tool, spec) {
     spec.frames || spec.sheet ? `<div class="field-row">${numField('vCount', 'Frame count', 'min="1" max="120" value="12"')}</div>` : '',
     spec.gif ? `<div class="field-row">${numField('vGifW', 'GIF width', 'min="64" max="800" step="2" value="320"')}${numField('vGifFps', 'GIF FPS', 'min="2" max="24" value="12"')}</div>` : '',
     spec.gifSource ? `<div class="field-row">${numField('vSeconds', 'Seconds to record', 'min="1" max="60" value="3"')}${numField('vGifSrcW', 'Width (optional)', 'min="64" max="1920" step="2"')}</div>
-      <p class="muted">Plays the GIF and records that playback as video.</p>` : '',
+      <p class="muted">Plays the GIF and records that playback. Saves MP4 when this browser can encode it; otherwise WebM.</p>` : '',
     spec.audioOnly ? `<p class="muted">Exports WAV when the browser can decode the track; otherwise records while the file plays. Leave this tab open.</p>` : '',
     `<p class="muted" id="vNote"></p>`
   ].join('\n');
@@ -150,8 +150,12 @@ async function runGifSource(body, files, val) {
     width: val('vGifSrcW') || null,
     deps: platformDeps()
   }, msg => setOut(body, msg));
-  downloadBlob(res.blob, `megaplan-gif.${extensionFor(res.mimeType)}`);
-  setOut(body, `${res.seconds}s → ${res.width}×${res.height} ${res.mimeType}, ${formatBytes(res.blob.size)}.`);
+  const ext = extensionFor(res.mimeType);
+  downloadBlob(res.blob, `megaplan-gif.${ext}`);
+  const formatNote = /mp4/i.test(res.mimeType)
+    ? 'Saved as MP4.'
+    : 'This browser recorded WebM (MP4 encoding is not available here).';
+  setOut(body, `${res.seconds}s → ${res.width}×${res.height} ${res.mimeType}, ${formatBytes(res.blob.size)}. ${formatNote}`);
   setProgress(body, 100, 'Done');
   setTimeout(() => setProgress(body, null), 700);
 }
@@ -414,6 +418,8 @@ export const VIDEO_TOOLS = {
   'Video Merger': { accept: 'video/*', label: 'Choose clips (play order)', run: 'Join', multiple: true, kind: 'merge' },
   'MP4 to WebM': { ...RECORD, kind: 'convert', run: 'Convert to WebM' },
   'WebM to MP4': { ...RECORD, kind: 'convert', run: 'Convert to MP4' },
+  'GIF to Video': { accept: 'image/gif', label: 'Choose a GIF', run: 'Convert to video', gifSource: true },
+  // Legacy registry title kept so older bookmarks still mount the same tool.
   'GIF to MP4': { accept: 'image/gif', label: 'Choose a GIF', run: 'Convert to video', gifSource: true },
   'Extract Audio': { accept: 'video/*,audio/*', label: 'Choose a video or audio file', run: 'Extract audio', audioOnly: true },
   'Extract Frames': { accept: 'video/*', label: 'Choose a video', run: 'Extract frames', frames: true },

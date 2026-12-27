@@ -49,9 +49,22 @@ jobs:
           BYTES=$(du -sb data/product-directory/shards 2>/dev/null | awk '{print $1}')
           COUNT=$(jq -r '.totalProducts // 0' data/product-directory/index.json)
           git commit -m "data: publish open product catalog (${COUNT} rows, ${BYTES} shard bytes)"
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase FETCH_HEAD
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          for attempt in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              echo "Rebase attempt $attempt failed"
+              sleep $((attempt * 2))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Published on attempt $attempt"
+              break
+            fi
+            echo "Push attempt $attempt failed; retrying after rebase"
+            sleep $((attempt * 2))
+            if [ "$attempt" = 4 ]; then echo 'Publish failed after retries'; exit 1; fi
+          done
       - name: Optional authorized retailer feed sync
         continue-on-error: true
         env:

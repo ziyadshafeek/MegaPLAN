@@ -21,7 +21,7 @@
   },
   "redact-pdf": {
     "title": "Redact PDF",
-    "description": "Permanently redact sensitive text — true removal, not overlay. Secure. Runs in browser,."
+    "description": "Permanently redact sensitive text \u2014 true removal, not overlay. Secure. Runs in browser,."
   },
   "sign-pdf": {
     "title": "Sign PDF",
@@ -37,7 +37,7 @@
   },
   "rotate-pdf": {
     "title": "Rotate PDF",
-    "description": "Rotate PDF pages 90°, 180°, 270°. Fix scanned orientation. Runs in browser,."
+    "description": "Rotate PDF pages 90\u00b0, 180\u00b0, 270\u00b0. Fix scanned orientation. Runs in browser,."
   },
   "reorder-pdf-pages": {
     "title": "Reorder PDF Pages",
@@ -385,7 +385,7 @@
   },
   "dpi-calculator": {
     "title": "DPI Calculator",
-    "description": "Estimate print size from an image’s pixel dimensions and DPI."
+    "description": "Estimate print size from an image\u2019s pixel dimensions and DPI."
   },
   "print-size-calculator": {
     "title": "Print Size Calculator",
@@ -413,7 +413,7 @@
   },
   "audio-denoiser": {
     "title": "Audio Denoiser",
-    "description": "Reduce steady background noise with a simple gate. Light cleanup only — not a studio denoiser."
+    "description": "Reduce steady background noise with a simple gate. Light cleanup only \u2014 not a studio denoiser."
   },
   "speech-cleanup": {
     "title": "Speech Cleanup",
@@ -429,55 +429,55 @@
   },
   "audio-trimmer": {
     "title": "Audio Trimmer",
-    "description": "Audio Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Trimmer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-cutter": {
     "title": "Audio Cutter",
-    "description": "Audio Cutter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Cutter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-merger": {
     "title": "Audio Merger",
-    "description": "Audio Merger: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Merger: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-splitter": {
     "title": "Audio Splitter",
-    "description": "Audio Splitter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Splitter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-normalizer": {
     "title": "Audio Normalizer",
-    "description": "Audio Normalizer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Normalizer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-compressor": {
     "title": "Audio Compressor",
-    "description": "Audio Compressor: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Compressor: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "wav-to-mp3": {
     "title": "WAV to MP3",
-    "description": "WAV to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "WAV to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "mp3-to-wav": {
     "title": "MP3 to WAV",
-    "description": "MP3 to WAV: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "MP3 to WAV: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "m4a-to-mp3": {
     "title": "M4A to MP3",
-    "description": "M4A to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "M4A to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "ogg-to-mp3": {
     "title": "OGG to MP3",
-    "description": "OGG to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "OGG to MP3: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "flac-converter": {
     "title": "FLAC Converter",
-    "description": "FLAC Converter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "FLAC Converter: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-duration": {
     "title": "Audio Duration",
-    "description": "Audio Duration: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Duration: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "silence-detector": {
     "title": "Silence Detector",
-    "description": "Silence Detector: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Silence Detector: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "silence-remover": {
     "title": "Silence Remover",
@@ -485,11 +485,11 @@
   },
   "mono-to-stereo": {
     "title": "Mono to Stereo",
-    "description": "Mono to Stereo: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Mono to Stereo: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "stereo-to-mono": {
     "title": "Stereo to Mono",
-    "description": "Stereo to Mono: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Stereo to Mono: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "sample-rate-converter": {
     "title": "Sample Rate Converter",
@@ -497,35 +497,35 @@
   },
   "volume-changer": {
     "title": "Volume Changer",
-    "description": "Volume Changer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Volume Changer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-metadata-viewer": {
     "title": "Audio Metadata Viewer",
-    "description": "Audio Metadata Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Metadata Viewer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "remove-audio-metadata": {
     "title": "Remove Audio Metadata",
-    "description": "Remove Audio Metadata: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Remove Audio Metadata: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "waveform-viewer": {
     "title": "Waveform Viewer",
-    "description": "Waveform Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Waveform Viewer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-fade-in": {
     "title": "Audio Fade In",
-    "description": "Audio Fade In: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Fade In: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "audio-fade-out": {
     "title": "Audio Fade Out",
-    "description": "Audio Fade Out: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Audio Fade Out: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "podcast-loudness-checker": {
     "title": "Podcast Loudness Checker",
-    "description": "Podcast Loudness Checker: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Podcast Loudness Checker: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "podcast-intro-trimmer": {
     "title": "Podcast Intro Trimmer",
-    "description": "Podcast Intro Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Podcast Intro Trimmer: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "speech-to-text": {
     "title": "Speech to Text",
@@ -533,7 +533,7 @@
   },
   "transcript-cleaner": {
     "title": "Transcript Cleaner",
-    "description": "Transcript Cleaner: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+    "description": "Transcript Cleaner: light cleanup with a noise gate on this device \u2014 not studio-grade isolation or dereverb."
   },
   "video-compressor": {
     "title": "Video Compressor",
@@ -564,8 +564,8 @@
     "description": "Limited for now: exports a single frame as an image; does not produce a GIF, sheet or frame sequence yet."
   },
   "gif-to-mp4": {
-    "title": "GIF to MP4",
-    "description": "Play a GIF and record that playback as a video file in this browser."
+    "title": "GIF to Video",
+    "description": "Play a GIF and record that playback as MP4 when this browser can encode it, otherwise WebM."
   },
   "mp4-to-webm": {
     "title": "MP4 to WebM",
@@ -585,7 +585,7 @@
   },
   "rotate-video": {
     "title": "Rotate Video",
-    "description": "Re-record a video rotated by 90° steps."
+    "description": "Re-record a video rotated by 90\u00b0 steps."
   },
   "mute-video": {
     "title": "Mute Video",
@@ -1485,47 +1485,47 @@
   },
   "gst-calculator-india": {
     "title": "GST Calculator India",
-    "description": "GST Calculator India: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "GST Calculator India: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "pan-format-helper": {
     "title": "PAN Format Helper",
-    "description": "PAN Format Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "PAN Format Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "ifsc-lookup-interface": {
     "title": "IFSC Lookup Interface",
-    "description": "IFSC Lookup Interface: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "IFSC Lookup Interface: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "pincode-formatter": {
     "title": "Pincode Formatter",
-    "description": "Pincode Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Pincode Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "post-office-formatter": {
     "title": "Post Office Formatter",
-    "description": "Post Office Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Post Office Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "indian-number-formatter": {
     "title": "Indian Number Formatter",
-    "description": "Indian Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Indian Number Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "lakh-crore-converter": {
     "title": "Lakh Crore Converter",
-    "description": "Lakh Crore Converter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Lakh Crore Converter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "indian-date-formatter": {
     "title": "Indian Date Formatter",
-    "description": "Indian Date Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Indian Date Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "upi-qr-payload-builder": {
     "title": "UPI QR Payload Builder",
-    "description": "UPI QR Payload Builder: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "UPI QR Payload Builder: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "aadhaar-masking-helper": {
     "title": "Aadhaar Masking Helper",
-    "description": "Aadhaar Masking Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Aadhaar Masking Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "vehicle-number-formatter": {
     "title": "Vehicle Number Formatter",
-    "description": "Vehicle Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Vehicle Number Formatter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "indian-salary-calculator": {
     "title": "Indian Salary Calculator",
@@ -1541,11 +1541,11 @@
   },
   "professional-tax-helper": {
     "title": "Professional Tax Helper",
-    "description": "Professional Tax Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Professional Tax Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "e-invoice-field-helper": {
     "title": "E Invoice Field Helper",
-    "description": "E Invoice Field Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "E Invoice Field Helper: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "hra-calculator": {
     "title": "HRA Calculator",
@@ -1565,7 +1565,7 @@
   },
   "indian-time-zone-converter": {
     "title": "Indian Time Zone Converter",
-    "description": "Indian Time Zone Converter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+    "description": "Indian Time Zone Converter: India-focused helper. Educational only \u2014 not filing advice. Runs in your browser."
   },
   "pii-masker": {
     "title": "PII Masker",
@@ -1961,7 +1961,7 @@
   },
   "placeholder-image-generator": {
     "title": "Open Graph Image Maker",
-    "description": "Draw a social image with your title at 1200×630 or 1080×1080 and download the PNG. Runs in your browser."
+    "description": "Draw a social image with your title at 1200\u00d7630 or 1080\u00d71080 and download the PNG. Runs in your browser."
   },
   "svg-pattern-generator": {
     "title": "SVG Pattern Generator",
@@ -2228,7 +2228,7 @@
     "description": "Suggest chapter timestamps from a YouTube transcript or pasted captions. Does not download media."
   },
   "ai-mode": {
-    "title": "AI Mode — Combine Tools",
+    "title": "AI Mode \u2014 Combine Tools",
     "description": "Describe a job, attach files, and chain MegaPLAN tools. Private sessions use a 4-digit code on this device. Free for now."
   },
   "agentic-pdf-splitter": {
@@ -2249,7 +2249,7 @@
   },
   "snake-game": {
     "title": "Snake Game",
-    "description": "Classic snake game — eat food, grow, avoid walls and self. Score and best score, arrow keys. Based on RetroBrowserGames."
+    "description": "Classic snake game \u2014 eat food, grow, avoid walls and self. Score and best score, arrow keys. Based on RetroBrowserGames."
   },
   "tic-tac-toe": {
     "title": "Tic Tac Toe",
@@ -2261,22 +2261,22 @@
   },
   "maps": {
     "title": "Maps",
-    "description": "OpenStreetMap + Leaflet maps — search places via Nominatim, nearby cafes/restaurants/hospitals/schools/banks/parks via Overpass, directions via OSRM, distance calculator, current location. Google Maps alternative, no."
+    "description": "OpenStreetMap + Leaflet maps \u2014 search places via Nominatim, nearby cafes/restaurants/hospitals/schools/banks/parks via Overpass, directions via OSRM, distance calculator, current location. Google Maps alternative, no."
   },
   "instagram-osint-checker": {
     "title": "Instagram OSINT Checker",
-    "description": "Public Instagram profile checker — checks if public URL exists, no login, no data. Also checks 20+ platforms for username. Safety: public OSINT only. Uses this device plus MegaPLAN when needed."
+    "description": "Public Instagram profile checker \u2014 checks if public URL exists, no login, no data. Also checks 20+ platforms for username. Safety: public OSINT only. Uses this device plus MegaPLAN when needed."
   },
   "osint-advanced": {
     "title": "OSINT Advanced",
-    "description": "Advanced public OSINT — username across platforms, URL metadata, DNS, TLS, WHOIS hint, favicon. No data, no bypass. Uses this device plus MegaPLAN when needed."
+    "description": "Advanced public OSINT \u2014 username across platforms, URL metadata, DNS, TLS, WHOIS hint, favicon. No data, no bypass. Uses this device plus MegaPLAN when needed."
   },
   "tetris": {
     "title": "Tetris",
     "description": "Play Tetris in the browser. Arrow keys move and rotate; no account required."
   },
   "map-directory": {
-    "title": "Map Directory — Trivandrum Massive",
+    "title": "Map Directory \u2014 Trivandrum Massive",
     "description": "Browse published OSM place snapshots for Trivandrum with attribution. Read-only public data."
   },
   "map-auto-scraper": {
@@ -2312,7 +2312,7 @@
     "description": "Browse published OSM shop rows for Trivandrum with attribution. Read-only; does not invent listings."
   },
   "presentation-creator": {
-    "title": "Presentation Creator — Research to PPTX",
+    "title": "Presentation Creator \u2014 Research to PPTX",
     "description": "Research a topic from Wikipedia (and optional web search), then download a PowerPoint with citations."
   },
   "reviewed-image-link-directory": {
@@ -2320,7 +2320,7 @@
     "description": "Search for source links to human-reviewed, licensed, non-explicit Wikimedia image records. Link-only index; unreviewed candidates never published. Uses MegaPLAN for the network step."
   },
   "data-sources-status": {
-    "title": "Data Sources — Coverage & Health",
+    "title": "Data Sources \u2014 Coverage & Health",
     "description": "Live verified counts, last collection times, licensing and completeness limits for world song names, local map cells, retailer feeds and reviewed image links."
   },
   "trivandrum-music-places-directory": {

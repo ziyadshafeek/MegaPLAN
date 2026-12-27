@@ -57,6 +57,16 @@ assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runne
   assert.match(JSON.stringify(steps), /MUSICBRAINZ_DUMP_JSONL_URL/);
   assert.match(JSON.stringify(steps), /GITHUB_STEP_SUMMARY/);
   assert.match(publish.run, /git rebase FETCH_HEAD|git pull --rebase/, 'music publish rebases before push');
+  assert.match(publish.run, /for attempt in 1 2 3 4/, 'music publish retries rebase/push on conflict');
+}
+
+for (const name of ['product-scraper.yml', 'train-import.yml']) {
+  const w = workflows.get(name);
+  const steps = Object.values(w.jobs).flatMap(job => job.steps || []);
+  const publish = steps.find(x => /git push/.test(x.run || ''));
+  assert.ok(publish, `${name}: publish step with git push`);
+  assert.match(publish.run, /git rebase FETCH_HEAD/);
+  assert.match(publish.run, /for attempt in 1 2 3 4/, `${name}: retries rebase/push`);
 }
 
 // Map: Geofabrik Kerala places with auto-publish.

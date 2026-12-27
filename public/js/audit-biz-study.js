@@ -7,7 +7,8 @@
 import * as kit from './kit.js';
 import {
   esc, downloadBlob, downloadText, mountShell, setOut, setProgress,
-  textForm, calcForm, fileForm, wireDrop, wireLiveStats, toast, nums, loadPdfLib
+  textForm, calcForm, fileForm, wireDrop, wireLiveStats, toast, nums, loadPdfLib,
+  askAssistant
 } from './kit.js';
 import { formatCitation, makeQuiz, makeFlashcards, cleanText } from './note-tools.js';
 import {
@@ -2829,10 +2830,10 @@ Professional tax | 200</textarea>
 
   handlers['Text Rewriter'] = (r, t) => {
     const body = mountShell(r, t, textForm(
-      `<p class="note">Cleans and reflows paragraphs. Optional writing-assistant pass when configured.</p>`
+      `<p class="note">Cleans and reflows paragraphs, then asks the writing assistant to improve clarity when it is available. Stays on this device for the clean step.</p>`
     ));
     wireLiveStats(body);
-    body.querySelector('#run').textContent = 'Clean and reflow';
+    body.querySelector('#run').textContent = 'Rewrite text';
     body.querySelector('#copy').onclick = async () => {
       await navigator.clipboard?.writeText(body.querySelector('#tool-out').textContent || '');
       toast('Copied');
@@ -2840,18 +2841,29 @@ Professional tax | 200</textarea>
     body.querySelector('#download-out')?.addEventListener('click', () => {
       downloadText(body.querySelector('#tool-out').textContent || '', 'megaplan-rewrite.txt');
     });
-    body.querySelector('#run').onclick = () => {
+    body.querySelector('#run').onclick = async () => {
       try {
         const s = body.querySelector('#tool-in').value;
         if (!s.trim()) throw Error('Paste text first.');
         const cleaned = cleanText(s);
         const paras = cleaned.split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
-        const out = paras.length ? paras.join('\n\n') : cleaned;
-        setOut(body, out === s.trim()
-          ? `${out}\n\n(Already tidy — paragraphs reflowed where needed.)`
-          : out);
+        const local = paras.length ? paras.join('\n\n') : cleaned;
+        setOut(body, 'Rewriting…');
+        setProgress?.(body, 40, 'Writing assistant…');
+        try {
+          const polished = await askAssistant(
+            'Rewrite for clarity',
+            local,
+            'Improve clarity and flow only. Keep the same meaning. Do not invent facts. Do not name any model or provider.'
+          );
+          setOut(body, (polished || local).trim());
+        } catch {
+          setOut(body, `${local}\n\n(Local clean only — writing assistant unavailable.)`);
+        }
+        setProgress?.(body, null);
       } catch (e) {
         setOut(body, 'Error: ' + e.message);
+        setProgress?.(body, null);
       }
     };
   };
