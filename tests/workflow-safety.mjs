@@ -30,8 +30,11 @@ assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runne
 
 // Music: Wikidata/MusicBrainz bulk import with auto-publish.
 {
-  const owners = [...workflows].filter(([, w]) => w.on.schedule && JSON.stringify(w.jobs).includes('music-bulk-import.mjs'));
-  assert.equal(owners.length, 1, 'music: exactly one schedule owner');
+  // Ongoing weekly refresh owner only — initial-bulk-harvest also schedules music once until its done marker.
+  const owners = [...workflows].filter(([name, w]) =>
+    name !== 'initial-bulk-harvest.yml' && w.on.schedule && JSON.stringify(w.jobs).includes('music-bulk-import.mjs')
+  );
+  assert.equal(owners.length, 1, 'music: exactly one ongoing schedule owner');
   assert.equal(owners[0][0], 'music-scraper.yml');
   const w = workflows.get('music-scraper.yml');
   assert.ok(w.on.workflow_dispatch, 'music workflow keeps workflow_dispatch');
@@ -81,13 +84,21 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.equal(w.concurrency?.['cancel-in-progress'], false, `${name}: do not cancel in-progress sibling collectors`);
 }
 
-// One-time main push harvest: marker-gated, sequential jobs, publish per step.
+// One-time main harvest: marker-gated, sequential jobs, publish per step.
+// Push + every-3h schedule so failed steps retry without a new commit; done marker → cheap gate exit.
 {
   const w = workflows.get('initial-bulk-harvest.yml');
-  assert.deepEqual(Object.keys(w.on), ['push']);
+  assert.ok(w.on.push, 'initial bulk harvest still runs on push');
+  assert.ok(w.on.schedule, 'initial bulk harvest retries on a schedule');
   assert.deepEqual(w.on.push.branches, ['main']);
+  assert.equal(w.on.schedule[0].cron, '27 */3 * * *');
   const jobs = w.jobs;
   assert.ok(jobs.gate && jobs.places && jobs.encyclopedia && jobs.music && jobs.products && jobs['mark-done']);
+  for (const [name, job] of Object.entries(jobs)) {
+    const checkout = (job.steps || []).find(s => s.uses?.startsWith('actions/checkout'));
+    assert.ok(checkout, `${name}: checkout step`);
+    assert.equal(checkout.with?.ref, 'main', `${name}: checkout tip of main so queued runs see *.ok markers`);
+  }
   assert.match(JSON.stringify(jobs.gate), /initial-bulk-harvest\.done/);
   assert.deepEqual(jobs.encyclopedia.needs, ['gate', 'places']);
   assert.deepEqual(jobs.music.needs, ['gate', 'encyclopedia']);

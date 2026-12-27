@@ -1,4 +1,4 @@
-> **2026-12-27 update:** After this lands on `main`, **Initial open-directory bulk harvest** runs once (places → encyclopedia → music → products), gated by `data/collection-markers/initial-bulk-harvest.done`. Collectors auto-commit without `[skip ci]` so Vercel redeploys (`VERCEL_DEPLOY_HOOK_URL` optional). Music/product shards stay under `data/` (slim public index); `vercel.json` `includeFiles` uses one brace glob so those shards ship in the function. Shared concurrency `open-directory-${{ github.ref }}` with `cancel-in-progress: false` — the 4×-daily map scraper cannot cancel a pending sibling step.
+> **2026-12-27 update:** After this lands on `main`, **Initial open-directory bulk harvest** runs on push and every 3 hours until `data/collection-markers/initial-bulk-harvest.done` exists (places → encyclopedia → music → products; per-step `*.ok` markers resume failures). Geofabrik downloads retry with IPv4 preference and fall back to the OpenStreetMap.fr Kerala PBF. Collectors auto-commit without `[skip ci]` so Vercel redeploys (`VERCEL_DEPLOY_HOOK_URL` optional). Music/product shards stay under `data/` (slim public index); `vercel.json` `includeFiles` uses one brace glob so those shards ship in the function. Shared concurrency `open-directory-${{ github.ref }}` with `cancel-in-progress: false` — the 4×-daily map scraper cannot cancel a pending sibling step.
 
 # Active collection controls and provenance
 
@@ -8,7 +8,7 @@
 
 Primary pipeline:
 
-1. Download Geofabrik `asia/india/southern-zone` PBF (cached in `.cache/osm`, never committed).
+1. Download Geofabrik `asia/india/southern-zone` PBF (cached in `.cache/osm`, never committed), with retries / IPv4 preference; fall back to OpenStreetMap.fr `asia/india/kerala-latest.osm.pbf` if Geofabrik stays unreachable.
 2. `osmium extract` to the Kerala bbox; filter amenity/shop/tourism/leisure/office/craft/historic/emergency/healthcare/education/transport/worship.
 3. Compact places into `data/map-directory/districts/{slug}/part-NNN.json` (gzip when large) + `search/{slug}.json`.
 4. **Auto-publish** via `scripts/publish-collection.mjs map` (and restaurants when extracted).

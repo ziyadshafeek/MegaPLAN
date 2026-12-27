@@ -1,6 +1,8 @@
 # One-time post-merge bulk: places → encyclopedia → music → products.
-# Starts automatically on push to main while data/collection-markers/initial-bulk-harvest.done is absent.
+# Starts on push to main, and every 3 hours on a schedule, while
+# data/collection-markers/initial-bulk-harvest.done is absent.
 # Per-step *.ok markers let a retry skip steps that already succeeded.
+# Once the done marker exists, scheduled/push runs exit at the gate (cheap no-op).
 # Jobs are chained (needs:) so the 6-hour Actions job limit is respected; each job publishes before the next starts.
 # Shares concurrency group open-directory-${{ github.ref }} with cancel-in-progress: false so the
 # 4×-daily map-scraper cannot cancel a pending/queued step of this run (or vice versa).
@@ -8,6 +10,9 @@ name: Initial open-directory bulk harvest
 on:
   push:
     branches: [main]
+  schedule:
+    # Retry incomplete harvest without a new push; gate exits immediately when done.
+    - cron: '27 */3 * * *'
 permissions:
   contents: write
 concurrency:
@@ -25,6 +30,9 @@ jobs:
       need_products: ${{ steps.check.outputs.need_products }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Always tip of main so a queued/retry run sees *.ok markers pushed by the run ahead.
+          ref: main
       - id: check
         name: Run until done marker exists; skip steps that already have *.ok
         run: |
@@ -57,6 +65,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Install osmium-tool
@@ -102,6 +112,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Wikidata + Wikipedia Kerala encyclopedia
@@ -135,6 +147,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Bulk Wikidata + MusicBrainz dump import
@@ -167,6 +181,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Bulk open-licensed product harvest
@@ -200,6 +216,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Commit done marker only when all four steps succeeded
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
@@ -223,7 +241,7 @@ jobs:
 
           echo "places=$PLACES_OK encyclopedia=$ENC_OK music=$MUSIC_OK products=$PROD_OK"
           if [ "$PLACES_OK" != true ] || [ "$ENC_OK" != true ] || [ "$MUSIC_OK" != true ] || [ "$PROD_OK" != true ]; then
-            echo 'Not all four jobs succeeded — refusing done marker so a later push can retry failed steps.'
+            echo 'Not all four jobs succeeded — refusing done marker so the next schedule/push can retry failed steps.'
             exit 1
           fi
 
@@ -270,5 +288,6 @@ jobs:
             echo "| products | ${{ needs.products.result }} |"
             echo ''
             echo 'Done marker is written only when all four succeed. Per-step `initial-bulk-*.ok` files skip completed steps on retry.'
+            echo 'Schedule `27 */3 * * *` retries incomplete harvest; gate is a cheap no-op once the done marker exists.'
             echo 'Concurrency: `open-directory-${{ github.ref }}` with `cancel-in-progress: false`.'
           } >> "$GITHUB_STEP_SUMMARY"
