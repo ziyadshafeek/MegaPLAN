@@ -1,0 +1,2362 @@
+{
+  "merge-pdfs": {
+    "title": "Merge PDFs",
+    "description": "Combine several PDFs into one file. Reorder pages, preview thumbnails, download the result. Runs in your browser."
+  },
+  "split-pdf": {
+    "title": "Split PDF",
+    "description": "Split a PDF into separate files by page ranges. Runs in your browser; nothing is uploaded."
+  },
+  "compress-pdf": {
+    "title": "Compress PDF",
+    "description": "Shrink a PDF by downsampling images and stripping spare metadata. Text stays searchable when the source allows it."
+  },
+  "repair-pdf": {
+    "title": "Repair PDF",
+    "description": "Fix corrupted PDFs, recover pages, remove broken objects. Works locally via pdf-lib."
+  },
+  "ocr-pdf": {
+    "title": "OCR PDF",
+    "description": "Extract text from scanned PDFs using tesseract.js OCR in browser. Searchable text + downloadable."
+  },
+  "redact-pdf": {
+    "title": "Redact PDF",
+    "description": "Permanently redact sensitive text — true removal, not overlay. Secure. Runs in browser,."
+  },
+  "sign-pdf": {
+    "title": "Sign PDF",
+    "description": "Add signature, initials, text, date to PDF. Drag to place, resize, save locally. Runs in browser,."
+  },
+  "fill-pdf": {
+    "title": "Fill PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "annotate-pdf": {
+    "title": "Annotate PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "rotate-pdf": {
+    "title": "Rotate PDF",
+    "description": "Rotate PDF pages 90°, 180°, 270°. Fix scanned orientation. Runs in browser,."
+  },
+  "reorder-pdf-pages": {
+    "title": "Reorder PDF Pages",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "extract-pdf-pages": {
+    "title": "Extract PDF Pages",
+    "description": "Extract text, images, pages from PDF. Save as TXT or images. Runs in browser,."
+  },
+  "delete-pdf-pages": {
+    "title": "Delete PDF Pages",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "extract-pdf-images": {
+    "title": "Extract PDF Images",
+    "description": "Extract text, images, pages from PDF. Save as TXT or images. Runs in browser,."
+  },
+  "pdf-metadata-viewer": {
+    "title": "PDF Metadata Viewer",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "remove-pdf-metadata": {
+    "title": "Remove PDF Metadata",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "add-pdf-watermark": {
+    "title": "Add PDF Watermark",
+    "description": "Add text/image watermark to PDF pages. Position, opacity, rotation control. Runs in browser,."
+  },
+  "add-pdf-page-numbers": {
+    "title": "Add PDF Page Numbers",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "overlay-pdfs": {
+    "title": "Overlay PDFs",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "compare-pdfs": {
+    "title": "Compare PDFs",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "crop-pdf": {
+    "title": "Crop PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "resize-pdf-pages": {
+    "title": "Resize PDF Pages",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-images": {
+    "title": "PDF to Images",
+    "description": "Export PDF pages as image files on this device."
+  },
+  "pdf-to-text": {
+    "title": "PDF to Text",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-markdown": {
+    "title": "PDF to Markdown",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-html": {
+    "title": "PDF to HTML",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-word": {
+    "title": "PDF to Word",
+    "description": "Extract text from a PDF into a simple Word-like document download. Layout and images are not fully preserved."
+  },
+  "pdf-to-excel": {
+    "title": "PDF to Excel",
+    "description": "Pull tabular-looking text from a PDF into a spreadsheet download. Complex layouts may need cleanup."
+  },
+  "pdf-to-powerpoint": {
+    "title": "PDF to PowerPoint",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-epub": {
+    "title": "PDF to EPUB",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-to-rtf": {
+    "title": "PDF to RTF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "images-to-pdf": {
+    "title": "Images to PDF",
+    "description": "Combine uploaded images into a single PDF on this device."
+  },
+  "jpg-to-pdf": {
+    "title": "JPG to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "png-to-pdf": {
+    "title": "PNG to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "webp-to-pdf": {
+    "title": "WEBP to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "heic-to-pdf": {
+    "title": "HEIC to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "word-to-pdf": {
+    "title": "Word to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "excel-to-pdf": {
+    "title": "Excel to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "powerpoint-to-pdf": {
+    "title": "PowerPoint to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "text-to-pdf": {
+    "title": "Text to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "markdown-to-pdf": {
+    "title": "Markdown to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "html-to-pdf": {
+    "title": "HTML to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "epub-to-pdf": {
+    "title": "EPUB to PDF",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-a-helper": {
+    "title": "PDF/A Helper",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "booklet-pdf-maker": {
+    "title": "Booklet PDF Maker",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pages-per-sheet": {
+    "title": "Pages per Sheet",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "two-pages-per-sheet": {
+    "title": "Two Pages per Sheet",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-page-counter": {
+    "title": "PDF Page Counter",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-bookmark-helper": {
+    "title": "PDF Bookmark Helper",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-form-field-viewer": {
+    "title": "PDF Form Field Viewer",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "invoice-pdf-maker": {
+    "title": "Invoice PDF Maker",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-batch-rename": {
+    "title": "PDF Batch Rename",
+    "description": "Upload PDF, process locally in browser (pdf.js, no upload), export result."
+  },
+  "pdf-page-extractor": {
+    "title": "PDF Page Extractor",
+    "description": "Extract text, images, pages from PDF. Save as TXT or images. Runs in browser,."
+  },
+  "image-compressor": {
+    "title": "Image Compressor",
+    "description": "Compress JPEG, PNG, or WebP with a quality slider and before/after size preview. Runs in your browser."
+  },
+  "image-resizer": {
+    "title": "Image Resizer",
+    "description": "Resize an image to width/height you choose and download it. Runs in your browser."
+  },
+  "image-cropper": {
+    "title": "Image Cropper",
+    "description": "Crop an image to a region you choose and download it. Runs in your browser."
+  },
+  "image-rotator": {
+    "title": "Image Rotator",
+    "description": "Image Rotator: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-flipper": {
+    "title": "Image Flipper",
+    "description": "Image Flipper: upload an image, adjust it in the browser, and download the result."
+  },
+  "jpg-to-png": {
+    "title": "JPG to PNG",
+    "description": "JPG to PNG: upload an image, adjust it in the browser, and download the result."
+  },
+  "png-to-jpg": {
+    "title": "PNG to JPG",
+    "description": "PNG to JPG: upload an image, adjust it in the browser, and download the result."
+  },
+  "webp-to-jpg": {
+    "title": "WEBP to JPG",
+    "description": "WEBP to JPG: upload an image, adjust it in the browser, and download the result."
+  },
+  "jpg-to-webp": {
+    "title": "JPG to WEBP",
+    "description": "JPG to WEBP: upload an image, adjust it in the browser, and download the result."
+  },
+  "png-to-webp": {
+    "title": "PNG to WEBP",
+    "description": "PNG to WEBP: upload an image, adjust it in the browser, and download the result."
+  },
+  "avif-converter": {
+    "title": "AVIF Converter",
+    "description": "Convert between JPG, PNG, WebP, AVIF, HEIC, TIFF. Uses canvas, keeps quality. Runs in browser,."
+  },
+  "heic-converter": {
+    "title": "HEIC Converter",
+    "description": "Convert HEIC and other common image formats with the browser canvas where the browser supports the format."
+  },
+  "tiff-converter": {
+    "title": "TIFF Converter",
+    "description": "Convert between JPG, PNG, WebP, AVIF, HEIC, TIFF. Uses canvas, keeps quality. Runs in browser,."
+  },
+  "svg-previewer": {
+    "title": "SVG Previewer",
+    "description": "SVG Previewer: upload an image, adjust it in the browser, and download the result."
+  },
+  "svg-to-png": {
+    "title": "SVG to PNG",
+    "description": "SVG to PNG: upload an image, adjust it in the browser, and download the result."
+  },
+  "favicon-generator": {
+    "title": "Favicon Generator",
+    "description": "Create a simple favicon-sized image from an upload or solid color."
+  },
+  "ico-converter": {
+    "title": "ICO Converter",
+    "description": "Convert between JPG, PNG, WebP, AVIF, HEIC, TIFF. Uses canvas, keeps quality. Runs in browser,."
+  },
+  "image-dimensions": {
+    "title": "Image Dimensions",
+    "description": "Image Dimensions: upload an image, adjust it in the browser, and download the result."
+  },
+  "color-picker": {
+    "title": "Color Picker",
+    "description": "Pick a color and copy hex, RGB, or related values."
+  },
+  "palette-generator": {
+    "title": "Palette Generator",
+    "description": "Palette Generator: upload an image, adjust it in the browser, and download the result."
+  },
+  "dominant-color-finder": {
+    "title": "Dominant Color Finder",
+    "description": "Sample an image and list its dominant colors with hex values."
+  },
+  "contrast-checker": {
+    "title": "Contrast Checker",
+    "description": "Check contrast between two colors against common readability thresholds."
+  },
+  "exif-viewer": {
+    "title": "EXIF Viewer",
+    "description": "Read EXIF and basic metadata from an image you open on this device."
+  },
+  "remove-exif": {
+    "title": "Remove EXIF",
+    "description": "Remove EXIF: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-blur": {
+    "title": "Image Blur",
+    "description": "Blur an image by the amount you choose and download the result."
+  },
+  "image-pixelate": {
+    "title": "Image Pixelate",
+    "description": "Image Pixelate: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-sharpen": {
+    "title": "Image Sharpen",
+    "description": "Apply a simple sharpen pass and download the image."
+  },
+  "image-watermark": {
+    "title": "Image Watermark",
+    "description": "Overlay text or a mark on an image and download the result."
+  },
+  "image-background-remover": {
+    "title": "Image Background Remover",
+    "description": "Remove white/green background to transparent PNG. Simple but fast. Runs in browser,."
+  },
+  "image-border-maker": {
+    "title": "Image Border Maker",
+    "description": "Image Border Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-padding-tool": {
+    "title": "Image Padding Tool",
+    "description": "Image Padding Tool: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-collage-maker": {
+    "title": "Image Collage Maker",
+    "description": "Image Collage Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "contact-sheet-maker": {
+    "title": "Contact Sheet Maker",
+    "description": "Arrange several images into a contact sheet and download the grid."
+  },
+  "sprite-sheet-maker": {
+    "title": "Sprite Sheet Maker",
+    "description": "Sprite Sheet Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "passport-photo-cropper": {
+    "title": "Passport Photo Cropper",
+    "description": "Crop image by drag or X/Y/W/H inputs. Multiple aspect ratios. Runs in browser,."
+  },
+  "signature-cropper": {
+    "title": "Signature Cropper",
+    "description": "Crop image by drag or X/Y/W/H inputs. Multiple aspect ratios. Runs in browser,."
+  },
+  "scan-cleanup": {
+    "title": "Scan Cleanup",
+    "description": "Scan Cleanup: upload an image, adjust it in the browser, and download the result."
+  },
+  "screenshot-cropper": {
+    "title": "Screenshot Cropper",
+    "description": "Crop image by drag or X/Y/W/H inputs. Multiple aspect ratios. Runs in browser,."
+  },
+  "image-to-pdf": {
+    "title": "Image to PDF",
+    "description": "Image to PDF: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-ocr": {
+    "title": "Image OCR",
+    "description": "Image OCR: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-difference": {
+    "title": "Image Difference",
+    "description": "Image Difference: upload an image, adjust it in the browser, and download the result."
+  },
+  "image-average-color": {
+    "title": "Image Average Color",
+    "description": "Compute the average color of an uploaded image and copy the hex value."
+  },
+  "image-file-size-calculator": {
+    "title": "Image File Size Calculator",
+    "description": "Image File Size Calculator: upload an image, adjust it in the browser, and download the result."
+  },
+  "dpi-calculator": {
+    "title": "DPI Calculator",
+    "description": "Estimate print size from an image’s pixel dimensions and DPI."
+  },
+  "print-size-calculator": {
+    "title": "Print Size Calculator",
+    "description": "Print Size Calculator: upload an image, adjust it in the browser, and download the result."
+  },
+  "social-image-resizer": {
+    "title": "Social Image Resizer",
+    "description": "Resize image by pixels or percent. Keeps aspect ratio, preview. Runs in browser,."
+  },
+  "thumbnail-maker": {
+    "title": "Thumbnail Maker",
+    "description": "Thumbnail Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "photo-strip-maker": {
+    "title": "Photo Strip Maker",
+    "description": "Photo Strip Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "round-image-maker": {
+    "title": "Round Image Maker",
+    "description": "Round Image Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "transparent-png-maker": {
+    "title": "Transparent PNG Maker",
+    "description": "Transparent PNG Maker: upload an image, adjust it in the browser, and download the result."
+  },
+  "audio-denoiser": {
+    "title": "Audio Denoiser",
+    "description": "Reduce steady background noise with a simple gate. Light cleanup only — not a studio denoiser."
+  },
+  "speech-cleanup": {
+    "title": "Speech Cleanup",
+    "description": "Light speech cleanup with a high-pass filter and gate. Not full voice isolation."
+  },
+  "audio-dereverb": {
+    "title": "Audio Dereverb",
+    "description": "Limited for now: uses a basic noise gate; it does not remove reverb or isolate a voice."
+  },
+  "voice-isolation": {
+    "title": "Voice Isolation",
+    "description": "Limited for now: uses a basic noise gate; it does not remove reverb or isolate a voice."
+  },
+  "audio-trimmer": {
+    "title": "Audio Trimmer",
+    "description": "Audio Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-cutter": {
+    "title": "Audio Cutter",
+    "description": "Audio Cutter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-merger": {
+    "title": "Audio Merger",
+    "description": "Audio Merger: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-splitter": {
+    "title": "Audio Splitter",
+    "description": "Audio Splitter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-normalizer": {
+    "title": "Audio Normalizer",
+    "description": "Audio Normalizer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-compressor": {
+    "title": "Audio Compressor",
+    "description": "Audio Compressor: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "wav-to-mp3": {
+    "title": "WAV to MP3",
+    "description": "WAV to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "mp3-to-wav": {
+    "title": "MP3 to WAV",
+    "description": "MP3 to WAV: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "m4a-to-mp3": {
+    "title": "M4A to MP3",
+    "description": "M4A to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "ogg-to-mp3": {
+    "title": "OGG to MP3",
+    "description": "OGG to MP3: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "flac-converter": {
+    "title": "FLAC Converter",
+    "description": "FLAC Converter: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-duration": {
+    "title": "Audio Duration",
+    "description": "Audio Duration: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "silence-detector": {
+    "title": "Silence Detector",
+    "description": "Silence Detector: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "silence-remover": {
+    "title": "Silence Remover",
+    "description": "Trim quiet stretches from an audio file on this device. Uses a basic level gate."
+  },
+  "mono-to-stereo": {
+    "title": "Mono to Stereo",
+    "description": "Mono to Stereo: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "stereo-to-mono": {
+    "title": "Stereo to Mono",
+    "description": "Stereo to Mono: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "sample-rate-converter": {
+    "title": "Sample Rate Converter",
+    "description": "Beta: currently inspects audio duration and does not resample audio. Runs in your browser."
+  },
+  "volume-changer": {
+    "title": "Volume Changer",
+    "description": "Volume Changer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-metadata-viewer": {
+    "title": "Audio Metadata Viewer",
+    "description": "Audio Metadata Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "remove-audio-metadata": {
+    "title": "Remove Audio Metadata",
+    "description": "Remove Audio Metadata: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "waveform-viewer": {
+    "title": "Waveform Viewer",
+    "description": "Waveform Viewer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-fade-in": {
+    "title": "Audio Fade In",
+    "description": "Audio Fade In: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "audio-fade-out": {
+    "title": "Audio Fade Out",
+    "description": "Audio Fade Out: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "podcast-loudness-checker": {
+    "title": "Podcast Loudness Checker",
+    "description": "Podcast Loudness Checker: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "podcast-intro-trimmer": {
+    "title": "Podcast Intro Trimmer",
+    "description": "Podcast Intro Trimmer: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "speech-to-text": {
+    "title": "Speech to Text",
+    "description": "Speech to Text: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "transcript-cleaner": {
+    "title": "Transcript Cleaner",
+    "description": "Transcript Cleaner: light cleanup with a noise gate on this device — not studio-grade isolation or dereverb."
+  },
+  "video-compressor": {
+    "title": "Video Compressor",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "video-trimmer": {
+    "title": "Video Trimmer",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "video-cutter": {
+    "title": "Video Cutter",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "video-merger": {
+    "title": "Video Merger",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "extract-audio": {
+    "title": "Extract Audio",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "extract-frames": {
+    "title": "Extract Frames",
+    "description": "Limited for now: exports a single frame as an image; does not produce a GIF, sheet or frame sequence yet."
+  },
+  "video-to-gif": {
+    "title": "Video to GIF",
+    "description": "Limited for now: exports a single frame as an image; does not produce a GIF, sheet or frame sequence yet."
+  },
+  "gif-to-mp4": {
+    "title": "GIF to MP4",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "mp4-to-webm": {
+    "title": "MP4 to WebM",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "webm-to-mp4": {
+    "title": "WebM to MP4",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "resize-video": {
+    "title": "Resize Video",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "crop-video": {
+    "title": "Crop Video",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "rotate-video": {
+    "title": "Rotate Video",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "mute-video": {
+    "title": "Mute Video",
+    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+  },
+  "video-thumbnail-extractor": {
+    "title": "Video Thumbnail Extractor",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "video-contact-sheet": {
+    "title": "Video Contact Sheet",
+    "description": "Limited for now: exports a single frame as an image; does not produce a GIF, sheet or frame sequence yet."
+  },
+  "subtitle-extractor": {
+    "title": "Subtitle Extractor",
+    "description": "Extract dialogue from pasted SRT/VTT subtitles. Video file subtitle tracks are not decoded. Runs in your browser."
+  },
+  "subtitle-formatter": {
+    "title": "Subtitle Formatter",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "subtitle-timing-helper": {
+    "title": "Subtitle Timing Helper",
+    "description": "Subtitle timing shifts are not implemented; currently echoes pasted caption text."
+  },
+  "transcript-to-srt": {
+    "title": "Transcript to SRT",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "srt-to-vtt": {
+    "title": "SRT to VTT",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "vtt-to-srt": {
+    "title": "VTT to SRT",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "frame-rate-calculator": {
+    "title": "Frame Rate Calculator",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "video-duration": {
+    "title": "Video Duration",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "video-bitrate-calculator": {
+    "title": "Video Bitrate Calculator",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "video-metadata-viewer": {
+    "title": "Video Metadata Viewer",
+    "description": "Inspect, caption, or capture frames in this browser. Full re-encode is limited by what the browser can do."
+  },
+  "ocr-image-to-text": {
+    "title": "OCR Image to Text",
+    "description": "Read text from an image on this device. Use when you need pasted or scanned words in editable form."
+  },
+  "handwriting-ocr": {
+    "title": "Handwriting OCR",
+    "description": "Handwriting OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "receipt-ocr": {
+    "title": "Receipt OCR",
+    "description": "Receipt OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "invoice-ocr": {
+    "title": "Invoice OCR",
+    "description": "Invoice OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "table-ocr": {
+    "title": "Table OCR",
+    "description": "Table OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "form-ocr": {
+    "title": "Form OCR",
+    "description": "Form OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "id-document-ocr": {
+    "title": "ID Document OCR",
+    "description": "ID Document OCR: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "document-classifier": {
+    "title": "Document Classifier",
+    "description": "Document Classifier: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "document-json-extractor": {
+    "title": "Document JSON Extractor",
+    "description": "Document JSON Extractor: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "smart-note-maker": {
+    "title": "Smart Note Maker",
+    "description": "Smart Note Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "lecture-note-maker": {
+    "title": "Lecture Note Maker",
+    "description": "Lecture Note Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "meeting-note-maker": {
+    "title": "Meeting Note Maker",
+    "description": "Meeting Note Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "transcript-summarizer": {
+    "title": "Transcript Summarizer",
+    "description": "Transcript Summarizer: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "study-guide-maker": {
+    "title": "Study Guide Maker",
+    "description": "Study Guide Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "flashcard-maker": {
+    "title": "Flashcard Maker",
+    "description": "Flashcard Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "quiz-maker": {
+    "title": "Quiz Maker",
+    "description": "Quiz Maker: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "action-item-extractor": {
+    "title": "Action Item Extractor",
+    "description": "Action Item Extractor: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "citation-extractor": {
+    "title": "Citation Extractor",
+    "description": "Citation Extractor: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "abstract-summarizer": {
+    "title": "Abstract Summarizer",
+    "description": "Abstract Summarizer: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "key-point-extractor": {
+    "title": "Key Point Extractor",
+    "description": "Key Point Extractor: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "email-summarizer": {
+    "title": "Email Summarizer",
+    "description": "Email Summarizer: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "text-rewriter": {
+    "title": "Text Rewriter",
+    "description": "Text Rewriter: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "text-cleaner": {
+    "title": "Text Cleaner",
+    "description": "Text Cleaner: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "entity-extractor": {
+    "title": "Entity Extractor",
+    "description": "Entity Extractor: use the form, get a result, download or copy it. Uses MegaPLAN for the network step."
+  },
+  "word-counter": {
+    "title": "Word Counter",
+    "description": "Count words, characters, sentences, and paragraphs as you type. Stays on this device."
+  },
+  "character-counter": {
+    "title": "Character Counter",
+    "description": "Count words, characters, sentences, paragraphs. Live stats as you type. Runs in browser,."
+  },
+  "sentence-counter": {
+    "title": "Sentence Counter",
+    "description": "Count sentences in pasted text and show a short breakdown."
+  },
+  "paragraph-counter": {
+    "title": "Paragraph Counter",
+    "description": "Count paragraphs in pasted text."
+  },
+  "reading-time-calculator": {
+    "title": "Reading Time Calculator",
+    "description": "Estimate reading time from pasted text using a words-per-minute rate you choose."
+  },
+  "case-converter": {
+    "title": "Case Converter",
+    "description": "Switch text between upper, lower, title, and related cases. Runs locally."
+  },
+  "title-case": {
+    "title": "Title Case",
+    "description": "Convert text case: upper, lower, title, sentence. Fast. Runs in browser,."
+  },
+  "uppercase-converter": {
+    "title": "Uppercase Converter",
+    "description": "Convert text case: upper, lower, title, sentence. Fast. Runs in browser,."
+  },
+  "lowercase-converter": {
+    "title": "Lowercase Converter",
+    "description": "Convert text case: upper, lower, title, sentence. Fast. Runs in browser,."
+  },
+  "whitespace-cleaner": {
+    "title": "Whitespace Cleaner",
+    "description": "Collapse extra spaces and blank lines in pasted text, then copy the cleaned result."
+  },
+  "trim-lines": {
+    "title": "Trim Lines",
+    "description": "Trim leading and trailing spaces on each line of pasted text."
+  },
+  "remove-duplicate-lines": {
+    "title": "Remove Duplicate Lines",
+    "description": "Remove duplicates, extra spaces, line breaks, etc. Runs in browser,."
+  },
+  "sort-lines": {
+    "title": "Sort Lines",
+    "description": "Sort lines alphabetically or by length and copy the result."
+  },
+  "reverse-lines": {
+    "title": "Reverse Lines",
+    "description": "Reverse the order of lines in pasted text."
+  },
+  "number-lines": {
+    "title": "Number Lines",
+    "description": "Add line numbers to pasted text and copy the result."
+  },
+  "list-to-csv": {
+    "title": "List to CSV",
+    "description": "Turn a line list into CSV cells you can paste into a spreadsheet."
+  },
+  "csv-to-list": {
+    "title": "CSV to List",
+    "description": "Turn CSV cells or a single column into a plain line list."
+  },
+  "text-diff": {
+    "title": "Text Diff",
+    "description": "Compare two texts and highlight differences. Runs locally."
+  },
+  "find-and-replace": {
+    "title": "Find and Replace",
+    "description": "Find and replace text locally, with optional regex, then copy the result."
+  },
+  "slug-generator": {
+    "title": "Slug Generator",
+    "description": "Slug Generator: paste text, process it on this device, and copy the result."
+  },
+  "markdown-cleaner": {
+    "title": "Markdown Cleaner",
+    "description": "Markdown Cleaner: paste text, process it on this device, and copy the result."
+  },
+  "html-text-extractor": {
+    "title": "HTML Text Extractor",
+    "description": "HTML Text Extractor: paste text, process it on this device, and copy the result."
+  },
+  "text-to-qr": {
+    "title": "Text to QR",
+    "description": "Text to QR: paste text, process it on this device, and copy the result."
+  },
+  "qr-to-text": {
+    "title": "QR to Text",
+    "description": "QR to Text: paste text, process it on this device, and copy the result."
+  },
+  "morse-encoder": {
+    "title": "Morse Encoder",
+    "description": "Morse Encoder: paste text, process it on this device, and copy the result."
+  },
+  "morse-decoder": {
+    "title": "Morse Decoder",
+    "description": "Morse Decoder: paste text, process it on this device, and copy the result."
+  },
+  "nato-phonetic-converter": {
+    "title": "NATO Phonetic Converter",
+    "description": "NATO Phonetic Converter: paste text, process it on this device, and copy the result."
+  },
+  "leetspeak-converter": {
+    "title": "Leetspeak Converter",
+    "description": "Leetspeak Converter: paste text, process it on this device, and copy the result."
+  },
+  "unicode-inspector": {
+    "title": "Unicode Inspector",
+    "description": "Unicode Inspector: paste text, process it on this device, and copy the result."
+  },
+  "unicode-normalizer": {
+    "title": "Unicode Normalizer",
+    "description": "Unicode Normalizer: paste text, process it on this device, and copy the result."
+  },
+  "text-repeater": {
+    "title": "Text Repeater",
+    "description": "Repeat a line of text N times and copy the result. Runs locally."
+  },
+  "random-line-picker": {
+    "title": "Random Line Picker",
+    "description": "Random Line Picker: paste text, process it on this device, and copy the result."
+  },
+  "random-word-picker": {
+    "title": "Random Word Picker",
+    "description": "Random Word Picker: paste text, process it on this device, and copy the result."
+  },
+  "lorem-ipsum-generator": {
+    "title": "Lorem Ipsum Generator",
+    "description": "Generate placeholder Latin text in the length you ask for."
+  },
+  "palindrome-checker": {
+    "title": "Palindrome Checker",
+    "description": "Palindrome Checker: paste text, process it on this device, and copy the result."
+  },
+  "anagram-checker": {
+    "title": "Anagram Checker",
+    "description": "Anagram Checker: paste text, process it on this device, and copy the result."
+  },
+  "text-statistics": {
+    "title": "Text Statistics",
+    "description": "Text Statistics: paste text, process it on this device, and copy the result."
+  },
+  "json-formatter": {
+    "title": "JSON Formatter",
+    "description": "Pretty-print or minify JSON, catch syntax errors, and copy the result. Runs locally."
+  },
+  "json-minifier": {
+    "title": "JSON Minifier",
+    "description": "JSON Minifier: run the transform locally and copy the output."
+  },
+  "json-validator": {
+    "title": "JSON Validator",
+    "description": "JSON Validator: run the transform locally and copy the output."
+  },
+  "json-to-csv": {
+    "title": "JSON to CSV",
+    "description": "JSON to CSV: run the transform locally and copy the output."
+  },
+  "csv-to-json": {
+    "title": "CSV to JSON",
+    "description": "CSV to JSON: run the transform locally and copy the output."
+  },
+  "yaml-formatter": {
+    "title": "YAML Formatter",
+    "description": "YAML Formatter: run the transform locally and copy the output."
+  },
+  "xml-formatter": {
+    "title": "XML Formatter",
+    "description": "Pretty-print XML and catch basic syntax issues. Runs locally."
+  },
+  "xml-validator": {
+    "title": "XML Validator",
+    "description": "XML Validator: run the transform locally and copy the output."
+  },
+  "base64-encoder": {
+    "title": "Base64 Encoder",
+    "description": "Encode or decode Base64 text locally and copy the result."
+  },
+  "base64-decoder": {
+    "title": "Base64 Decoder",
+    "description": "Base64 Decoder: run the transform locally and copy the output."
+  },
+  "url-encoder": {
+    "title": "URL Encoder",
+    "description": "URL Encoder: run the transform locally and copy the output."
+  },
+  "url-decoder": {
+    "title": "URL Decoder",
+    "description": "URL Decoder: run the transform locally and copy the output."
+  },
+  "jwt-decoder": {
+    "title": "JWT Decoder",
+    "description": "Decode a JWT payload for inspection. Does not verify signatures against a secret you do not provide."
+  },
+  "uuid-generator": {
+    "title": "UUID Generator",
+    "description": "Generate UUIDs and copy them. Runs locally."
+  },
+  "nano-id-generator": {
+    "title": "Nano ID Generator",
+    "description": "Nano ID Generator: run the transform locally and copy the output."
+  },
+  "sha-256-hash": {
+    "title": "SHA-256 Hash",
+    "description": "SHA-256 Hash: run the transform locally and copy the output."
+  },
+  "sha-512-hash": {
+    "title": "SHA-512 Hash",
+    "description": "SHA-512 Hash: run the transform locally and copy the output."
+  },
+  "md5-hash": {
+    "title": "MD5 Hash",
+    "description": "MD5 Hash: run the transform locally and copy the output."
+  },
+  "hmac-helper": {
+    "title": "HMAC Helper",
+    "description": "HMAC Helper: run the transform locally and copy the output."
+  },
+  "regex-tester": {
+    "title": "Regex Tester",
+    "description": "Test a regular expression against sample text and see matches. Runs locally."
+  },
+  "regex-generator-helper": {
+    "title": "Regex Generator Helper",
+    "description": "Regex Generator Helper: run the transform locally and copy the output."
+  },
+  "cron-expression-helper": {
+    "title": "Cron Expression Helper",
+    "description": "Cron Expression Helper: run the transform locally and copy the output."
+  },
+  "unix-timestamp-converter": {
+    "title": "Unix Timestamp Converter",
+    "description": "Unix Timestamp Converter: run the transform locally and copy the output."
+  },
+  "epoch-converter": {
+    "title": "Epoch Converter",
+    "description": "Epoch Converter: run the transform locally and copy the output."
+  },
+  "http-header-viewer": {
+    "title": "HTTP Header Viewer",
+    "description": "HTTP Header Viewer: run the transform locally and copy the output."
+  },
+  "user-agent-parser": {
+    "title": "User-Agent Parser",
+    "description": "User-Agent Parser: run the transform locally and copy the output."
+  },
+  "mime-type-lookup": {
+    "title": "MIME Type Lookup",
+    "description": "MIME Type Lookup: run the transform locally and copy the output."
+  },
+  "url-parser": {
+    "title": "URL Parser",
+    "description": "URL Parser: run the transform locally and copy the output."
+  },
+  "html-escape": {
+    "title": "HTML Escape",
+    "description": "HTML Escape: run the transform locally and copy the output."
+  },
+  "html-unescape": {
+    "title": "HTML Unescape",
+    "description": "HTML Unescape: run the transform locally and copy the output."
+  },
+  "sql-formatter": {
+    "title": "SQL Formatter",
+    "description": "Format SQL for reading and copy the result. Runs locally."
+  },
+  "markdown-preview": {
+    "title": "Markdown Preview",
+    "description": "Preview Markdown as you type and copy the rendered output."
+  },
+  "json-path-helper": {
+    "title": "JSON Path Helper",
+    "description": "JSON Path Helper: run the transform locally and copy the output."
+  },
+  "json-pointer-helper": {
+    "title": "JSON Pointer Helper",
+    "description": "JSON Pointer Helper: run the transform locally and copy the output."
+  },
+  "semver-calculator": {
+    "title": "Semver Calculator",
+    "description": "Calculate Semver figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "color-hex-converter": {
+    "title": "Color Hex Converter",
+    "description": "Color Hex Converter: run the transform locally and copy the output."
+  },
+  "rgb-hsl-converter": {
+    "title": "RGB HSL Converter",
+    "description": "RGB HSL Converter: run the transform locally and copy the output."
+  },
+  "css-minifier": {
+    "title": "CSS Minifier",
+    "description": "CSS Minifier: run the transform locally and copy the output."
+  },
+  "js-minifier": {
+    "title": "JS Minifier",
+    "description": "JS Minifier: run the transform locally and copy the output."
+  },
+  "html-minifier": {
+    "title": "HTML Minifier",
+    "description": "HTML Minifier: run the transform locally and copy the output."
+  },
+  "ip-subnet-calculator": {
+    "title": "IP Subnet Calculator",
+    "description": "Calculate IP Subnet figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "cidr-calculator": {
+    "title": "CIDR Calculator",
+    "description": "Calculate CIDR figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "byte-converter": {
+    "title": "Byte Converter",
+    "description": "Byte Converter: run the transform locally and copy the output."
+  },
+  "file-hash-checker": {
+    "title": "File Hash Checker",
+    "description": "File Hash Checker: run the transform locally and copy the output."
+  },
+  "random-hex-generator": {
+    "title": "Random Hex Generator",
+    "description": "Random Hex Generator: run the transform locally and copy the output."
+  },
+  "random-string-generator": {
+    "title": "Random String Generator",
+    "description": "Random String Generator: run the transform locally and copy the output."
+  },
+  "package-name-checker": {
+    "title": "Package Name Checker",
+    "description": "Package Name Checker: run the transform locally and copy the output."
+  },
+  "percentage-calculator": {
+    "title": "Percentage Calculator",
+    "description": "Work out percentages, increases, and decreases. Numbers stay on this device."
+  },
+  "discount-calculator": {
+    "title": "Discount Calculator",
+    "description": "Calculate Discount figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "tip-calculator": {
+    "title": "Tip Calculator",
+    "description": "Split a bill and tip from the amounts you enter."
+  },
+  "markup-calculator": {
+    "title": "Markup Calculator",
+    "description": "Calculate Markup figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "margin-calculator": {
+    "title": "Margin Calculator",
+    "description": "Calculate Margin figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "profit-calculator": {
+    "title": "Profit Calculator",
+    "description": "Calculate Profit figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "break-even-calculator": {
+    "title": "Break Even Calculator",
+    "description": "Calculate Break Even figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "gst-calculator": {
+    "title": "GST Calculator",
+    "description": "Calculate GST amounts for Indian invoices. Educational helper, not tax advice."
+  },
+  "sales-tax-calculator": {
+    "title": "Sales Tax Calculator",
+    "description": "Calculate Sales Tax figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "vat-calculator": {
+    "title": "VAT Calculator",
+    "description": "Calculate VAT figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "emi-calculator": {
+    "title": "EMI Calculator",
+    "description": "Calculate EMI figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "loan-amortization": {
+    "title": "Loan Amortization",
+    "description": "Calculate Loan Amortization figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "compound-interest": {
+    "title": "Compound Interest",
+    "description": "Calculate Compound Interest figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "simple-interest": {
+    "title": "Simple Interest",
+    "description": "Calculate Simple Interest figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "inflation-calculator": {
+    "title": "Inflation Calculator",
+    "description": "Calculate Inflation figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "roi-calculator": {
+    "title": "ROI Calculator",
+    "description": "Calculate ROI figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "roas-calculator": {
+    "title": "ROAS Calculator",
+    "description": "Calculate ROAS figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "salary-calculator": {
+    "title": "Salary Calculator",
+    "description": "Calculate Salary figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "hourly-rate-calculator": {
+    "title": "Hourly Rate Calculator",
+    "description": "Calculate Hourly Rate figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "age-calculator": {
+    "title": "Age Calculator",
+    "description": "Calculate age from a birth date. Runs locally."
+  },
+  "date-difference": {
+    "title": "Date Difference",
+    "description": "Calculate Date Difference figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "business-days-calculator": {
+    "title": "Business Days Calculator",
+    "description": "Calculate Business Days figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "time-difference": {
+    "title": "Time Difference",
+    "description": "Calculate Time Difference figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "time-zone-converter": {
+    "title": "Time Zone Converter",
+    "description": "Calculate Time Zone Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "unit-converter": {
+    "title": "Unit Converter",
+    "description": "Convert common units for length, weight, temperature, and more."
+  },
+  "length-converter": {
+    "title": "Length Converter",
+    "description": "Calculate Length Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "weight-converter": {
+    "title": "Weight Converter",
+    "description": "Calculate Weight Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "temperature-converter": {
+    "title": "Temperature Converter",
+    "description": "Calculate Temperature Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "area-converter": {
+    "title": "Area Converter",
+    "description": "Calculate Area Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "volume-converter": {
+    "title": "Volume Converter",
+    "description": "Calculate Volume Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "speed-converter": {
+    "title": "Speed Converter",
+    "description": "Calculate Speed Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "data-size-converter": {
+    "title": "Data Size Converter",
+    "description": "Calculate Data Size Converter figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "bmi-calculator": {
+    "title": "BMI Calculator",
+    "description": "Estimate BMI from height and weight. Not medical advice."
+  },
+  "bsa-calculator": {
+    "title": "BSA Calculator",
+    "description": "Calculate BSA figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "anion-gap-calculator": {
+    "title": "Anion Gap Calculator",
+    "description": "Calculate Anion Gap figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "corrected-calcium-calculator": {
+    "title": "Corrected Calcium Calculator",
+    "description": "Calculate Corrected Calcium figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "creatinine-clearance": {
+    "title": "Creatinine Clearance",
+    "description": "Calculate Creatinine Clearance figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "body-fat-calculator": {
+    "title": "Body Fat Calculator",
+    "description": "Calculate Body Fat figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "calorie-estimate": {
+    "title": "Calorie Estimate",
+    "description": "Calculate Calorie Estimate figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "iv-flow-rate-helper": {
+    "title": "IV Flow Rate Helper",
+    "description": "Calculate IV Flow Rate Helper figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "drug-dilution-helper": {
+    "title": "Drug Dilution Helper",
+    "description": "Calculate Drug Dilution Helper figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "concentration-calculator": {
+    "title": "Concentration Calculator",
+    "description": "Calculate Concentration figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "molarity-calculator": {
+    "title": "Molarity Calculator",
+    "description": "Calculate Molarity figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "invoice-maker": {
+    "title": "Invoice Maker",
+    "description": "Fill invoice fields and export a PDF. Layout is simple; check totals before you send it."
+  },
+  "quotation-maker": {
+    "title": "Quotation Maker",
+    "description": "Quotation Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "receipt-maker": {
+    "title": "Receipt Maker",
+    "description": "Receipt Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "purchase-order-maker": {
+    "title": "Purchase Order Maker",
+    "description": "Purchase Order Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "proforma-invoice": {
+    "title": "Proforma Invoice",
+    "description": "Proforma Invoice: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "credit-note-maker": {
+    "title": "Credit Note Maker",
+    "description": "Credit Note Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "debit-note-maker": {
+    "title": "Debit Note Maker",
+    "description": "Debit Note Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "delivery-challan": {
+    "title": "Delivery Challan",
+    "description": "Delivery Challan: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "packing-slip": {
+    "title": "Packing Slip",
+    "description": "Packing Slip: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "payslip-maker": {
+    "title": "Payslip Maker",
+    "description": "Payslip Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "timesheet-maker": {
+    "title": "Timesheet Maker",
+    "description": "Timesheet Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "attendance-sheet": {
+    "title": "Attendance Sheet",
+    "description": "Attendance Sheet: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "expense-report": {
+    "title": "Expense Report",
+    "description": "Expense Report: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "petty-cash-sheet": {
+    "title": "Petty Cash Sheet",
+    "description": "Petty Cash Sheet: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "inventory-sheet": {
+    "title": "Inventory Sheet",
+    "description": "Inventory Sheet: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "sku-generator": {
+    "title": "SKU Generator",
+    "description": "SKU Generator: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "barcode-generator": {
+    "title": "Barcode Generator",
+    "description": "Create a barcode image from the text or number you enter and download the PNG."
+  },
+  "label-maker": {
+    "title": "Label Maker",
+    "description": "Label Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "business-card-maker": {
+    "title": "Business Card Maker",
+    "description": "Business Card Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "letterhead-maker": {
+    "title": "Letterhead Maker",
+    "description": "Letterhead Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "email-signature-maker": {
+    "title": "Email Signature Maker",
+    "description": "Email Signature Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "proposal-maker": {
+    "title": "Proposal Maker",
+    "description": "Proposal Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "sop-maker": {
+    "title": "SOP Maker",
+    "description": "SOP Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "meeting-minutes-maker": {
+    "title": "Meeting Minutes Maker",
+    "description": "Meeting Minutes Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "meeting-agenda-maker": {
+    "title": "Meeting Agenda Maker",
+    "description": "Meeting Agenda Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "purchase-tracker": {
+    "title": "Purchase Tracker",
+    "description": "Sum purchases entered as Item | Quantity | Unit price, locally in the browser."
+  },
+  "pricing-calculator": {
+    "title": "Pricing Calculator",
+    "description": "Calculate Pricing figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "cashflow-calculator": {
+    "title": "Cashflow Calculator",
+    "description": "Calculate Cashflow figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "break-even-dashboard": {
+    "title": "Break Even Dashboard",
+    "description": "Break Even Dashboard: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "utm-builder": {
+    "title": "UTM Builder",
+    "description": "UTM Builder: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "qr-business-card": {
+    "title": "QR Business Card",
+    "description": "QR Business Card: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "shipping-label-maker": {
+    "title": "Shipping Label Maker",
+    "description": "Shipping Label Maker: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "expense-splitter": {
+    "title": "Expense Splitter",
+    "description": "Expense Splitter: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "commission-calculator": {
+    "title": "Commission Calculator",
+    "description": "Calculate Commission figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "sales-target-calculator": {
+    "title": "Sales Target Calculator",
+    "description": "Calculate Sales Target figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "payroll-calculator": {
+    "title": "Payroll Calculator",
+    "description": "Calculate Payroll figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "invoice-number-generator": {
+    "title": "Invoice Number Generator",
+    "description": "Invoice Number Generator: fill in the fields and export a document or sheet. Runs in your browser."
+  },
+  "cgpa-calculator": {
+    "title": "CGPA Calculator",
+    "description": "Convert semester grades into a CGPA figure you can copy. Educational helper only."
+  },
+  "grade-calculator": {
+    "title": "Grade Calculator",
+    "description": "Calculate Grade figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "marks-percentage": {
+    "title": "Marks Percentage",
+    "description": "Marks Percentage: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "study-planner": {
+    "title": "Study Planner",
+    "description": "Study Planner: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "study-timer": {
+    "title": "Study Timer",
+    "description": "Study Timer: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "pomodoro-timer": {
+    "title": "Pomodoro Timer",
+    "description": "Pomodoro Timer: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "mcq-worksheet-maker": {
+    "title": "MCQ Worksheet Maker",
+    "description": "MCQ Worksheet Maker: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "citation-formatter": {
+    "title": "Citation Formatter",
+    "description": "Citation style formatting is not implemented; currently echoes pasted references."
+  },
+  "apa-citation-helper": {
+    "title": "APA Citation Helper",
+    "description": "APA Citation Helper: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "mla-citation-helper": {
+    "title": "MLA Citation Helper",
+    "description": "MLA Citation Helper: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "chicago-citation-helper": {
+    "title": "Chicago Citation Helper",
+    "description": "Chicago Citation Helper: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "vancouver-citation-helper": {
+    "title": "Vancouver Citation Helper",
+    "description": "Vancouver Citation Helper: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "reference-list-cleaner": {
+    "title": "Reference List Cleaner",
+    "description": "Reference List Cleaner: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "note-outline-maker": {
+    "title": "Note Outline Maker",
+    "description": "Note Outline Maker: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "lecture-note-formatter": {
+    "title": "Lecture Note Formatter",
+    "description": "Lecture Note Formatter: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "pdf-study-pack-maker": {
+    "title": "PDF Study Pack Maker",
+    "description": "PDF Study Pack Maker: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "question-paper-formatter": {
+    "title": "Question Paper Formatter",
+    "description": "Question Paper Formatter: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "answer-sheet-generator": {
+    "title": "Answer Sheet Generator",
+    "description": "Answer Sheet Generator: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "timetable-maker": {
+    "title": "Timetable Maker",
+    "description": "Build a Markdown timetable from Day | Time | Activity rows. Runs in your browser."
+  },
+  "exam-countdown": {
+    "title": "Exam Countdown",
+    "description": "Exam Countdown: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "semester-planner": {
+    "title": "Semester Planner",
+    "description": "Semester Planner: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "gpa-converter": {
+    "title": "GPA Converter",
+    "description": "GPA Converter: enter the values you have and get a result you can copy. Runs in your browser."
+  },
+  "gstin-format-checker": {
+    "title": "GSTIN Format Checker",
+    "description": "Check whether a GSTIN looks correctly formatted. Does not verify registration with the tax department."
+  },
+  "gst-calculator-india": {
+    "title": "GST Calculator India",
+    "description": "GST Calculator India: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "pan-format-helper": {
+    "title": "PAN Format Helper",
+    "description": "PAN Format Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "ifsc-lookup-interface": {
+    "title": "IFSC Lookup Interface",
+    "description": "IFSC Lookup Interface: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "pincode-formatter": {
+    "title": "Pincode Formatter",
+    "description": "Pincode Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "post-office-formatter": {
+    "title": "Post Office Formatter",
+    "description": "Post Office Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "indian-number-formatter": {
+    "title": "Indian Number Formatter",
+    "description": "Indian Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "lakh-crore-converter": {
+    "title": "Lakh Crore Converter",
+    "description": "Lakh Crore Converter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "indian-date-formatter": {
+    "title": "Indian Date Formatter",
+    "description": "Indian Date Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "upi-qr-payload-builder": {
+    "title": "UPI QR Payload Builder",
+    "description": "UPI QR Payload Builder: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "aadhaar-masking-helper": {
+    "title": "Aadhaar Masking Helper",
+    "description": "Aadhaar Masking Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "vehicle-number-formatter": {
+    "title": "Vehicle Number Formatter",
+    "description": "Vehicle Number Formatter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "indian-salary-calculator": {
+    "title": "Indian Salary Calculator",
+    "description": "Calculate Indian Salary figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "indian-tax-calculator": {
+    "title": "Indian Tax Calculator",
+    "description": "Calculate Indian Tax figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "tds-calculator": {
+    "title": "TDS Calculator",
+    "description": "Calculate TDS figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "professional-tax-helper": {
+    "title": "Professional Tax Helper",
+    "description": "Professional Tax Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "e-invoice-field-helper": {
+    "title": "E Invoice Field Helper",
+    "description": "E Invoice Field Helper: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "hra-calculator": {
+    "title": "HRA Calculator",
+    "description": "Calculate HRA figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "gratuity-calculator": {
+    "title": "Gratuity Calculator",
+    "description": "Calculate Gratuity figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "pf-calculator": {
+    "title": "PF Calculator",
+    "description": "Calculate PF figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "esi-calculator": {
+    "title": "ESI Calculator",
+    "description": "Calculate ESI figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "indian-time-zone-converter": {
+    "title": "Indian Time Zone Converter",
+    "description": "Indian Time Zone Converter: India-focused helper. Educational only — not filing advice. Runs in your browser."
+  },
+  "pii-masker": {
+    "title": "PII Masker",
+    "description": "Mask emails, phones, and similar personal data in pasted text before you share it."
+  },
+  "email-masker": {
+    "title": "Email Masker",
+    "description": "Email Masker: process text or generate values locally on this device."
+  },
+  "phone-number-masker": {
+    "title": "Phone Number Masker",
+    "description": "Phone Number Masker: process text or generate values locally on this device."
+  },
+  "text-anonymizer": {
+    "title": "Text Anonymizer",
+    "description": "Text Anonymizer: process text or generate values locally on this device."
+  },
+  "metadata-inspector": {
+    "title": "Metadata Inspector",
+    "description": "Metadata Inspector: process text or generate values locally on this device."
+  },
+  "remove-metadata": {
+    "title": "Remove Metadata",
+    "description": "Remove Metadata: process text or generate values locally on this device."
+  },
+  "secure-password-generator": {
+    "title": "Secure Password Generator",
+    "description": "Secure Password Generator: process text or generate values locally on this device."
+  },
+  "passphrase-generator": {
+    "title": "Passphrase Generator",
+    "description": "Build a memorable passphrase from word lists on this device."
+  },
+  "password-strength-checker": {
+    "title": "Password Strength Checker",
+    "description": "Password Strength Checker: process text or generate values locally on this device."
+  },
+  "url-privacy-cleaner": {
+    "title": "URL Privacy Cleaner",
+    "description": "URL Privacy Cleaner: process text or generate values locally on this device."
+  },
+  "http-security-header-viewer": {
+    "title": "HTTP Security Header Viewer",
+    "description": "HTTP Security Header Viewer: process text or generate values locally on this device."
+  },
+  "csp-helper": {
+    "title": "CSP Helper",
+    "description": "CSP Helper: process text or generate values locally on this device."
+  },
+  "robots-txt-viewer": {
+    "title": "Robots.txt Viewer",
+    "description": "Robots.txt Viewer: process text or generate values locally on this device."
+  },
+  "sitemap-viewer": {
+    "title": "Sitemap Viewer",
+    "description": "Sitemap Viewer: process text or generate values locally on this device."
+  },
+  "tls-certificate-inspector": {
+    "title": "TLS Certificate Inspector",
+    "description": "TLS Certificate Inspector: process text or generate values locally on this device."
+  },
+  "redirect-chain-viewer": {
+    "title": "Redirect Chain Viewer",
+    "description": "Redirect Chain Viewer: process text or generate values locally on this device."
+  },
+  "dns-record-viewer": {
+    "title": "DNS Record Viewer",
+    "description": "DNS Record Viewer: process text or generate values locally on this device."
+  },
+  "ip-asn-lookup-interface": {
+    "title": "IP/ASN Lookup Interface",
+    "description": "IP/ASN Lookup Interface: process text or generate values locally on this device."
+  },
+  "public-url-inspector": {
+    "title": "Public URL Inspector",
+    "description": "Public URL Inspector: process text or generate values locally on this device."
+  },
+  "image-perceptual-hash": {
+    "title": "Image Perceptual Hash",
+    "description": "Image Perceptual Hash: process text or generate values locally on this device."
+  },
+  "url-metadata-inspector": {
+    "title": "URL Metadata Inspector",
+    "description": "Fetch public headers, DNS, and metadata for a URL you paste. Blocks private/local addresses."
+  },
+  "dns-lookup": {
+    "title": "DNS Lookup",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "asn-lookup": {
+    "title": "ASN Lookup",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "http-headers-inspector": {
+    "title": "HTTP Headers Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "redirect-chain-inspector": {
+    "title": "Redirect Chain Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "robots-txt-inspector": {
+    "title": "Robots.txt Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "sitemap-inspector": {
+    "title": "Sitemap Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "public-profile-url-checker": {
+    "title": "Public Profile URL Checker",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "username-permutation-generator": {
+    "title": "Username Permutation Generator",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "public-social-link-extractor": {
+    "title": "Public Social Link Extractor",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "public-instagram-url-inspector": {
+    "title": "Public Instagram URL Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "public-page-metadata-inspector": {
+    "title": "Public Page Metadata Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Uses this device plus MegaPLAN when needed."
+  },
+  "favicon-extractor": {
+    "title": "Favicon Extractor",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "image-exif-inspector": {
+    "title": "Image EXIF Inspector",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "domain-whois-interface": {
+    "title": "Domain WHOIS Interface",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "email-domain-hygiene-checker": {
+    "title": "Email Domain Hygiene Checker",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "phone-country-analyzer": {
+    "title": "Phone Country Analyzer",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "ip-address-parser": {
+    "title": "IP Address Parser",
+    "description": ", no login, no bypass, uses /api/inspect or /api/osint with safety. Runs in your browser."
+  },
+  "csv-cleaner": {
+    "title": "CSV Cleaner",
+    "description": "Clean and normalize a CSV you already have: trim cells, fix headers, export a tidy file."
+  },
+  "csv-deduplicator": {
+    "title": "CSV Deduplicator",
+    "description": "CSV Deduplicator: clean or reshape a file on this device and export the result."
+  },
+  "csv-column-selector": {
+    "title": "CSV Column Selector",
+    "description": "CSV Column Selector: clean or reshape a file on this device and export the result."
+  },
+  "csv-splitter": {
+    "title": "CSV Splitter",
+    "description": "CSV Splitter: clean or reshape a file on this device and export the result."
+  },
+  "csv-merger": {
+    "title": "CSV Merger",
+    "description": "Merge pasted CSV datasets with matching headers, separated by a line containing. Runs in your browser."
+  },
+  "csv-transposer": {
+    "title": "CSV Transposer",
+    "description": "CSV Transposer: clean or reshape a file on this device and export the result."
+  },
+  "csv-to-tsv": {
+    "title": "CSV to TSV",
+    "description": "CSV to TSV: clean or reshape a file on this device and export the result."
+  },
+  "tsv-to-csv": {
+    "title": "TSV to CSV",
+    "description": "TSV to CSV: clean or reshape a file on this device and export the result."
+  },
+  "json-lines-cleaner": {
+    "title": "JSON Lines Cleaner",
+    "description": "JSON Lines Cleaner: clean or reshape a file on this device and export the result."
+  },
+  "json-lines-merger": {
+    "title": "JSON Lines Merger",
+    "description": "JSON Lines Merger: clean or reshape a file on this device and export the result."
+  },
+  "txt-to-csv": {
+    "title": "TXT to CSV",
+    "description": "TXT to CSV: clean or reshape a file on this device and export the result."
+  },
+  "csv-to-xlsx": {
+    "title": "CSV to XLSX",
+    "description": "Beta: currently exports CSV for spreadsheet applications; it does not generate an XLSX file. Runs in your browser."
+  },
+  "xlsx-to-csv": {
+    "title": "XLSX to CSV",
+    "description": "XLSX to CSV: clean or reshape a file on this device and export the result."
+  },
+  "file-renamer-pattern-generator": {
+    "title": "File Renamer Pattern Generator",
+    "description": "File Renamer Pattern Generator: clean or reshape a file on this device and export the result."
+  },
+  "folder-tree-generator": {
+    "title": "Folder Tree Generator",
+    "description": "Folder Tree Generator: clean or reshape a file on this device and export the result."
+  },
+  "file-extension-extractor": {
+    "title": "File Extension Extractor",
+    "description": "File Extension Extractor: clean or reshape a file on this device and export the result."
+  },
+  "duplicate-filename-finder": {
+    "title": "Duplicate Filename Finder",
+    "description": "Duplicate Filename Finder: clean or reshape a file on this device and export the result."
+  },
+  "file-size-calculator": {
+    "title": "File Size Calculator",
+    "description": "Calculate File Size figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "checksum-manifest-generator": {
+    "title": "Checksum Manifest Generator",
+    "description": "Checksum Manifest Generator: clean or reshape a file on this device and export the result."
+  },
+  "data-uri-encoder": {
+    "title": "Data URI Encoder",
+    "description": "Data URI Encoder: clean or reshape a file on this device and export the result."
+  },
+  "data-uri-decoder": {
+    "title": "Data URI Decoder",
+    "description": "Data URI Decoder: clean or reshape a file on this device and export the result."
+  },
+  "line-ending-converter": {
+    "title": "Line Ending Converter",
+    "description": "Line Ending Converter: clean or reshape a file on this device and export the result."
+  },
+  "utf-8-inspector": {
+    "title": "UTF-8 Inspector",
+    "description": "UTF-8 Inspector: clean or reshape a file on this device and export the result."
+  },
+  "binary-viewer-helper": {
+    "title": "Binary Viewer Helper",
+    "description": "Binary Viewer Helper: clean or reshape a file on this device and export the result."
+  },
+  "qr-code-generator": {
+    "title": "QR Code Generator",
+    "description": "Turn a URL or short text into a QR code image you can download. Runs locally."
+  },
+  "random-picker": {
+    "title": "Random Picker",
+    "description": "Random Picker: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "checklist-maker": {
+    "title": "Checklist Maker",
+    "description": "Checklist Maker: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "decision-table-maker": {
+    "title": "Decision Table Maker",
+    "description": "Decision matrix construction is not implemented; currently echoes pasted text."
+  },
+  "meeting-agenda": {
+    "title": "Meeting Agenda",
+    "description": "Meeting Agenda: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "meeting-minutes": {
+    "title": "Meeting Minutes",
+    "description": "Beta: currently creates a numbered agenda, not structured meeting minutes. Runs in your browser."
+  },
+  "task-priority-matrix": {
+    "title": "Task Priority Matrix",
+    "description": "Task Priority Matrix: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "habit-tracker": {
+    "title": "Habit Tracker",
+    "description": "Habit Tracker: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "countdown-timer": {
+    "title": "Countdown Timer",
+    "description": "Countdown Timer: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "stopwatch": {
+    "title": "Stopwatch",
+    "description": "Stopwatch: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "pomodoro": {
+    "title": "Pomodoro",
+    "description": "Pomodoro: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "calendar-week-number": {
+    "title": "Calendar Week Number",
+    "description": "Calendar Week Number: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "date-planner": {
+    "title": "Date Planner",
+    "description": "Date Planner: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "business-days-counter": {
+    "title": "Business Days Counter",
+    "description": "Business Days Counter: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "timezone-meeting-planner": {
+    "title": "Timezone Meeting Planner",
+    "description": "Timezone Meeting Planner: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "file-name-cleaner": {
+    "title": "File Name Cleaner",
+    "description": "File Name Cleaner: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "text-joiner": {
+    "title": "Text Joiner",
+    "description": "Text Joiner: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "table-maker": {
+    "title": "Table Maker",
+    "description": "Table Maker: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "csv-previewer": {
+    "title": "CSV Previewer",
+    "description": "CSV Previewer: build or format the item, then copy or export it. Runs in your browser."
+  },
+  "color-palette-generator": {
+    "title": "Color Palette Generator",
+    "description": "Color Palette Generator: generate or preview the asset locally and copy the result."
+  },
+  "gradient-generator": {
+    "title": "Gradient Generator",
+    "description": "Gradient Generator: generate or preview the asset locally and copy the result."
+  },
+  "box-shadow-generator": {
+    "title": "Box Shadow Generator",
+    "description": "Box Shadow Generator: generate or preview the asset locally and copy the result."
+  },
+  "border-radius-generator": {
+    "title": "Border Radius Generator",
+    "description": "Border Radius Generator: generate or preview the asset locally and copy the result."
+  },
+  "css-grid-generator": {
+    "title": "CSS Grid Generator",
+    "description": "CSS Grid Generator: generate or preview the asset locally and copy the result."
+  },
+  "css-flexbox-generator": {
+    "title": "CSS Flexbox Generator",
+    "description": "CSS Flexbox Generator: generate or preview the asset locally and copy the result."
+  },
+  "responsive-breakpoint-helper": {
+    "title": "Responsive Breakpoint Helper",
+    "description": "Responsive Breakpoint Helper: generate or preview the asset locally and copy the result."
+  },
+  "meta-tag-generator": {
+    "title": "Meta Tag Generator",
+    "description": "Meta Tag Generator: generate or preview the asset locally and copy the result."
+  },
+  "open-graph-generator": {
+    "title": "Open Graph Generator",
+    "description": "Open Graph Generator: generate or preview the asset locally and copy the result."
+  },
+  "twitter-card-generator": {
+    "title": "Twitter Card Generator",
+    "description": "Twitter Card Generator: generate or preview the asset locally and copy the result."
+  },
+  "schema-markup-generator": {
+    "title": "Schema Markup Generator",
+    "description": "Schema Markup Generator: generate or preview the asset locally and copy the result."
+  },
+  "canonical-tag-generator": {
+    "title": "Canonical Tag Generator",
+    "description": "Canonical Tag Generator: generate or preview the asset locally and copy the result."
+  },
+  "robots-meta-generator": {
+    "title": "Robots Meta Generator",
+    "description": "Robots Meta Generator: generate or preview the asset locally and copy the result."
+  },
+  "sitemap-xml-generator": {
+    "title": "Sitemap XML Generator",
+    "description": "Sitemap XML Generator: generate or preview the asset locally and copy the result."
+  },
+  "favicon-pack-generator": {
+    "title": "Favicon Pack Generator",
+    "description": "Favicon Pack Generator: generate or preview the asset locally and copy the result."
+  },
+  "web-manifest-generator": {
+    "title": "Web Manifest Generator",
+    "description": "Web Manifest Generator: generate or preview the asset locally and copy the result."
+  },
+  "qr-landing-page-maker": {
+    "title": "QR Landing Page Maker",
+    "description": "QR Landing Page Maker: generate or preview the asset locally and copy the result."
+  },
+  "og-image-maker": {
+    "title": "OG Image Maker",
+    "description": "OG Image Maker: generate or preview the asset locally and copy the result."
+  },
+  "placeholder-image-generator": {
+    "title": "Placeholder Image Generator",
+    "description": "Draw a sized placeholder image with optional label text and download the PNG."
+  },
+  "svg-pattern-generator": {
+    "title": "SVG Pattern Generator",
+    "description": "SVG Pattern Generator: generate or preview the asset locally and copy the result."
+  },
+  "loan-payment": {
+    "title": "Loan Payment",
+    "description": "Estimate loan payments from principal, rate, and term. Educational only, not advice."
+  },
+  "amortization": {
+    "title": "Amortization",
+    "description": "Amortization: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "investment-return": {
+    "title": "Investment Return",
+    "description": "Investment Return: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "net-worth-tracker": {
+    "title": "Net Worth Tracker",
+    "description": "Net Worth Tracker: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "budget-sheet": {
+    "title": "Budget Sheet",
+    "description": "Budget Sheet: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "savings-goal": {
+    "title": "Savings Goal",
+    "description": "Savings Goal: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "emergency-fund-calculator": {
+    "title": "Emergency Fund Calculator",
+    "description": "Calculate Emergency Fund figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "debt-snowball": {
+    "title": "Debt Snowball",
+    "description": "Debt Snowball: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "debt-avalanche": {
+    "title": "Debt Avalanche",
+    "description": "Debt Avalanche: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "inflation-adjuster": {
+    "title": "Inflation Adjuster",
+    "description": "Inflation Adjuster: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "currency-converter": {
+    "title": "Currency Converter",
+    "description": "Currency Converter: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "profit-margin": {
+    "title": "Profit Margin",
+    "description": "Profit Margin: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "markup": {
+    "title": "Markup",
+    "description": "Markup: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "break-even": {
+    "title": "Break Even",
+    "description": "Break Even: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "discount": {
+    "title": "Discount",
+    "description": "Discount: estimate figures from the inputs you enter. Not financial advice. Runs in your browser."
+  },
+  "tax-calculator": {
+    "title": "Tax Calculator",
+    "description": "Calculate Tax figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "subscription-cost-calculator": {
+    "title": "Subscription Cost Calculator",
+    "description": "Calculate Subscription Cost figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "cac-calculator": {
+    "title": "CAC Calculator",
+    "description": "Calculate CAC figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "ltv-calculator": {
+    "title": "LTV Calculator",
+    "description": "Calculate LTV figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "youtube-video-downloader": {
+    "title": "YouTube Video Downloader",
+    "description": "MegaPLAN will not download YouTube video files or bypass platform controls. Use Transcript or Playlist tools for captions and lists."
+  },
+  "youtube-audio-extractor": {
+    "title": "YouTube Audio Extractor",
+    "description": "MegaPLAN will not extract or download YouTube audio. Use captions/transcript tools for study workflows."
+  },
+  "youtube-thumbnail-downloader": {
+    "title": "YouTube Thumbnail Downloader",
+    "description": "Get max-res thumbnail URL from YouTube video. Public img.youtube.com, no download bypass. Runs in browser,."
+  },
+  "youtube-subtitle-helper": {
+    "title": "YouTube Subtitle Helper",
+    "description": "YouTube Subtitle Helper: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "slideshare-downloader": {
+    "title": "SlideShare Downloader",
+    "description": "MegaPLAN will not download SlideShare decks or bypass platform controls. Upload a PDF you own into PDF tools instead."
+  },
+  "public-video-frame-extractor": {
+    "title": "Public Video Frame Extractor",
+    "description": "Public Video Frame Extractor: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "webpage-asset-saver": {
+    "title": "Webpage Asset Saver",
+    "description": "Webpage Asset Saver: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "public-image-downloader": {
+    "title": "Public Image Downloader",
+    "description": "Public Image Downloader: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "egfr-reference-helper": {
+    "title": "eGFR Reference Helper",
+    "description": "eGFR Reference Helper: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "ideal-body-weight": {
+    "title": "Ideal Body Weight",
+    "description": "Ideal Body Weight: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "adjusted-body-weight": {
+    "title": "Adjusted Body Weight",
+    "description": "Adjusted Body Weight: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "osmolality-calculator": {
+    "title": "Osmolality Calculator",
+    "description": "Calculate Osmolality figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "sodium-correction": {
+    "title": "Sodium Correction",
+    "description": "Sodium Correction: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "qtc-calculator": {
+    "title": "QTc Calculator",
+    "description": "Calculate QTc figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "map-calculator": {
+    "title": "MAP Calculator",
+    "description": "Calculate MAP figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "pulse-pressure": {
+    "title": "Pulse Pressure",
+    "description": "Pulse Pressure: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "mean-arterial-pressure": {
+    "title": "Mean Arterial Pressure",
+    "description": "Mean Arterial Pressure: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "drip-rate-calculator": {
+    "title": "Drip Rate Calculator",
+    "description": "Calculate Drip Rate figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "iv-flow-rate": {
+    "title": "IV Flow Rate",
+    "description": "IV Flow Rate: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "dilution-calculator": {
+    "title": "Dilution Calculator",
+    "description": "Calculate Dilution figures from the numbers you enter and copy the result. Runs in your browser."
+  },
+  "unit-conversion": {
+    "title": "Unit Conversion",
+    "description": "Unit Conversion: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "medical-abbreviation-helper": {
+    "title": "Medical Abbreviation Helper",
+    "description": "Medical Abbreviation Helper: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "clinical-note-formatter": {
+    "title": "Clinical Note Formatter",
+    "description": "Clinical Note Formatter: reference helper from the values you enter. Not medical advice. Runs in your browser."
+  },
+  "dice-roller": {
+    "title": "Dice Roller",
+    "description": "Roll dice with common sets and show the total. Runs locally."
+  },
+  "coin-flip": {
+    "title": "Coin Flip",
+    "description": "Coin Flip: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "random-number-generator": {
+    "title": "Random Number Generator",
+    "description": "Random Number Generator: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "random-name-picker": {
+    "title": "Random Name Picker",
+    "description": "Random Name Picker: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "team-generator": {
+    "title": "Team Generator",
+    "description": "Team Generator: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "decision-wheel": {
+    "title": "Decision Wheel",
+    "description": "Decision Wheel: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "qr-code": {
+    "title": "QR Code",
+    "description": "QR Code: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "barcode": {
+    "title": "Barcode",
+    "description": "Barcode: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "color-blindness-simulator": {
+    "title": "Color Blindness Simulator",
+    "description": "Preview how an image may look under common color-vision conditions."
+  },
+  "typing-speed-test": {
+    "title": "Typing Speed Test",
+    "description": "Typing Speed Test: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "keyboard-test": {
+    "title": "Keyboard Test",
+    "description": "Keyboard Test: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "mouse-test": {
+    "title": "Mouse Test",
+    "description": "Mouse Test: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "screen-resolution-checker": {
+    "title": "Screen Resolution Checker",
+    "description": "Screen Resolution Checker: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "browser-feature-checker": {
+    "title": "Browser Feature Checker",
+    "description": "Browser Feature Checker: use the form, get a result, download or copy it."
+  },
+  "network-speed-test-interface": {
+    "title": "Network Speed Test Interface",
+    "description": "Shows connection hints available in your browser. It does not run a real speed test against MegaPLAN servers."
+  },
+  "internet-time-checker": {
+    "title": "Internet Time Checker",
+    "description": "Internet Time Checker: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "world-clock": {
+    "title": "World Clock",
+    "description": "World Clock: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "calendar-generator": {
+    "title": "Calendar Generator",
+    "description": "Calendar Generator: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "printable-ruler": {
+    "title": "Printable Ruler",
+    "description": "Printable Ruler: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "a4-paper-generator": {
+    "title": "A4 Paper Generator",
+    "description": "A4 Paper Generator: use the form, get a result, download or copy it. Runs in your browser."
+  },
+  "audio-studio": {
+    "title": "Audio Studio",
+    "description": "Multi-track audio editor with waveform, trim, mix, and WAV/MP3 export. Autosaves on this device."
+  },
+  "youtube-transcript": {
+    "title": "YouTube Transcript",
+    "description": "Pull captions from a public YouTube video into text, SRT, or VTT. Summarize only when the writing assistant is available."
+  },
+  "youtube-playlist-lister": {
+    "title": "YouTube Playlist Lister",
+    "description": "List videos from a public YouTube playlist and export titles/URLs as CSV or text."
+  },
+  "youtube-chapter-generator": {
+    "title": "YouTube Chapter Generator",
+    "description": "Generate chapters from YouTube transcript timestamps. Creates clickable chapter list for description. Runs in your browser."
+  },
+  "ai-mode": {
+    "title": "AI Mode — Combine Tools",
+    "description": "Describe a job, attach files, and chain MegaPLAN tools. Private sessions use a 4-digit code on this device. Free for now."
+  },
+  "agentic-pdf-splitter": {
+    "title": "Agentic PDF Splitter",
+    "description": "Split a PDF into chapters, questions, or batches and build study prompts. Heuristics work without the writing assistant."
+  },
+  "question-paper-to-notes": {
+    "title": "Question Paper to Notes AI",
+    "description": "Upload scanned question paper + textbook PDFs. AI does OCR, splits questions, creates study prompts for Google AI Studio (Gemini) or NotebookLM. Batch or per-question modes. Uses this device plus MegaPLAN when needed."
+  },
+  "chess": {
+    "title": "Chess",
+    "description": "Play chess in the browser, two players or against a built-in engine, with PGN export."
+  },
+  "chess-2048": {
+    "title": "2048",
+    "description": "Slide tiles, combine numbers to reach 2048. Score tracking, best score, arrow keys + swipe. Based on gabrielecirulli/2048. Runs in your browser."
+  },
+  "snake-game": {
+    "title": "Snake Game",
+    "description": "Classic snake game — eat food, grow, avoid walls and self. Score and best score, arrow keys. Based on RetroBrowserGames."
+  },
+  "tic-tac-toe": {
+    "title": "Tic Tac Toe",
+    "description": "2 players or vs AI (win/block/center strategy). Simple and fast. Runs in your browser."
+  },
+  "minesweeper": {
+    "title": "Minesweeper",
+    "description": "Easy/medium/hard, flags, timer, flood fill. Based on michaelbutler/minesweeper WebWorker powered. Runs in your browser."
+  },
+  "maps": {
+    "title": "Maps",
+    "description": "OpenStreetMap + Leaflet maps — search places via Nominatim, nearby cafes/restaurants/hospitals/schools/banks/parks via Overpass, directions via OSRM, distance calculator, current location. Google Maps alternative, no."
+  },
+  "instagram-osint-checker": {
+    "title": "Instagram OSINT Checker",
+    "description": "Public Instagram profile checker — checks if public URL exists, no login, no data. Also checks 20+ platforms for username. Safety: public OSINT only. Uses this device plus MegaPLAN when needed."
+  },
+  "osint-advanced": {
+    "title": "OSINT Advanced",
+    "description": "Advanced public OSINT — username across platforms, URL metadata, DNS, TLS, WHOIS hint, favicon. No data, no bypass. Uses this device plus MegaPLAN when needed."
+  },
+  "tetris": {
+    "title": "Tetris",
+    "description": "Classic Tetris 10x20 grid, 7 tetrominoes, levels, score, next preview, arrow keys + mobile buttons, best score saved locally. Open source HTML5."
+  },
+  "map-directory": {
+    "title": "Map Directory — Trivandrum Massive",
+    "description": "Browse the published OpenStreetMap directory snapshot or manually scan a cell to keep a local IndexedDB copy. Published coverage starts empty and depends on successful scheduled indexing jobs."
+  },
+  "map-auto-scraper": {
+    "title": "Map Auto Scraper — Background",
+    "description": "Review published OSM cell snapshots and collection status. Visitors do not run scraping from this page."
+  },
+  "road-directory": {
+    "title": "Road Directory — Wise Listing",
+    "description": "Road-wise directory — lists all roads from massive Trivandrum directory, places per road, search by road name. Part of massive directory map, auto-built via scraper. Uses this device plus MegaPLAN when needed."
+  },
+  "business-directory": {
+    "title": "Business Directory — By Type",
+    "description": "Business-wise directory — restaurants, cafes, mosques, churches, temples, schools, hospitals, banks, shops etc classified from OSM. Auto-built from Trivandrum origin via scraper + AI. Uses this device plus MegaPLAN wh."
+  },
+  "kerala-expansion": {
+    "title": "Kerala Expansion — 10 Day Sprint",
+    "description": "Operator collection controls are not a visitor tool. Use map and district lookups against published snapshots instead."
+  },
+  "kerala-districts": {
+    "title": "Kerala Districts — Directory",
+    "description": "14 districts of Kerala directory — Thiruvananthapuram, Kollam, Pathanamthitta, Alappuzha, Kottayam, Idukki, Ernakulam, Thrissur, Palakkad, Malappuram, Kozhikode, Wayanad, Kannur, Kasaragod — each with road-wise & busi."
+  },
+  "kerala-directory-full": {
+    "title": "Kerala Directory — Full Business Info",
+    "description": "Browse verified OpenStreetMap cells and tagged business details from a bounded Kerala sample; not all Kerala businesses, roads, or live availability. ODbL attribution required. Uses this device plus MegaPLAN when needed."
+  },
+  "kerala-ai": {
+    "title": "Kerala AI — Map Intelligence",
+    "description": "Kerala AI — AI-friendly API for massive directory map, fully indexable, free storage, endpoints: distance (haversine+OSRM+traffic heuristic), nearby, search, business full info, road with length/maxspeed/traffic, rail."
+  },
+  "spatial-index": {
+    "title": "Spatial Index — Geohash Grid System",
+    "description": "Spatial index system via longitude/latitude — geohash6 (~1.2km), geohash7 (~150m), grid01 0.01°, grid02 0.02°, grid05 0.05°, latIdx_lngIdx, hierarchical for AI distance queries, railways/roads mapped via lat/lng, traf."
+  },
+  "inception-labs": {
+    "title": "Inception Labs — Mercury Diffusion LLM",
+    "description": "Opens Self Agent so you can use your own key with a compatible provider. MegaPLAN does not host a separate Inception integration for visitors."
+  },
+  "product-directory": {
+    "title": "Product Directory — Nationwide (Limited)",
+    "description": "Browse verified authorized product listings when a feed is configured. MegaPLAN does not scrape shop sites."
+  },
+  "product-scraper": {
+    "title": "Product Search — Retail Sources (Limited)",
+    "description": "Browse verified authorized retailer-feed listings. Unlicensed Flipkart/Amazon HTML scraping is disabled; a permissioned feed is required for product details and current prices. Uses this device plus MegaPLAN when needed."
+  },
+  "music-directory": {
+    "title": "Music Directory — Worldwide Open Search",
+    "description": "On-demand MusicBrainz recording search worldwide (not Trivandrum and not a complete Spotify catalogue). Spotify links open an unverified search; no Spotify tracks stored. Uses this device plus MegaPLAN when needed."
+  },
+  "music-scraper": {
+    "title": "Music Search — Open Recordings",
+    "description": "On-demand open MusicBrainz recording search; unlicensed Spotify scraping disabled. No full Spotify dataset or verified Spotify ID matching. Uses this device plus MegaPLAN when needed."
+  },
+  "trivandrum-music-places": {
+    "title": "Trivandrum Music Places Directory",
+    "description": "Browse a published OpenStreetMap snapshot of music venues near Thiruvananthapuram. Attribution included; list may be empty until indexing succeeds."
+  },
+  "trivandrum-shop-directory": {
+    "title": "Trivandrum Shop Directory",
+    "description": "Attributed OpenStreetMap shops within 6.5 km of central Thiruvananthapuram. Bounded published snapshot, not live inventory; starts empty until a verified indexing job succeeds. Uses this device plus MegaPLAN when needed."
+  },
+  "presentation-creator": {
+    "title": "Presentation Creator — Research to PPTX",
+    "description": "Research a topic from Wikipedia (and optional web search), then download a PowerPoint with citations."
+  },
+  "reviewed-image-link-directory": {
+    "title": "Reviewed Image Link Directory",
+    "description": "Search for source links to human-reviewed, licensed, non-explicit Wikimedia image records. Link-only index; unreviewed candidates never published. Uses MegaPLAN for the network step."
+  },
+  "data-sources-status": {
+    "title": "Data Sources — Coverage & Health",
+    "description": "Live verified counts, last collection times, licensing and completeness limits for world song names, local map cells, retailer feeds and reviewed image links."
+  }
+}
