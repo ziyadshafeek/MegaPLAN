@@ -9,3 +9,4 @@ coverage/
 *.log
 
 collection-review-output/
+tests/.ws-f-tmp/
