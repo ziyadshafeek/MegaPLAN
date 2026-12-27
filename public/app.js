@@ -29,7 +29,9 @@ const FOLDER_META = {
   'Media / Downloads': { color: '#a33b3b', glyph: 'med' },
   'Health & Medical': { color: '#a3455c', glyph: 'medx' },
   Games: { color: '#8a5a2b', glyph: 'game' },
-  Miscellaneous: { color: '#6e655b', glyph: 'misc' }
+  Miscellaneous: { color: '#6e655b', glyph: 'misc' },
+  Maps: { color: '#0f7a62', glyph: 'map' },
+  AI: { color: '#3d4ea8', glyph: 'ai' }
 };
 
 const APPS = [
@@ -66,14 +68,15 @@ function fileSvg() {
 }
 function appSvg(kind) {
   const fills = {
-    'self-agent': '#1f7a6b',
+    'wiki-agent': '#0f7a62',
+    'self-agent': '#1f6b5a',
     'my-wiki': '#3d4ea8',
-    'ai-mode': '#7a4bb5',
-    'audio-studio': '#c45c26',
-    'tool': '#c4473a'
+    'ai-mode': '#3d4ea8',
+    'audio-studio': '#b4532a',
+    'tool': '#b4532a'
   };
-  const fill = fills[kind] || '#1c1916';
-  return `<svg class="glyph" viewBox="0 0 52 44"><rect x="6" y="6" width="40" height="32" rx="8" fill="${fill}"/><circle cx="18" cy="22" r="4" fill="#e8b44c"/><rect x="26" y="18" width="14" height="3" rx="1" fill="#f4efe6"/><rect x="26" y="24" width="10" height="3" rx="1" fill="#cbbba8"/></svg>`;
+  const fill = fills[kind] || '#1a1f1c';
+  return `<svg class="glyph" viewBox="0 0 52 44"><rect x="6" y="6" width="40" height="32" rx="8" fill="${fill}"/><circle cx="18" cy="22" r="4" fill="#d7a441"/><rect x="26" y="18" width="14" height="3" rx="1" fill="#f3efe6"/><rect x="26" y="24" width="10" height="3" rx="1" fill="#c5cbbf"/></svg>`;
 }
 
 async function load() {
@@ -149,20 +152,21 @@ function openTool(slug, nav = true) {
 }
 
 function openApp(kind, nav = true) {
-  const app = APPS.find(a => a.kind === kind) || APPS[0];
+  const app = APPS.find(a => a.id === kind) || APPS.find(a => a.kind === kind) || APPS[0];
   // If app is a tool (ai-mode, audio-studio), open as tool
   if (app.kind === 'tool' && app.slug) {
     return openTool(app.slug, nav);
   }
-  state.mobileTab = kind === 'wiki-agent' ? 'agent' : kind === 'self-agent' ? 'self' : 'home';
+  const mode = app.kind;
+  state.mobileTab = mode === 'wiki-agent' ? 'agent' : mode === 'self-agent' ? 'self' : 'home';
   upsertTab({ id: app.id, kind: app.kind, title: app.title, path: `megaplan://${app.id}` });
-  if (nav) push(kind === 'self-agent' ? '/self' : kind === 'wiki-agent' ? '/agent/' : '/wiki/');
+  if (nav) push(mode === 'self-agent' ? '/self' : mode === 'wiki-agent' ? '/agent/' : '/wiki/');
   render();
-  if (kind === 'wiki-agent' || kind === 'self-agent') {
-    const el = document.querySelector(`[data-agent="${kind}"]`);
+  if (mode === 'wiki-agent' || mode === 'self-agent') {
+    const el = document.querySelector(`[data-agent="${mode}"]`);
     if (el && !el.dataset.ready) {
       el.dataset.ready = '1';
-      mountWikiAgent(el, { mode: kind === 'self-agent' ? 'self' : 'hosted', standalone: false });
+      mountWikiAgent(el, { mode: mode === 'self-agent' ? 'self' : 'hosted', standalone: false });
     }
   }
 }
@@ -255,7 +259,7 @@ function sidebarHTML() {
   return `<aside class="sidebar">
     <div class="brand-row"><div class="brand-mark">MP</div><div><b>MegaPLAN</b><small>Desk of free tools</small></div></div>
     <div class="side-label">PINNED</div>
-    ${APPS.map(a => `<button class="side-item ${state.active === a.id ? 'active' : ''}" data-app="${a.kind}">${a.title}</button>`).join('')}
+    ${APPS.map(a => `<button class="side-item ${state.active === a.id ? 'active' : ''}" data-app="${a.id}">${a.title}</button>`).join('')}
     <div class="side-label">FOLDERS</div>
     ${cats().map(([c, n]) => `<button class="folder-row ${state.folder === c ? 'active' : ''}" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<span>${esc(c)}</span><span class="count">${n}</span></button>`).join('')}
   </aside>`;
@@ -279,7 +283,7 @@ function desktopStage(tab) {
 
 function homeIcons() {
   return `<div class="icon-grid">
-    ${APPS.map(a => `<button class="icon" data-app="${a.kind}">${appSvg(a.kind)}<div class="name">${esc(a.title)}</div><div class="meta">${esc(a.blurb)}</div></button>`).join('')}
+    ${APPS.map(a => `<button class="icon" data-app="${a.id}">${appSvg(a.id)}<div class="name">${esc(a.title)}</div><div class="meta">${esc(a.blurb)}</div></button>`).join('')}
     ${cats().map(([c, n]) => `<button class="icon" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div><div class="meta">${n} tools</div></button>`).join('')}
   </div>`;
 }
@@ -326,7 +330,7 @@ function androidHTML() {
     <input class="a-search" id="msearch" placeholder="Search tools" value="${esc(state.query)}">
     ${state.query ? `<div class="a-section">${hits.length} results</div><div class="a-list">${hits.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span><b>${esc(t.title)}</b><div class="muted">${esc(t.category)}</div></span></button>`).join('')}</div>` : `
     <div class="a-pins">
-      ${APPS.map(a => `<button class="a-pin" data-app="${a.kind}">${appSvg(a.kind)}<b>${esc(a.title)}</b><span>${esc(a.blurb)}</span></button>`).join('')}
+      ${APPS.map(a => `<button class="a-pin" data-app="${a.id}">${appSvg(a.id)}<b>${esc(a.title)}</b><span>${esc(a.blurb)}</span></button>`).join('')}
     </div>
     <div class="a-section">Internal storage</div>
     <div class="a-grid">${cats().map(([c, n]) => `<button class="a-folder" data-folder="${esc(c)}">${folderSvg(FOLDER_META[c]?.color || '#e8b44c')}<div class="name">${esc(c)}</div></button>`).join('')}</div>
@@ -349,10 +353,7 @@ function androidChrome(clock, title, inner) {
 function bind() {
   document.querySelectorAll('[data-folder]').forEach(b => b.onclick = () => openFolder(b.dataset.folder));
   document.querySelectorAll('[data-slug]').forEach(b => b.onclick = () => openTool(b.dataset.slug));
-  document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => {
-    if (b.dataset.app === 'my-wiki') openApp('my-wiki');
-    else openApp(b.dataset.app);
-  });
+  document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => openApp(b.dataset.app));
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = e => { if (e.target.dataset.close) return; activate(b.dataset.tab); render(); });
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = e => { e.stopPropagation(); closeTab(b.dataset.close); });
   document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { state.folder = null; state.mobileTab = 'home'; activate('home'); push('/'); render(); });

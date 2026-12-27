@@ -8,9 +8,11 @@
     { "source": "/api/:route/:path*", "destination": "/api/index?route=:route" },
     { "source": "/folder/:path*", "destination": "/index.html" },
     { "source": "/tools/:path*", "destination": "/index.html" },
+    { "source": "/wiki", "destination": "/index.html" },
     { "source": "/wiki/:path*", "destination": "/index.html" },
     { "source": "/self", "destination": "/index.html" },
-    { "source": "/desk/:path*", "destination": "/index.html" }
+    { "source": "/desk/:path*", "destination": "/index.html" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

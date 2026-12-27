@@ -27,7 +27,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
-const SPA = [/^\/tools\//, /^\/folder\//, /^\/wiki\//, /^\/self$/, /^\/desk\//];
+const SPA = [/^\/tools\//, /^\/folder\//, /^\/wiki\/?$/, /^\/wiki\//, /^\/self$/, /^\/desk\//];
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, headers);

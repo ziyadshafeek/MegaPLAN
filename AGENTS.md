@@ -7,9 +7,11 @@ Branch for this session: `arena/01a0dd3c-megaplan` (do not switch branches or pu
 Read before editing:
 
 1. `docs/ARCHITECTURE.md` — how the desk, wiki, and APIs fit together
-2. `docs/CHANGELOG.md` — what changed in the MegaPLAN rebuild
-3. `MASTER_CONTEXT.md` — product rules that still apply
-4. This file
+2. `docs/MEGAPLAN_PLAN.md` — measured live status, replacements, and parallel workstreams
+3. `docs/DESIGN.md` — tokens, shell, and component conventions
+4. `docs/CHANGELOG.md` — what changed in the MegaPLAN rebuild
+5. `MASTER_CONTEXT.md` — product rules that still apply
+6. This file
 
 ## What this product is
 MegaPLAN is **not** a clone of freetoolforge.org. The customer UI is a **desktop file manager** (folders + browser chrome) on large screens and **Android Files** on phones.
