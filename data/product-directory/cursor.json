@@ -1,8 +1,17 @@
 {
   "sourceIndex": 0,
   "page": 1,
+  "sourcePages": {
+    "off": 1,
+    "obf": 1,
+    "opf": 1,
+    "ol": 1,
+    "wd": 1
+  },
   "pagesCompleted": 0,
   "lastSuccessAt": "2026-12-27T18:25:58.064Z",
   "bulkCompletedAt": null,
-  "lastMode": "seed"
+  "lastMode": "seed",
+  "lastSource": null,
+  "lastWarnings": []
 }

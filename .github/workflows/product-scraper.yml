@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Import mode'
+        description: 'Import mode (auto runs bulk once, then light refresh)'
         required: false
         default: auto
         type: choice
@@ -13,6 +13,11 @@ on:
           - auto
           - bulk
           - refresh
+      pages:
+        description: 'Optional max pages override (1–20; leave blank for mode default)'
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -30,14 +35,15 @@ jobs:
       - name: Collect open-licensed compact product metadata
         env:
           PRODUCT_IMPORT_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          PRODUCT_PAGES: ${{ github.event.inputs.pages || '' }}
         run: node scripts/open-product-runner.mjs
-      - name: Publish snapshot to Git (no retailer HTML)
+      - name: Publish snapshot to Git and trigger site deploy
         run: |
           git config user.name 'megaplan-collector[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/product-directory/ public/data/product-directory/
           if git diff --cached --quiet; then echo 'No new verified metadata'; exit 0; fi
-          git commit -m 'data: refresh open-licensed product directory snapshot [skip ci]'
+          git commit -m 'data: publish open-licensed product catalog snapshot'
           git fetch origin "${GITHUB_REF_NAME}"
           git rebase FETCH_HEAD
           git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -57,5 +63,5 @@ jobs:
           PRODUCT_IMPORT_MODE: ${{ github.event.inputs.mode || 'auto' }}
         run: |
           echo "Mode: ${PRODUCT_IMPORT_MODE}" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Sources: Open Food Facts, Open Beauty Facts, Open Products Facts (ODbL, India-tagged); Open Library & Wikidata brands (CC0). No Amazon/Flipkart HTML.' >> "$GITHUB_STEP_SUMMARY"
-          jq '{totalProducts,categories,sources,lastScannedAt,coverage}' data/product-directory/index.json >> "$GITHUB_STEP_SUMMARY" || echo '{}' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Sources: Open Food Facts, Open Beauty Facts, Open Products Facts (ODbL, India-prioritized); Open Library & Wikidata brands (CC0). No Amazon, Flipkart, Swiggy, or Zomato scraping.' >> "$GITHUB_STEP_SUMMARY"
+          jq '{totalProducts,totalCategories,sources,lastScannedAt,coverage}' data/product-directory/index.json >> "$GITHUB_STEP_SUMMARY" || echo '{}' >> "$GITHUB_STEP_SUMMARY"

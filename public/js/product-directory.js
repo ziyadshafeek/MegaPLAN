@@ -186,35 +186,42 @@ export function mountProductCatalog(root, tool) {
   const id = 'pc-' + Math.random().toString(36).slice(2, 6);
   root.innerHTML = '';
   const body = mountShell(root, tool, `
-    <p class="lede">Search published open-licensed product metadata (for example Open Food Facts). India-priority rows when indexed. No Amazon or Flipkart scrape; retail prices are not invented here.</p>
-    <div style="display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:0;min-height:70vh;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;max-width:1100px">
-      <aside class="panel" style="padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px;border-radius:0;border:0;border-right:1px solid var(--line)">
+    <p class="lede">Browse and search published open-licensed product metadata prioritized for India (Open Food Facts, Open Beauty Facts, Open Products Facts, Open Library, and Wikidata). Public sources only — no retailer scraping or invented prices.</p>
+    <div class="studio" style="max-width:1100px;align-items:start">
+      <aside class="panel" style="padding:12px;display:flex;flex-direction:column;gap:12px">
         <div>
-          <b>Product search</b>
-          <p class="muted" style="margin:4px 0 8px;font-size:13px">Title, brand, category, barcode, or source name in the snapshot.</p>
+          <b>Filter catalog</b>
+          <p class="muted" style="margin:4px 0 8px;font-size:13px">Search by title, brand, category, barcode, or dataset name.</p>
           <div style="display:flex;gap:6px;margin-top:6px">
-            <input id="${id}-q" class="field" placeholder="Search products…" style="flex:1">
+            <input id="${id}-q" class="field" placeholder="Search products or barcodes…" style="flex:1">
             <button class="btn primary" id="${id}-search" type="button">Search</button>
           </div>
-          <label class="muted" for="${id}-cat" style="display:block;margin-top:10px">Category filter</label>
-          <select id="${id}-cat" class="field" style="width:100%;margin-top:4px">
+          <label class="muted" for="${id}-cat" style="display:block;margin-top:10px">Category</label>
+          <select id="${id}-cat" class="sel" style="width:100%;margin-top:4px">
             <option value="">All categories</option>
           </select>
-          <button class="btn secondary" id="${id}-cat-run" type="button" style="margin-top:8px;width:100%">Browse category</button>
+          <label class="muted" for="${id}-src" style="display:block;margin-top:10px">Source dataset</label>
+          <select id="${id}-src" class="sel" style="width:100%;margin-top:4px">
+            <option value="">All open sources</option>
+          </select>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button class="btn secondary" id="${id}-cat-run" type="button" style="flex:1">Browse</button>
+            <button class="btn ghost" id="${id}-reset" type="button">Reset</button>
+          </div>
         </div>
         <div class="panel" style="padding:10px">
           <b>Published snapshot</b>
           <div id="${id}-progress" class="note" style="margin-top:6px">Loading…</div>
           <small id="${id}-sources" class="muted" style="display:block;margin-top:8px"></small>
         </div>
-        <p id="${id}-log" class="note" style="font-size:12px">Empty results stay empty — rows are never invented.</p>
+        <p id="${id}-log" class="note" style="font-size:12px">Empty results stay empty — rows and prices are never invented.</p>
       </aside>
-      <div style="padding:12px;overflow:auto;background:var(--paper-2)">
-        <div id="${id}-info" class="muted">Enter a search term or pick a category.</div>
-        <div id="${id}-list" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"></div>
+      <div class="panel" style="padding:12px;min-height:420px;background:var(--paper-2)">
+        <div id="${id}-info" class="muted">Loading catalog…</div>
+        <div id="${id}-list" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px"></div>
       </div>
     </div>
-    <p class="note" style="margin-top:10px;max-width:1100px">Licenses vary by source (often ODbL or similar open terms). Follow each dataset’s attribution rules before reusing fields commercially.</p>
+    <p class="note" style="margin-top:10px;max-width:1100px">Licenses vary by source (ODbL for Open Food/Beauty/Products Facts; CC0 for Open Library and Wikidata). Follow each dataset’s attribution terms when reusing records. For your own seller CSV, open Price List CSV Cleaner.</p>
   `);
 
   const $ = sid => body.querySelector('#' + id + '-' + sid);
@@ -222,7 +229,7 @@ export function mountProductCatalog(root, tool) {
   function renderResults(products, label) {
     $(`info`).textContent = label;
     $(`list`).innerHTML = products.length
-      ? products.slice(0, 40).map(p => `
+      ? products.slice(0, 50).map(p => `
         <article class="panel" style="padding:10px">
           <b>${esc(p.title || 'Untitled')}</b>
           <div class="muted" style="margin-top:4px;font-size:13px">
@@ -231,10 +238,35 @@ export function mountProductCatalog(root, tool) {
           </div>
           ${p.barcode ? `<div class="muted" style="margin-top:4px;font-size:12px">Barcode ${esc(p.barcode)}</div>` : ''}
           <div class="muted" style="margin-top:6px;font-size:12px">${esc(p.source || 'Open dataset')}${p.license ? ` · ${esc(p.license)}` : ''}</div>
-          ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px">Source record</a>` : ''}
+          ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px">Open source record</a>` : ''}
         </article>
       `).join('')
-      : '<p class="muted">No products matched. The catalog may still be empty until open-data indexing succeeds.</p>';
+      : '<p class="muted">No products matched. Try clearing filters or run the open-data refresh workflow.</p>';
+  }
+
+  async function loadBrowse() {
+    const q = $(`q`).value.trim();
+    const cat = $(`cat`).value.trim();
+    const src = $(`src`).value.trim();
+    const params = new URLSearchParams({ action: 'browse', limit: '48' });
+    if (q) params.set('q', q);
+    if (cat) params.set('category', cat);
+    if (src) params.set('source', src);
+    $(`info`).textContent = q ? `Searching for “${q}”…` : 'Loading catalog…';
+    try {
+      const r = await fetch(`/api/product-directory?${params}`);
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error || 'Catalog request failed');
+      const parts = [];
+      if (q) parts.push(`“${q}”`);
+      if (cat) parts.push(`category ${cat}`);
+      if (src) parts.push(src);
+      const suffix = parts.length ? ` for ${parts.join(' · ')}` : ' in snapshot';
+      const showing = j.total > j.count ? `Showing ${j.count} of ${j.total}` : `${j.count || 0} products`;
+      renderResults(j.results || [], `${showing}${suffix}`);
+    } catch (e) {
+      $(`info`).textContent = `Browse failed: ${e.message}`;
+    }
   }
 
   async function updateProgress() {
@@ -254,51 +286,41 @@ export function mountProductCatalog(root, tool) {
       catSelect.innerHTML =
         '<option value="">All categories</option>' +
         keys.map(c => `<option value="${esc(c)}">${esc(c)} (${cats[c]})</option>`).join('');
-      const when = idx.lastIndexedAt ? ` · last ${esc(new Date(idx.lastIndexedAt).toLocaleString())}` : '';
+      const when = idx.lastIndexedAt ? ` · updated ${esc(new Date(idx.lastIndexedAt).toLocaleDateString())}` : '';
       $(`progress`).innerHTML = `<b>${esc(total)}</b> products in snapshot${when}`;
       const sources = (src.ok ? src.sources : idx.sources) || [];
-      const sourceLabel = Array.isArray(sources)
-        ? sources.map(s => s.name || s.id).filter(Boolean).join(', ')
+      const srcList = Array.isArray(sources)
+        ? sources.map(s => ({ name: s.name || s.id, count: s.count })).filter(s => s.name)
         : typeof sources === 'object'
-          ? Object.keys(sources).join(', ')
-          : '';
-      $(`sources`).textContent = sourceLabel || 'Open Food Facts and other open datasets when indexed.';
+          ? Object.entries(sources).map(([name, count]) => ({ name, count }))
+          : [];
+      $(`src`).innerHTML =
+        '<option value="">All open sources</option>' +
+        srcList.map(s => `<option value="${esc(s.name)}">${esc(s.name)}${s.count != null ? ` (${s.count})` : ''}</option>`).join('');
+      $(`sources`).textContent = srcList.map(s => s.name).join(', ') || 'Open Food Facts, Open Library, Wikidata.';
     } catch (e) {
       $(`progress`).textContent = e.message;
     }
   }
 
-  async function search(term) {
-    if (!term) return toast('Enter a search term');
-    $(`info`).textContent = `Searching for “${term}”…`;
-    try {
-      const r = await fetch(`/api/product-directory?action=search&q=${encodeURIComponent(term)}`);
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Search failed');
-      renderResults(j.results || [], `${j.count || 0} matches for “${term}”`);
-    } catch (e) {
-      $(`info`).textContent = `Search failed: ${e.message}`;
+  $(`search`).onclick = () => {
+    if (!$(`q`).value.trim() && !$(`cat`).value && !$(`src`).value) {
+      toast('Showing all snapshot products');
     }
-  }
-
-  async function browseCategory() {
-    const cat = $(`cat`).value.trim();
-    if (!cat) return search($(`q`).value.trim());
-    $(`info`).textContent = `Loading category “${cat}”…`;
-    try {
-      const r = await fetch(`/api/product-directory?action=category&category=${encodeURIComponent(cat)}`);
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Category browse failed');
-      renderResults(j.results || [], `${j.count || 0} in category “${cat}”`);
-    } catch (e) {
-      $(`info`).textContent = `Browse failed: ${e.message}`;
-    }
-  }
-
-  $(`search`).onclick = () => search($(`q`).value.trim());
-  $(`q`).addEventListener('keydown', e => { if (e.key === 'Enter') search($(`q`).value.trim()); });
-  $(`cat-run`).onclick = browseCategory;
+    loadBrowse();
+  };
+  $(`q`).addEventListener('keydown', e => { if (e.key === 'Enter') loadBrowse(); });
+  $(`cat-run`).onclick = loadBrowse;
+  $(`cat`).onchange = loadBrowse;
+  $(`src`).onchange = loadBrowse;
+  $(`reset`).onclick = () => {
+    $(`q`).value = '';
+    $(`cat`).value = '';
+    $(`src`).value = '';
+    loadBrowse();
+  };
   updateProgress();
+  loadBrowse();
 }
 
 /** Legacy product directory titles → open catalog (not the CSV cleaner). */
