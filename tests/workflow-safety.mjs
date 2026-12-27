@@ -56,14 +56,16 @@ assert.equal(workflows.get('product-scraper.yml').on.schedule, undefined);
   assert.doesNotMatch(blob, /collection-review\.mjs music/);
   assert.doesNotMatch(blob, /(?:product|music|map)-scraper-runner|auto-master|spotify|NVIDIA_API_KEY/i);
   assert.match(blob, /lastBulkAt/);
+  assert.match(blob, /data\.metabrainz\.org|MusicBrainz dumps/i);
+  assert.doesNotMatch(blob, /secrets\.MUSICBRAINZ/);
   const publish = steps.find(x => /git push/.test(x.run || ''));
   assert.ok(publish, 'music workflow publishes snapshot data');
   assert.match(publish.run, /git add data\/music-directory\/ public\/data\/music-directory\//);
   assert.doesNotMatch(publish.run, /git add -A|git add \.|git add --all/);
   const added = [...publish.run.matchAll(/git add ([^\n]+)/g)].flatMap(match => match[1].trim().split(/\s+/));
   assert.deepEqual(added, ['data/music-directory/', 'public/data/music-directory/']);
-  assert.match(JSON.stringify(steps), /MUSICBRAINZ_DUMP_JSONL_URL/);
   assert.match(JSON.stringify(steps), /GITHUB_STEP_SUMMARY/);
+  assert.ok(Number(w.jobs.collect['timeout-minutes']) >= 120, 'dump streaming needs a longer Actions budget');
 }
 
 console.log('Workflow safety: parsed YAML, bash syntax, retired schedulers, bounded source ownership, fail-closed review artifacts OK');

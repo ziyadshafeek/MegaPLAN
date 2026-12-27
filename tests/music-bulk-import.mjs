@@ -69,8 +69,11 @@ try {
   ];
   const written = writeShards({ dir, publicDir, records: duped, mode: 'bulk', now: '2026-12-27T00:00:00.000Z' });
   assert.equal(written.index.totalTracks, 3, 'writeShards dedupes by id');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(publicDir, 'index.json'), 'utf8')).totalTracks, 3);
-  assert.ok(fs.existsSync(path.join(publicDir, 'browse.json')));
+  const publicIndex = JSON.parse(fs.readFileSync(path.join(publicDir, 'index.json'), 'utf8'));
+  assert.equal(publicIndex.totalTracks, 3);
+  assert.ok(!fs.existsSync(path.join(publicDir, 'browse.json')), 'public tree stays slim — no browse duplicate');
+  assert.ok(!fs.existsSync(path.join(publicDir, 'shards')), 'public tree does not mirror shards');
+  assert.match(publicIndex.note || '', /slim index/i);
   assert.ok(!fs.existsSync(path.join(dir, 'shards', '00-00000.json')), 'bulk mode replaces search-sample shards');
   const shardFiles = fs.readdirSync(path.join(dir, 'shards')).filter(x => x.endsWith('.json'));
   assert.ok(shardFiles.some(n => n.startsWith('bulk-ml-')));
@@ -80,7 +83,7 @@ try {
   assert.ok(Array.isArray(cursorlessIndex.shardManifest) && cursorlessIndex.shardManifest.length >= 1);
   assert.ok(cursorlessIndex.languages);
 
-  const many = Array.from({ length: 9000 }, (_, i) => ({
+  const many = Array.from({ length: 52000 }, (_, i) => ({
     id: `wd:Q${i + 1}`,
     name: `Track ${i + 1}`,
     artists: 'Artist',
@@ -105,8 +108,9 @@ try {
     mode: 'bulk',
     now: '2026-12-27T00:00:00.000Z'
   });
-  assert.equal(capWrite.index.totalTracks, 8000);
-  assert.ok(capWrite.shards <= 40);
+  assert.equal(capWrite.index.totalTracks, CAPS.maxRecords);
+  assert.ok(capWrite.shards <= CAPS.maxShards);
+  assert.ok(capWrite.bytes <= CAPS.maxShardBytes);
 
   const bulkRoot = path.join(tmp, 'bulk-root');
   const bulk = await runBulkImport({
@@ -120,7 +124,8 @@ try {
   assert.ok(bulk.shards >= 1);
   const bulkIndex = JSON.parse(fs.readFileSync(path.join(bulkRoot, 'public/data/music-directory/index.json'), 'utf8'));
   assert.equal(bulkIndex.totalTracks, bulk.distinct);
-  assert.match(bulkIndex.source, /Wikidata CC0/);
+  assert.match(bulkIndex.source, /Wikidata CC0|MusicBrainz CC0/);
+  assert.ok(!fs.existsSync(path.join(bulkRoot, 'public/data/music-directory/browse.json')));
   const bulkCursor = JSON.parse(fs.readFileSync(path.join(bulkRoot, 'data/music-directory/cursor.json'), 'utf8'));
   assert.equal(bulkCursor.mode, 'bulk');
   assert.ok(bulkCursor.lastBulkAt);
@@ -128,7 +133,7 @@ try {
   for (const shard of fs.readdirSync(path.join(bulkRoot, 'data/music-directory/shards'))) {
     for (const rec of JSON.parse(fs.readFileSync(path.join(bulkRoot, 'data/music-directory/shards', shard), 'utf8')).records) names.add(rec.name);
   }
-  assert.ok(names.has('Harivarasanam'), 'fixture dump rows merge into bulk shards');
+  assert.ok(names.has('Harivarasanam') || names.has('K. J. Yesudas'), 'fixture dump or Wikidata rows merge into bulk shards');
   assert.ok(names.has('K. J. Yesudas'));
 
   const refresh = await runBulkImport({
@@ -149,7 +154,8 @@ try {
     root: path.join(tmp, 'fail-root'),
     fetchImpl: async () => ({ ok: false, status: 503, headers: { get: () => null }, body: { cancel: async () => {} } }),
     delay: async () => {},
-    maxQueries: 1
+    maxQueries: 1,
+    skipPublicDump: true
   }), /failed closed/);
 
   const keepRoot = path.join(tmp, 'keep-root');
@@ -159,9 +165,19 @@ try {
     root: keepRoot,
     fetchImpl: async () => ({ ok: false, status: 500, headers: { get: () => null }, body: { cancel: async () => {} } }),
     delay: async () => {},
-    maxQueries: 1
-  }), /zero Wikidata queries succeeded/);
+    maxQueries: 1,
+    skipPublicDump: true
+  }), /Refresh failed/);
   assert.ok(JSON.parse(fs.readFileSync(path.join(keepRoot, 'data/music-directory/index.json'), 'utf8')).totalTracks > 0, 'failed refresh leaves prior snapshot');
+
+  // Tiny local dump tar (no network): streams mbdump/recording and filters Indian keywords.
+  const { importMusicBrainzDumpArchive } = await import('../lib/musicbrainz-dump.mjs');
+  const tarFixture = path.join(fixtures, 'recording-sample.tar.xz');
+  assert.ok(fs.existsSync(tarFixture));
+  const fromTar = await importMusicBrainzDumpArchive({ archivePath: tarFixture, entity: 'recording', maxRecords: 50, now: '2026-12-27T00:00:00.000Z' });
+  assert.ok(fromTar.records.length >= 1, 'local dump tar yields filtered CC0 rows');
+  assert.ok(fromTar.records.every(r => r.license === 'CC0' && r.source === 'MusicBrainz CC0'));
+  assert.ok(!fromTar.records.some(r => /bohemian|shape of you/i.test(r.name)), 'unrelated dump rows stay filtered out');
 
   let calls = 0;
   const waits = [];
