@@ -598,15 +598,14 @@ export function mountAIMode(root, tool) {
 
   async function execute() {
     if (state.running) return;
-    if (!state.plan) refreshPlan();
-    if (!state.plan) return toast('Add a request, file, or link');
+    const prompt = $('prompt')?.value.trim() || '';
+    if (!prompt && !state.files.length && !state.links.length) return toast('Add a request, file, or link');
 
-    const prompt = $('prompt').value.trim();
     addBubble('user', prompt || '(files or links only)');
     saveHistory({
       prompt,
-      mode: $('mode').value,
-      target: $('target').value,
+      mode: 'auto',
+      target: 'file',
       files: state.files.map(f => f.name),
       links: state.links.slice()
     });
@@ -724,7 +723,7 @@ export function mountAIMode(root, tool) {
       outActs.appendChild(dl);
     }
     if (prompts) {
-      const target = $('target').value;
+      const target = 'file';
       const key = ['notebooklm', 'assistant', 'gemini'].includes(target) ? target : 'gemini';
       const pack = prompts[key] || prompts.gemini;
       if (pack) {
@@ -766,9 +765,6 @@ export function mountAIMode(root, tool) {
 
   $('run').onclick = execute;
   $('stop').onclick = () => { state.abort = true; toast('Stopping…'); };
-  $('mode').onchange = refreshPlan;
-  $('target').onchange = refreshPlan;
-  $('skill').onchange = () => { fillSkillControls(); refreshPlan(); };
   $('prompt').addEventListener('input', () => {
     clearTimeout(state._planTimer);
     state._planTimer = setTimeout(refreshPlan, 220);
