@@ -63,6 +63,131 @@ export function truncate(s, n = 6000) {
   return t.length <= n ? t : t.slice(0, n) + '\n…';
 }
 
+/**
+ * Pull the user's content out of a request without counting the instruction.
+ * Sources, in order: quoted text, text after ":" / blank line / "---".
+ * Lone instructions like "count words in this" return ''.
+ */
+export function extractPromptContent(prompt) {
+  const raw = String(prompt || '').replace(/\r\n/g, '\n').trim();
+  if (!raw) return '';
+
+  const quoted = raw.match(/["“”]([^"“”]{1,20000})["“”]/) || raw.match(/'([^']{1,20000})'/);
+  if (quoted?.[1]?.trim()) return quoted[1].trim();
+
+  const fence = raw.match(/```(?:\w+)?\n([\s\S]+?)```/);
+  if (fence?.[1]?.trim()) return fence[1].trim();
+
+  const parts = raw.split(/\n\s*\n/);
+  if (parts.length >= 2) {
+    const after = parts.slice(1).join('\n\n').trim();
+    if (after) return after;
+  }
+
+  const dash = raw.match(/(?:^|\n)---+\s*\n([\s\S]+)$/);
+  if (dash?.[1]?.trim()) return dash[1].trim();
+
+  const colon = raw.match(/^[^\n]{0,160}:\s*\n?([\s\S]+)$/);
+  if (colon?.[1]?.trim()) {
+    const body = colon[1].trim();
+    // Reject if the "body" is still just instructional filler.
+    if (!/^(?:this|that|it|please|here|the text|the file|my text|my file)\.?$/i.test(body)) return body;
+  }
+
+  return '';
+}
+
+export const ASK_FOR_CONTENT =
+  'No content to work on. Attach a text file, paste the text after a blank line, or put it in quotes.';
+
+function isTextualFile(file) {
+  if (!file) return false;
+  return Boolean(
+    file.type?.startsWith('text/') ||
+    /^(application\/(json|xml|csv))$/i.test(file.type || '') ||
+    /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|js|mjs|ts|py|log|srt|vtt)$/i.test(file.name || '')
+  );
+}
+
+/**
+ * Resolve the text a tool should process.
+ * Priority: attached text files → prior step output → quoted/delimited prompt content.
+ * Never returns the bare instruction ("count words in this").
+ */
+export async function resolveToolContent(step, ctx = {}) {
+  const files = ctx.files || step.ctx?.files || [];
+  for (const entry of files) {
+    const file = entry?.file instanceof Blob ? entry.file : entry;
+    if (!isTextualFile(file)) continue;
+    try {
+      const text = await readFileText(file);
+      if (String(text).trim()) return { text: String(text), source: 'file', name: file.name };
+    } catch { /* try next */ }
+  }
+
+  const prior = textOf({ ...step, ctx: { ...ctx, results: ctx.results || step.ctx?.results || {} } });
+  if (prior.trim()) return { text: prior, source: 'prior' };
+
+  const fromPrompt = extractPromptContent(ctx.prompt || step.ctx?.prompt || step.params?.content || '');
+  if (fromPrompt) return { text: fromPrompt, source: 'prompt' };
+
+  // Explicit content param only when the planner/executor set it separately from the instruction.
+  if (step.params?.content && String(step.params.content).trim()) {
+    return { text: String(step.params.content).trim(), source: 'params' };
+  }
+
+  return { text: '', source: null };
+}
+
+/** Local runners for common text tools — used for chaining and Node tests. */
+export function runLocalTextTool(slug, input) {
+  const s = String(input ?? '');
+  const titleCase = t => t.toLowerCase().replace(/\b[\p{L}\p{N}]+/gu, w => w[0].toUpperCase() + w.slice(1));
+  switch (String(slug || '')) {
+    case 'word-counter': {
+      const n = countWords(s);
+      return { text: `Words: ${n}`, words: n };
+    }
+    case 'character-counter':
+      return { text: `Characters: ${s.length}\nWithout spaces: ${s.replace(/\s/g, '').length}`, characters: s.length };
+    case 'sentence-counter':
+      return { text: `Sentences: ${(s.match(/[.!?]+(?=\s|$)/g) || []).length}` };
+    case 'paragraph-counter':
+      return { text: `Paragraphs: ${s.trim() ? s.trim().split(/\n\s*\n/).length : 0}` };
+    case 'reading-time-calculator': {
+      const w = countWords(s);
+      return { text: `Words: ${w}\nReading time: ${Math.max(1, Math.ceil(w / 200))} min`, words: w };
+    }
+    case 'case-converter':
+    case 'title-case':
+      return { text: titleCase(s) };
+    case 'uppercase-converter':
+      return { text: s.toUpperCase() };
+    case 'lowercase-converter':
+      return { text: s.toLowerCase() };
+    case 'whitespace-cleaner':
+      return { text: s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() };
+    case 'trim-lines':
+      return { text: s.split(/\r?\n/).map(x => x.trim()).join('\n') };
+    case 'remove-duplicate-lines':
+      return { text: [...new Set(s.split(/\r?\n/))].join('\n') };
+    case 'sort-lines':
+      return { text: s.split(/\r?\n/).sort((a, b) => a.localeCompare(b)).join('\n') };
+    case 'reverse-lines':
+      return { text: s.split(/\r?\n/).reverse().join('\n') };
+    case 'number-lines':
+      return { text: s.split(/\r?\n/).map((x, i) => `${i + 1}. ${x}`).join('\n') };
+    case 'list-to-csv':
+      return { text: s.split(/\r?\n/).filter(Boolean).map(x => x.split(/\s+/).join(',')).join('\n') };
+    case 'slug-generator':
+      return { text: s.toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') };
+    case 'markdown-cleaner':
+      return { text: s.replace(/[#>*_`]/g, '').replace(/\[(.*?)\]\((.*?)\)/g, '$1') };
+    default:
+      return null;
+  }
+}
+
 function upstream(step) {
   const results = step.ctx?.results || {};
   const ids = Array.isArray(step.requires) && step.requires.length ? step.requires : Object.keys(results);
@@ -71,7 +196,12 @@ function upstream(step) {
 
 function textOf(step) {
   return upstream(step)
-    .map(r => (typeof r === 'string' ? r : r?.text || r?.body || ''))
+    .map(r => {
+      if (typeof r === 'string') return r;
+      // Prefer transformed body over summary lines like "Words: 4" only when
+      // the prior step exposed `text` (tool output). That is the chain payload.
+      return r?.text || r?.body || '';
+    })
     .filter(Boolean)
     .join('\n\n');
 }
@@ -627,39 +757,25 @@ async function runPdfOps(step) {
   }
 }
 
+function needsTextContent(tool) {
+  const cat = String(tool?.category || '');
+  const slug = String(tool?.slug || '');
+  if (/^(Text|Developer|OCR & AI|Education)$/i.test(cat)) return true;
+  if (/counter|converter|cleaner|trim|sort|reverse|slug|markdown|uppercase|lowercase|case|lines|csv|json|yaml|base64|hash|encode|decode|formatter|beautif|minif|diff|replace|anonymi|mask|word|character|sentence|paragraph|reading-time/i.test(slug)) return true;
+  return false;
+}
+
+function extractCalcNumbers(prompt) {
+  const nums = String(prompt || '').match(/-?\d+(?:\.\d+)?/g);
+  return nums ? nums.map(Number).filter(n => Number.isFinite(n)).slice(0, 8) : [];
+}
+
 async function runToolbus(step) {
   const ctx = step.ctx || {};
   const tool = (ctx.tools || []).find(t => t.slug === step.tool);
   if (!tool) return fail(`Tool “${step.tool}” is not in the library index.`);
   if (tool.status === 'catalogued') {
     return fail(`${tool.title} has no runner yet.`, { refused: true });
-  }
-
-  // Fast path for Word Counter when we already have text (Node-friendly + no mount).
-  if (tool.slug === 'word-counter' || /word.?count/i.test(tool.title)) {
-    let text = '';
-    // Prefer attached text files, then upstream gather, then the full request.
-    if (ctx.files?.length) {
-      const f = rawFile(ctx.files.find(x => {
-        const file = rawFile(x);
-        return file && (file.type?.startsWith('text/') || /\.(txt|md|csv|json)$/i.test(file.name || ''));
-      }) || ctx.files[0]);
-      if (f && (f.type?.startsWith('text/') || /\.(txt|md|csv|json)$/i.test(f.name || ''))) {
-        text = await readFileText(f);
-      }
-    }
-    if (!text) text = textOf(step);
-    if (!text) text = ctx.prompt || step.params?.text || '';
-    // If the request is "count words in <phrase>", count the phrase when no file.
-    if (text && !ctx.files?.length) {
-      const m = String(text).match(/\bcount\s+words?\s+(?:in|on|for|of)?\s*(?:this\s+)?(.+)$/i);
-      if (m && m[1] && !/^this$/i.test(m[1].trim())) text = m[1].trim();
-    }
-    if (!String(text).trim()) return fail('Nothing to count — attach a text file or type the words.');
-    const n = countWords(text);
-    const chars = String(text).length;
-    const out = `Words: ${n}\nCharacters: ${chars}\nWithout spaces: ${String(text).replace(/\s/g, '').length}`;
-    return ok(`Word count: ${n}`, { text: out, words: n });
   }
 
   // Prefer real Image OCR over the paste-only OCR Image to Text alias.
@@ -675,27 +791,59 @@ async function runToolbus(step) {
     ? fileIndexes.map(i => rawFile(ctx.files?.[i])).filter(Boolean)
     : (driveTool.category === 'PDF' ? [] : (ctx.files || []).map(rawFile).filter(Boolean).slice(0, 3));
 
-  // When DOM mount is unavailable (tests) or tool is bespoke, try OCR helper.
+  let content = '';
+  let contentSource = null;
+  if (needsTextContent(driveTool) || driveTool.category === 'Text') {
+    const resolved = await resolveToolContent(step, ctx);
+    content = resolved.text;
+    contentSource = resolved.source;
+    if (!content.trim()) {
+      // Image OCR can use image files instead of text content.
+      if (/ocr|image-ocr/i.test(driveTool.slug) && files.some(f => /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || ''))) {
+        return runImageOcr({ ...step, ctx: { ...ctx, files } });
+      }
+      return fail(ASK_FOR_CONTENT, { needsContent: true });
+    }
+  } else {
+    // Still prefer chained prior output when present.
+    content = textOf(step) || extractPromptContent(ctx.prompt || '') || '';
+  }
+
+  // Local runners: reliable chaining + Node tests, no DOM mount required.
+  const local = runLocalTextTool(driveTool.slug, content);
+  if (local) {
+    const summary = driveTool.slug === 'word-counter'
+      ? `Word count: ${local.words}`
+      : `Ran ${driveTool.title}`;
+    return ok(summary, { ...local, contentSource, tool: driveTool.slug, title: driveTool.title });
+  }
+
+  if (/ocr|image-ocr/i.test(driveTool.slug) && files.length) {
+    return runImageOcr({ ...step, ctx: { ...ctx, files } });
+  }
+
   if (typeof document === 'undefined') {
-    if (/ocr|image/i.test(driveTool.slug) && files.length) return runImageOcr({ ...step, params: { ...step.params, fileIndexes: files.map((_, i) => i) }, ctx: { ...ctx, files } });
     return fail(`${driveTool.title} needs a browser page to run.`);
   }
 
+  const numbers = Array.isArray(step.params?.numbers) && step.params.numbers.length
+    ? step.params.numbers
+    : (driveTool.category === 'Calculators' ? extractCalcNumbers(ctx.prompt) : undefined);
+
   const r = await runTool({
     tool: driveTool,
-    text: step.params?.text || textOf(step) || ctx.prompt || '',
-    files,
-    numbers: step.params?.numbers,
+    text: content,
+    files: needsTextContent(driveTool) && !files.some(f => /^image\//.test(f.type || '')) ? [] : files,
+    numbers,
     extra: step.params?.extra,
     timeoutMs: step.params?.timeoutMs || 20_000
   });
   if (r.ok) {
     return ok(`Ran ${r.title} (${r.ms} ms)${r.artifacts?.length ? ` · ${r.artifacts.length} file(s)` : ''}`, {
-      text: r.text, artifacts: r.artifacts, toolResult: r
+      text: r.text, artifacts: r.artifacts, toolResult: r, contentSource
     });
   }
   if (r.skipped) {
-    // Fallback: OCR images ourselves when the mount contract is missing.
     if (/ocr|image/i.test(driveTool.slug) && files.length) return runImageOcr({ ...step, ctx: { ...ctx, files } });
     return fail(`${driveTool.title} cannot run automatically (${r.reason}). Open the tool.`, { toolResult: r });
   }

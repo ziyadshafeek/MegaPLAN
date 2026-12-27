@@ -1,11 +1,11 @@
 /**
  * WS-C — executor acceptance without a browser mount:
- * merge two real PDFs, word-count from text, refuse catalogued tools.
+ * merge two real PDFs, word-count from real content, refuse catalogued tools.
  */
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import {
-  runStep, mergePdfFiles, countWords, runPdfOpLocal
+  runStep, mergePdfFiles, countWords, runPdfOpLocal, ASK_FOR_CONTENT
 } from '../public/js/ai-executors.js';
 
 async function tinyPdf(pages = 1) {
@@ -27,19 +27,25 @@ const op = await runPdfOpLocal({ op: 'merge', files: [a, b] });
 assert.equal(op.files.length, 1);
 assert.match(op.detail, /merged 2 PDFs/);
 
-const wordStep = await runStep(
-  {
-    id: 's1',
-    executor: 'toolbus',
-    tool: 'word-counter',
-    title: 'Run Word Counter',
-    params: {},
-    auto: true
-  },
+// Instruction alone must ask for content — never count the instruction words.
+const ask = await runStep(
+  { id: 'ask', executor: 'toolbus', tool: 'word-counter', title: 'Run Word Counter', params: {}, auto: true },
   {
     tools: [{ slug: 'word-counter', title: 'Word Counter', category: 'Text', status: 'live' }],
     files: [],
-    prompt: 'count words in this alpha beta gamma delta',
+    prompt: 'count words in this',
+    results: {}
+  }
+);
+assert.equal(ask.ok, false);
+assert.equal(ask.summary, ASK_FOR_CONTENT);
+
+const wordStep = await runStep(
+  { id: 's1', executor: 'toolbus', tool: 'word-counter', title: 'Run Word Counter', params: {}, auto: true },
+  {
+    tools: [{ slug: 'word-counter', title: 'Word Counter', category: 'Text', status: 'live' }],
+    files: [],
+    prompt: 'count words in "alpha beta gamma delta"',
     results: {}
   }
 );
@@ -49,14 +55,7 @@ assert.match(String(wordStep.text), /Words:\s*4/);
 assert.equal(countWords(''), 0);
 
 const wordFromFile = await runStep(
-  {
-    id: 's1b',
-    executor: 'toolbus',
-    tool: 'word-counter',
-    title: 'Run Word Counter',
-    params: {},
-    auto: true
-  },
+  { id: 's1b', executor: 'toolbus', tool: 'word-counter', title: 'Run Word Counter', params: {}, auto: true },
   {
     tools: [{ slug: 'word-counter', title: 'Word Counter', category: 'Text', status: 'live' }],
     files: [new File(['one two three four five'], 'note.txt', { type: 'text/plain' })],

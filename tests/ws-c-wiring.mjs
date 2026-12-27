@@ -38,9 +38,18 @@ assert.match(exec, /mergePdfFiles/);
 assert.match(exec, /pdf-ops/);
 assert.match(exec, /word-counter/);
 assert.match(exec, /countWords/);
+assert.match(exec, /extractPromptContent/);
+assert.match(exec, /resolveToolContent/);
+assert.match(exec, /runLocalTextTool/);
+assert.match(exec, /ASK_FOR_CONTENT/);
 
 const bus = read('public/js/toolbus.js');
 assert.match(bus, /export async function runTool/);
 assert.match(bus, /isDrivable/);
+assert.match(bus, /prior/);
+
+const planner = read('public/js/planner.js');
+assert.match(planner, /MAX_AUTO_TOOLS = 8/);
+assert.match(planner, /requires:/);
 
 console.log('ws-c-wiring ok');

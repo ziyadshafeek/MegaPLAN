@@ -252,7 +252,8 @@ const SPECIFIC_VERBS = [
   'slugify', 'escape', 'unescape', 'parse', 'serialize', 'quantize', 'remove', 'delete', 'add',
   'insert', 'replace', 'hide', 'show', 'fix', 'change', 'adjust', 'align', 'attach', 'embed',
   'flatten', 'strip', 'purge', 'filter', 'group', 'ungroup', 'label', 'tag', 'rate', 'rank',
-  'fetch', 'read', 'write', 'render', 'draw', 'plot', 'chart', 'graph', 'map', 'locate', 'search'
+  'fetch', 'read', 'write', 'render', 'draw', 'plot', 'chart', 'graph', 'map', 'locate', 'search',
+  'uppercase', 'lowercase', 'slugify'
 ];
 const GENERIC_VERBS = ['make', 'create', 'generate', 'build', 'produce', 'prepare', 'give', 'get', 'do', 'use', 'find', 'show', 'list', 'write', 'need', 'want', 'please', 'run', 'start', 'open', 'search', 'check', 'tell', 'help', 'turn', 'change'];
 const FORMAT_WORDS = [
@@ -1269,9 +1270,55 @@ export function planRequest(raw = {}) {
   const capCoversYoutube = steps.some(s => s.executor === 'youtube-transcript' || s.executor === 'youtube-playlist');
   const capCoversMap = wantsMap || steps.some(s => String(s.executor || '').startsWith('map-'));
   const capCoversResearch = steps.some(s => s.executor === 'research');
-  const MAX_AUTO_TOOLS = 4;
+  const MAX_AUTO_TOOLS = 8;
   let bespokeOpenSteps = 0;
   const coveredSignals = new Set();
+  const chainableCats = new Set(['Text', 'Developer', 'Calculators', 'Images', 'OCR & AI', 'Education', 'Design & Web', 'Files & Data']);
+
+  // Multi-step text requests ("uppercase then count words") — queue matched ops
+  // in the order they appear in the request so each step can feed the next.
+  const TEXT_CHAIN_OPS = [
+    { re: /\b(upper\s*case|uppercase|to caps)\b/i, slug: 'uppercase-converter' },
+    { re: /\b(lower\s*case|lowercase)\b/i, slug: 'lowercase-converter' },
+    { re: /\btitle case\b/i, slug: 'title-case' },
+    { re: /\b(clean whitespace|whitespace cleaner)\b/i, slug: 'whitespace-cleaner' },
+    { re: /\btrim(?:\s+lines?)?\b/i, slug: 'trim-lines' },
+    { re: /\bsort(?:\s+lines?)?\b/i, slug: 'sort-lines' },
+    { re: /\breverse(?:\s+lines?)?\b/i, slug: 'reverse-lines' },
+    { re: /\bnumber(?:\s+lines?)?\b/i, slug: 'number-lines' },
+    { re: /\b(word count|count\s+words?)\b/i, slug: 'word-counter' },
+    { re: /\b(character count|count\s+characters?)\b/i, slug: 'character-counter' },
+    { re: /\b(make|generate|create)\s+(?:a\s+)?slug\b|\bto slug\b/i, slug: 'slug-generator' }
+  ];
+  const textChainHits = TEXT_CHAIN_OPS
+    .map(op => {
+      const m = String(ctx.prompt).match(op.re);
+      return m ? { ...op, index: m.index } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.index - b.index);
+  const runTextChain = textChainHits.length >= 2 || (/\bthen\b/i.test(ctx.prompt) && textChainHits.length >= 1);
+  if (runTextChain) {
+    for (const op of textChainHits) {
+      const doc = index.bySlug.get(op.slug);
+      if (!doc || covered.has(op.slug)) continue;
+      covered.add(op.slug);
+      const tool = doc.tool;
+      const prevAutoId = [...gathered, ...transforms, ...toolSteps].filter(s => s.auto).map(s => s.id).pop();
+      toolSteps.push(push({
+        executor: 'toolbus', kind: 'tool',
+        title: `Run ${tool.title}`,
+        detail: tool.description || '', tool: tool.slug, toolTitle: tool.title, category: tool.category,
+        action: 'run', auto: true, input: prevAutoId || gatherIds.length ? 'prev' : 'request',
+        requires: prevAutoId ? [prevAutoId] : (gatherIds.length ? gatherIds : []),
+        params: { purpose: true, chain: true },
+        why: prevAutoId ? 'Uses the previous step’s output.' : 'First text operation in the request.',
+        outputKind: 'text', stage: 'transform'
+      }));
+      toolSignals(tool, ctx).forEach(x => coveredSignals.add(x));
+    }
+  }
+
   for (const m of ranked) {
     const tool = m.tool;
     if (covered.has(tool.slug) || isSelfReferential(tool)) continue;
@@ -1289,7 +1336,7 @@ export function planRequest(raw = {}) {
     // Wrong-domain tools are out: a jpg request must not queue a video tool.
     const wantCats = new Set([...ctx.formats].map(f => FORMAT_CATEGORY[f]).filter(Boolean));
     if (wantCats.size && !wantCats.has(tool.category) && m.subjectHits === 0) { alsoMatched.push(summariseMatch(m)); continue; }
-    // After the first two tools, only complementary operations join the chain.
+    // After the first auto tool, only complementary operations join the chain.
     if (toolSteps.filter(x => x.auto).length >= 1 && fresh.length === 0 && m.score < cut) { alsoMatched.push(summariseMatch(m)); continue; }
     const bespoke = isBespoke(tool);
     // "Write an email to my professor" is a composition task: noun-only matches
@@ -1304,11 +1351,14 @@ export function planRequest(raw = {}) {
         /size-calculator|print-size|data-size|passport|photo-strip|collage/i.test(String(tool.slug))) { alsoMatched.push(summariseMatch(m)); continue; }
     const pdfOp = pdfOpFor(tool);
     const canRunPdf = Boolean(pdfOp) && pdfOpHasInput(pdfOp, ctx.files);
-    const isAuto = (!bespoke || canRunPdf) && toolSteps.filter(x => x.auto).length < MAX_AUTO_TOOLS && (canRunPdf || !bespoke);
+    const busFriendly = chainableCats.has(String(tool.category)) && !bespoke;
+    const isAuto = (canRunPdf || busFriendly || !bespoke) && toolSteps.filter(x => x.auto).length < MAX_AUTO_TOOLS && (canRunPdf || !bespoke);
     const isTopBespoke = bespoke && !canRunPdf && !steps.some(s2 => s2.tool === tool.slug) &&
       (m === ranked[0] || m.score >= cut * 1.8) && bespokeOpenSteps < 2 && !capCoversMap;
     if (isTopBespoke) bespokeOpenSteps++;
     const executor = canRunPdf ? 'pdf-ops' : (isAuto ? 'toolbus' : null);
+    const prevAutoId = [...gathered, ...transforms, ...toolSteps].filter(s => s.auto).map(s => s.id).pop();
+    const usePrev = Boolean(prevAutoId) || gathered.length > 0 || transforms.length > 0;
     const payload = {
       executor,
       kind: 'tool',
@@ -1319,17 +1369,19 @@ export function planRequest(raw = {}) {
       tool: tool.slug, toolTitle: tool.title, category: tool.category,
       action: (canRunPdf || isAuto) ? 'run' : 'open',
       auto: Boolean(canRunPdf || isAuto),
-      input: needsFile(tool) ? 'file' : (transforms.length || gathered.length ? 'prev' : 'request'),
+      input: needsFile(tool) ? 'file' : (usePrev ? 'prev' : 'request'),
+      requires: (isAuto || canRunPdf) && usePrev
+        ? (prevAutoId ? [prevAutoId] : gatherIds)
+        : [],
       params: {
         matchScore: m.score, matched: m.matched,
-        // Always the full request — topic extraction drops verbs/stopwords and
-        // must not become the input for counters or text tools.
-        text: ctx.prompt,
         ...(canRunPdf ? { op: pdfOp, fileIndexes: ctx.files.map(f => f.index) } : {})
       },
       why: canRunPdf
         ? `Runs ${pdfOp} on the attached PDF(s) in this browser.`
-        : `Matched ${(m.matched || []).join(', ') || tool.category} in the ${index.size}-tool library${m.verbHits ? ` (operation: ${ctx.verbs.join('/')})` : ''}.`,
+        : usePrev && isAuto
+          ? `Runs after the previous step; uses that output as input.`
+          : `Matched ${(m.matched || []).join(', ') || tool.category}${m.verbHits ? ` (operation: ${ctx.verbs.join('/')})` : ''}.`,
       outputKind: canRunPdf ? 'file' : (isAuto ? 'text' : 'link'),
       stage: (canRunPdf || isAuto) ? 'transform' : 'output',
       optional: toolSteps.length >= 2 || (bespoke && !canRunPdf)
@@ -1377,8 +1429,25 @@ export function planRequest(raw = {}) {
     { when: () => /\b(smaller|compress|shrink|reduce)\b/i.test(ctx.prompt) && /\b(photo|image|jpg|jpeg|png|picture)\b/i.test(ctx.prompt),
       slugs: ['image-compressor'], why: 'Making a photo smaller in bytes is the image compressor.' },
     { when: () => /\b(silence|trim|cut)\b/i.test(ctx.prompt) && /\b(mp3|wav|audio|m4a|flac)\b/i.test(ctx.prompt),
-      slugs: ['silence-remover', 'audio-trimmer'], why: 'Silence and trim are dedicated audio tools, complementary to format conversion.' }
+      slugs: ['silence-remover', 'audio-trimmer'], why: 'Silence and trim are dedicated audio tools, complementary to format conversion.' },
+    { when: () => /\b(word count|count\s+words?)\b/i.test(ctx.prompt),
+      slugs: ['word-counter'], why: 'Counts words in the attached or pasted text.' },
+    { when: () => /\b(character count|count\s+characters?)\b/i.test(ctx.prompt),
+      slugs: ['character-counter'], why: 'Counts characters in the attached or pasted text.' },
+    { when: () => /\b(upper\s*case|uppercase|to caps)\b/i.test(ctx.prompt),
+      slugs: ['uppercase-converter'], why: 'Converts the text to uppercase.' },
+    { when: () => /\b(lower\s*case|lowercase)\b/i.test(ctx.prompt),
+      slugs: ['lowercase-converter'], why: 'Converts the text to lowercase.' },
+    { when: () => /\btitle case\b/i.test(ctx.prompt),
+      slugs: ['title-case', 'case-converter'], why: 'Converts the text to title case.' },
+    { when: () => /\b(sort lines|sort the lines)\b/i.test(ctx.prompt),
+      slugs: ['sort-lines'], why: 'Sorts the lines of the text.' },
+    { when: () => /\b(trim lines|trim the lines)\b/i.test(ctx.prompt),
+      slugs: ['trim-lines'], why: 'Trims each line of the text.' },
+    { when: () => /\b(slug|permalink)\b/i.test(ctx.prompt) && /\b(make|generate|create|to)\b/i.test(ctx.prompt),
+      slugs: ['slug-generator'], why: 'Builds a URL slug from the text.' }
   ];
+
   for (const rule of PURPOSE_BUILT) {
     if (!rule.when()) continue;
     for (const slug of rule.slugs) {
@@ -1390,6 +1459,7 @@ export function planRequest(raw = {}) {
       const canRunPdf = Boolean(pdfOp) && pdfOpHasInput(pdfOp, ctx.files);
       const bespoke = isBespoke(tool) && !canRunPdf;
       const executor = canRunPdf ? 'pdf-ops' : (bespoke ? null : 'toolbus');
+      const prevAutoId = [...gathered, ...transforms, ...toolSteps].filter(s => s.auto).map(s => s.id).pop();
       toolSteps.push(push({
         executor, kind: 'tool',
         title: canRunPdf
@@ -1398,6 +1468,9 @@ export function planRequest(raw = {}) {
         detail: tool.description || '', tool: tool.slug, toolTitle: tool.title, category: tool.category,
         action: canRunPdf || !bespoke ? 'run' : 'open', auto: Boolean(canRunPdf || !bespoke),
         input: needsFile(tool) ? 'file' : 'prev',
+        requires: (!bespoke || canRunPdf) && (prevAutoId || gatherIds.length)
+          ? (prevAutoId ? [prevAutoId] : gatherIds)
+          : [],
         params: {
           mode: ctx.options.mode, target: ctx.options.target, purpose: true,
           ...(canRunPdf ? { op: pdfOp, fileIndexes: ctx.files.map(f => f.index) } : {})
