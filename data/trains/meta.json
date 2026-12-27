@@ -1,7 +1,7 @@
 {
   "region": "Kerala + trains serving Kerala",
-  "generatedAt": "2026-12-27T18:33:56.853Z",
-  "mode": "bulk",
+  "generatedAt": "2026-12-27T18:35:22.236Z",
+  "mode": "refresh",
   "sources": [
     {
       "id": "wikidata",
