@@ -30,6 +30,9 @@ jobs:
       need_products: ${{ steps.check.outputs.need_products }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Always tip of main so a queued/retry run sees *.ok markers pushed by the run ahead.
+          ref: main
       - id: check
         name: Run until done marker exists; skip steps that already have *.ok
         run: |
@@ -62,6 +65,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Install osmium-tool
@@ -107,6 +112,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Wikidata + Wikipedia Kerala encyclopedia
@@ -140,6 +147,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Bulk Wikidata + MusicBrainz dump import
@@ -172,6 +181,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - name: Bulk open-licensed product harvest
@@ -205,6 +216,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Commit done marker only when all four steps succeeded
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}

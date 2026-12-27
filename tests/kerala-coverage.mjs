@@ -10,7 +10,11 @@ import {
   shardPlaces
 } from '../lib/kerala-coverage.mjs';
 import { collectKeralaDistricts, placesFromFeatures } from '../lib/geofabrik-places.mjs';
-import { encyclopediaStubForTests } from '../lib/kerala-encyclopedia.mjs';
+import {
+  collectKeralaEncyclopedia,
+  encyclopediaStubForTests,
+  isUnlabeledQid
+} from '../lib/kerala-encyclopedia.mjs';
 
 assert.equal(KERALA_DISTRICTS.length, 14);
 assert.equal(assignDistrict(8.5241, 76.9366).slug, 'thiruvananthapuram');
@@ -74,12 +78,72 @@ const second = await collectKeralaDistricts({
 assert.equal(second.published[0].slug, 'kollam');
 const progress = JSON.parse(fs.readFileSync(path.join(root, 'data/map-directory/progress.json'), 'utf8'));
 assert.deepEqual(progress.completedDistricts.sort(), ['kollam', 'thiruvananthapuram']);
+assert.equal(isUnlabeledQid('Q123'), true);
+assert.equal(isUnlabeledQid('Queen\'s Park'), false);
+assert.equal(isUnlabeledQid('Qutub Minar'), false);
+
 const encRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kerala-enc-'));
 const enc = await encyclopediaStubForTests(encRoot);
 assert.ok(enc.kinds.district?.count >= 1);
 assert.ok(fs.existsSync(path.join(encRoot, 'public/data/kerala-encyclopedia/index.json')));
 assert.ok(fs.existsSync(path.join(encRoot, 'data/kerala-encyclopedia/index.json')), 'slim data index for source-status');
 assert.ok(fs.existsSync(path.join(encRoot, 'public/data/kerala-encyclopedia/district')));
+
+// One kind failing must not wipe siblings; only total failure refuses publish.
+const partialRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'kerala-enc-partial-'));
+let wikiSummaryCalls = 0;
+const partial = await collectKeralaEncyclopedia({
+  root: partialRoot,
+  kinds: ['district', 'river'],
+  summaryLimit: 5,
+  now: () => '2026-12-27T00:00:00.000Z',
+  fetchImpl: async url => {
+    const href = String(url);
+    if (href.includes('query.wikidata.org')) {
+      const q = decodeURIComponent(href);
+      if (q.includes('Q4022')) throw Object.assign(Error('Wikidata HTTP 504'), { status: 504 });
+      return new Response(JSON.stringify({
+        results: {
+          bindings: [
+            {
+              item: { value: 'http://www.wikidata.org/entity/Q162612' },
+              itemLabel: { value: 'Thiruvananthapuram district' },
+              wiki: { value: 'https://en.wikipedia.org/wiki/Thiruvananthapuram_district' }
+            },
+            {
+              item: { value: 'http://www.wikidata.org/entity/Q9' },
+              itemLabel: { value: 'Queen of Kerala Hills' },
+              wiki: { value: null }
+            },
+            {
+              item: { value: 'http://www.wikidata.org/entity/Q1' },
+              itemLabel: { value: 'Q1' }
+            }
+          ]
+        }
+      }), { status: 200 });
+    }
+    wikiSummaryCalls++;
+    return new Response(JSON.stringify({
+      title: 'Thiruvananthapuram district',
+      extract: 'A district of Kerala.',
+      content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Thiruvananthapuram_district' } }
+    }), { status: 200 });
+  }
+});
+assert.ok(partial.kinds.district?.count >= 1, 'district kind kept after river failure');
+assert.equal(partial.kinds.river, undefined);
+assert.ok(partial.kindErrors?.river, 'river failure recorded');
+assert.equal(wikiSummaryCalls, 1, 'summary only for entities with a Wikipedia sitelink');
+const districtShard = JSON.parse(fs.readFileSync(
+  path.join(partialRoot, 'public/data/kerala-encyclopedia/district/part-000.json'),
+  'utf8'
+));
+assert.ok(districtShard.entities.some(e => e.name === 'Queen of Kerala Hills'), 'labels starting with Q but not Q-ids are kept');
+assert.ok(!districtShard.entities.some(e => e.name === 'Q1'), 'bare Q-id labels dropped');
+assert.ok(!districtShard.entities.find(e => e.name === 'Queen of Kerala Hills')?.summary, 'no wiki link → no summary');
+
+fs.rmSync(partialRoot, { recursive: true, force: true });
 fs.rmSync(encRoot, { recursive: true, force: true });
 fs.rmSync(root, { recursive: true, force: true });
 console.log('Kerala coverage: district assignment, compact places, resumable Geofabrik shard publish, encyclopedia stub OK');

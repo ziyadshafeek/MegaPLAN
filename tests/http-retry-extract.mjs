@@ -54,6 +54,35 @@ const okOnThird = await fetchWithRetries(
 assert.equal(okOnThird.status, 200);
 assert.equal(fetchCalls, 3);
 
+// Fresh AbortSignal.timeout per attempt — a reused aborted signal would fail retries instantly.
+const signals = [];
+let timeoutTries = 0;
+await fetchWithRetries(
+  'https://example.test/timeout',
+  { signal: AbortSignal.timeout(1) }, // stale signal must be ignored
+  {
+    attempts: 3,
+    backoffMs: [1, 1, 1],
+    delay: async () => {},
+    preferIpv4: false,
+    timeoutMs: 5000,
+    fetchImpl: async (_url, opts = {}) => {
+      timeoutTries++;
+      assert.ok(opts.signal, 'each attempt must receive a signal');
+      assert.notEqual(opts.signal.aborted, true, 'fresh signal must not already be aborted');
+      signals.push(opts.signal);
+      if (timeoutTries < 3) {
+        const err = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+        throw err;
+      }
+      return { ok: true, status: 200, headers: { get: () => null }, body: { cancel: async () => {} } };
+    }
+  }
+);
+assert.equal(timeoutTries, 3);
+assert.equal(signals.length, 3);
+assert.ok(signals[0] !== signals[1] && signals[1] !== signals[2], 'signals must be distinct objects');
+
 const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'osm-extract-'));
 try {
   const big = Buffer.alloc(1_000_001, 7);

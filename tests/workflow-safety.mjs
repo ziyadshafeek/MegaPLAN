@@ -94,6 +94,11 @@ for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml
   assert.equal(w.on.schedule[0].cron, '27 */3 * * *');
   const jobs = w.jobs;
   assert.ok(jobs.gate && jobs.places && jobs.encyclopedia && jobs.music && jobs.products && jobs['mark-done']);
+  for (const [name, job] of Object.entries(jobs)) {
+    const checkout = (job.steps || []).find(s => s.uses?.startsWith('actions/checkout'));
+    assert.ok(checkout, `${name}: checkout step`);
+    assert.equal(checkout.with?.ref, 'main', `${name}: checkout tip of main so queued runs see *.ok markers`);
+  }
   assert.match(JSON.stringify(jobs.gate), /initial-bulk-harvest\.done/);
   assert.deepEqual(jobs.encyclopedia.needs, ['gate', 'places']);
   assert.deepEqual(jobs.music.needs, ['gate', 'encyclopedia']);
