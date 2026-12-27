@@ -4257,7 +4257,7 @@
     "slug": "music-directory",
     "title": "Music Directory",
     "category": "Audio",
-    "description": "Search the published MusicBrainz name snapshot on this site. Read-only; empty results stay empty.",
+    "description": "Browse and search the published Malayalam and Indian music metadata snapshot. Metadata only; empty results stay empty.",
     "keywords": [
       "music",
       "spotify",

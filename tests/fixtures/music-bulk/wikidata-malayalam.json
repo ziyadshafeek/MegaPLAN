@@ -1,0 +1,33 @@
+{
+  "head": { "vars": ["item", "itemLabel", "mbArtist", "mbWork", "mbRecording", "artistLabel", "albumLabel", "role"] },
+  "results": {
+    "bindings": [
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q313863" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "K. J. Yesudas" },
+        "mbArtist": { "type": "literal", "value": "e5e7c80a-8c4a-4d0e-9c0a-1f2e3d4c5b6a" },
+        "role": { "type": "literal", "value": "singer" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1234567" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "Malayalam Folk Song" },
+        "artistLabel": { "xml:lang": "en", "type": "literal", "value": "K. S. Chithra" },
+        "albumLabel": { "xml:lang": "en", "type": "literal", "value": "Naadan Paattu" },
+        "role": { "type": "literal", "value": "song" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q7654321" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "His Highness Abdullah" },
+        "albumLabel": { "xml:lang": "en", "type": "literal", "value": "His Highness Abdullah" },
+        "mbRecording": { "type": "literal", "value": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
+        "artistLabel": { "xml:lang": "en", "type": "literal", "value": "Raveendran" },
+        "role": { "type": "literal", "value": "soundtrack" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q313863" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "K. J. Yesudas" },
+        "role": { "type": "literal", "value": "singer" }
+      }
+    ]
+  }
+}
