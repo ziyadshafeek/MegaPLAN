@@ -3,7 +3,10 @@
  * Media / Games / Maps / AI categories. register() wins over engines-rest stubs.
  * Keep OSINT on public web/domain data only.
  */
-import { esc, downloadText, inspect, mountShell, setOut, toast, parseCsv } from './kit.js';
+import {
+  esc, downloadBlob, downloadText, inspect, mountShell, setOut, toast, parseCsv,
+  loadImageFile, loadJSZip, wireDrop, fileForm
+} from './kit.js';
 
 function noteEducational(body) {
   const n = document.createElement('p');
@@ -1376,6 +1379,113 @@ export function mountDiceRoller(root, tool) {
   };
 }
 
+const FAVICON_SIZES = [
+  { name: 'favicon-16.png', size: 16 },
+  { name: 'favicon-32.png', size: 32 },
+  { name: 'favicon-48.png', size: 48 },
+  { name: 'apple-touch-icon-180.png', size: 180 },
+  { name: 'android-chrome-192.png', size: 192 },
+  { name: 'android-chrome-512.png', size: 512 }
+];
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(b) : reject(Error('PNG encode failed'))), 'image/png');
+  });
+}
+
+/** Minimal ICO with one 32×32 PNG payload (PNG-in-ICO). */
+async function buildIcoFromPngBlob(pngBlob) {
+  const png = new Uint8Array(await pngBlob.arrayBuffer());
+  const header = new Uint8Array(6 + 16 + png.length);
+  const view = new DataView(header.buffer);
+  view.setUint16(0, 0, true); // reserved
+  view.setUint16(2, 1, true); // type icon
+  view.setUint16(4, 1, true); // count
+  header[6] = 32; // width
+  header[7] = 32; // height
+  header[8] = 0; // colors
+  header[9] = 0;
+  view.setUint16(10, 1, true); // planes
+  view.setUint16(12, 32, true); // bit count
+  view.setUint32(14, png.length, true);
+  view.setUint32(18, 22, true); // offset
+  header.set(png, 22);
+  return new Blob([header], { type: 'image/x-icon' });
+}
+
+export function mountFaviconPackGenerator(root, tool) {
+  const body = mountShell(root, tool, `
+    <p class="lede">Upload a square image and download a ZIP with common favicon sizes plus a web manifest snippet.</p>
+    ${fileForm({ accept: 'image/*', label: 'Choose an image', run: 'Make favicon pack' })}
+    <p class="note">Pack includes 16 / 32 / 48 / 180 / 192 / 512 PNGs, favicon.ico, and site.webmanifest.</p>
+    <div id="preview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div>
+  `);
+  const drop = wireDrop(body);
+  body.querySelector('#run').onclick = async () => {
+    try {
+      const files = drop.getFiles();
+      if (!files[0]) throw Error('Choose an image first.');
+      setOut(body, 'Building pack…');
+      const src = await loadImageFile(files[0]);
+      const zip = new (await loadJSZip())();
+      const preview = body.querySelector('#preview');
+      preview.innerHTML = '';
+      let png32 = null;
+      for (const { name, size } of FAVICON_SIZES) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(src, 0, 0, size, size);
+        const blob = await canvasToPngBlob(c);
+        zip.file(name, blob);
+        if (size === 32) png32 = blob;
+        const url = URL.createObjectURL(blob);
+        preview.insertAdjacentHTML('beforeend',
+          `<div class="panel" style="padding:8px;text-align:center"><img src="${url}" width="${Math.min(64, size)}" height="${Math.min(64, size)}" alt="${esc(name)}"><div class="muted">${esc(String(size))}px</div></div>`);
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
+      if (png32) zip.file('favicon.ico', await buildIcoFromPngBlob(png32));
+      const manifest = {
+        name: 'MegaPLAN app',
+        short_name: 'MegaPLAN',
+        icons: [
+          { src: '/android-chrome-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/android-chrome-512.png', sizes: '512x512', type: 'image/png' }
+        ],
+        theme_color: '#0f7a62',
+        background_color: '#f3efe6',
+        display: 'standalone'
+      };
+      zip.file('site.webmanifest', JSON.stringify(manifest, null, 2));
+      zip.file('README.txt', [
+        'MegaPLAN favicon pack',
+        '',
+        'Files:',
+        ...FAVICON_SIZES.map(f => `- ${f.name}`),
+        '- favicon.ico',
+        '- site.webmanifest',
+        '',
+        'HTML snippet:',
+        '<link rel="icon" href="/favicon.ico" sizes="any">',
+        '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">',
+        '<link rel="apple-touch-icon" href="/apple-touch-icon-180.png">',
+        '<link rel="manifest" href="/site.webmanifest">'
+      ].join('\n'));
+      const out = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(out, 'megaplan-favicon-pack.zip');
+      setOut(body, `Saved megaplan-favicon-pack.zip\n${FAVICON_SIZES.length} PNGs + favicon.ico + site.webmanifest\nSource: ${files[0].name} · ${src.width}×${src.height}`);
+      toast('Favicon pack downloaded');
+    } catch (e) {
+      setOut(body, 'Error: ' + e.message);
+    }
+  };
+}
+
 export function mountIpAddressParser(root, tool) {
   const body = mountShell(root, tool, `
     <p class="lede">Parse IPv4 or IPv6 addresses (one per line).</p>
@@ -1449,4 +1559,7 @@ export function register(handlers) {
   handlers['Public Social Link Extractor'] = mountPublicSocialLinkExtractor;
   handlers['Dice Roller'] = mountDiceRoller;
   handlers['IP Address Parser'] = mountIpAddressParser;
+  handlers['Favicon Pack Generator'] = mountFaviconPackGenerator;
+  handlers['Favicon Generator'] = mountFaviconPackGenerator;
+  handlers['ICO Converter'] = mountFaviconPackGenerator;
 }

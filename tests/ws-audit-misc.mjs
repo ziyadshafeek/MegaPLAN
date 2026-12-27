@@ -47,7 +47,8 @@ const required = [
   'YouTube Thumbnail Downloader',
   'Public Social Link Extractor',
   'Dice Roller',
-  'IP Address Parser'
+  'IP Address Parser',
+  'Favicon Pack Generator'
 ];
 
 for (const title of required) {
