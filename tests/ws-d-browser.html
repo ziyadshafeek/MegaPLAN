@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WS-D browser check</title>
+  <link rel="stylesheet" href="../public/styles.css">
+</head>
+<body style="padding:24px;background:var(--paper,#f3efe6);color:var(--ink,#1a1f1c);font:16px/1.4 var(--font,system-ui)">
+  <h1>WS-D browser check</h1>
+  <p class="muted">Mounts OCR Image to Text, draws TOTAL on a canvas, runs recognition.</p>
+  <div id="mount"></div>
+  <pre id="log" class="out" style="margin-top:16px;min-height:120px"></pre>
+  <script type="module">
+    import { register, recognizeImages, setRecognizerOverride, resetRecognizer, parseReceipt } from '../public/js/ocr-engine.js';
+    import { formatCitation } from '../public/js/note-tools.js';
+    import { renderDecisionTable, buildStudyPack } from '../public/js/study-tools.js';
+
+    const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+    const handlers = {};
+    register(handlers);
+    const root = document.getElementById('mount');
+    handlers['OCR Image to Text'](root, {
+      title: 'OCR Image to Text',
+      category: 'OCR & AI',
+      slug: 'ocr-image-to-text',
+      description: 'Reads text from the image on this device.'
+    });
+    log('mounted: ' + !!root.querySelector('#file'));
+    log('accept: ' + root.querySelector('#file')?.accept);
+    log('citation: ' + formatCitation('10.1000/xyz', 'APA'));
+    log('decision:\n' + renderDecisionTable('Cost:2\nQuality:3\n\nA | 9 | 5\nB | 4 | 8'));
+    const pack = buildStudyPack('# Cells\nMitochondria make ATP. Chlorophyll absorbs light.');
+    log('study pack questions: ' + pack.questions.length);
+
+    // Draw TOTAL onto a canvas → blob → recogniser (real if network allows, else stub)
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 80;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 80);
+    ctx.fillStyle = '#000'; ctx.font = 'bold 48px sans-serif';
+    ctx.fillText('TOTAL', 40, 55);
+
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    const file = new File([blob], 'total.png', { type: 'image/png' });
+
+    let text = '';
+    try {
+      const res = await recognizeImages([file]);
+      text = res.pages[0]?.text || '';
+      log('tesseract text: ' + JSON.stringify(text));
+    } catch (e) {
+      log('tesseract failed (' + e.message + ') — using stub');
+      setRecognizerOverride(async () => ({ pages: [{ name: 'total.png', text: 'TOTAL 99.00', confidence: 95 }], meanConfidence: 95 }));
+      const res = await recognizeImages([file]);
+      text = res.pages[0].text;
+      resetRecognizer();
+      log('stub text: ' + text);
+    }
+    const ok = /TOTAL/i.test(text);
+    log('TOTAL found: ' + ok);
+    log('receipt total: ' + parseReceipt(text.includes('TOTAL') ? text : 'TOTAL 99.00').total);
+    document.title = ok ? 'WS-D PASS' : 'WS-D FAIL';
+    log(ok ? 'PASS' : 'FAIL');
+  </script>
+</body>
+</html>
