@@ -33,7 +33,7 @@ function mountSelfAgentShortcut(root, tool) {
         <ol class="steps" id="tool-out">
           <li>Open Self Agent.</li>
           <li>Enter base URL ending in <code>/v1</code>, model id, and key.</li>
-          <li>Run a prompt. Preview checks run in the window on the right.</li>
+          <li>Run a prompt. Preview checks run in the browser pane.</li>
           <li>Pages save on this device. Deploy needs an operator write token.</li>
         </ol>
       </div>

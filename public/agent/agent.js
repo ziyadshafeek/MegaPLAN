@@ -410,8 +410,9 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
     if (h.aiConfigured || h.providerConfigured) addBubble('agent', 'Ready. Enter a prompt to build a page or calculator. If hosted writing fails, use Local outline or Self Agent.');
     else if (h.actionsConfigured) addBubble('agent', 'No hosted key on this site. Run queues the GitHub runner, or paste a Self Agent key.');
     else {
+      // One customer-facing message only (banner). Avoid a near-duplicate chat bubble.
       setBanner(UNAVAILABLE_HINT, 'warn');
-      addBubble('agent', 'Hosted writing is not configured. Use Self Agent or Local outline.');
+      addBubble('agent', 'Use Local outline for a template page, or Self Agent with your own key.');
     }
   }
 
