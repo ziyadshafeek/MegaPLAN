@@ -28,6 +28,7 @@ import { register as registerSelfAgent } from './self-agent-shortcut.js';
 import { register as registerImageLinks } from './image-link-directory.js';
 import { register as registerTrains } from './train-tools.js';
 import { register as registerAuditBizStudy } from './audit-biz-study.js';
+import { register as registerAuditDevData } from './audit-dev-data.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -839,6 +840,7 @@ const REGISTER_CHAIN = [
   registerImageLinks,
   registerTrains,
   registerAuditBizStudy, // Business / OCR & AI / Education / India / Finance audit winners
+  registerAuditDevData, // Developer / Calculators / Text / Files & Data audit overrides
 ];
 for (const reg of REGISTER_CHAIN) reg(HANDLERS);
 
