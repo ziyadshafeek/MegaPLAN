@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "scope": "Kerala, India",
+  "source": "Wikidata + English Wikipedia extracts",
+  "license": {
+    "wikidata": "CC0-1.0",
+    "wikipedia": "CC BY-SA"
+  },
+  "attribution": "Wikidata and Wikipedia contributors",
+  "kinds": {
+    "district": {
+      "count": 14,
+      "shards": [
+        "part-000.json"
+      ],
+      "withSummary": 14
+    },
+    "town": {
+      "count": 300,
+      "shards": [
+        "part-000.json",
+        "part-001.json"
+      ],
+      "withSummary": 273
+    },
+    "landmark": {
+      "count": 97,
+      "shards": [
+        "part-000.json"
+      ],
+      "withSummary": 94
+    },
+    "temple": {
+      "count": 49,
+      "shards": [
+        "part-000.json"
+      ],
+      "withSummary": 30
+    },
+    "river": {
+      "count": 120,
+      "shards": [
+        "part-000.json"
+      ],
+      "withSummary": 90
+    },
+    "institution": {
+      "count": 326,
+      "shards": [
+        "part-000.json",
+        "part-001.json"
+      ],
+      "withSummary": 49
+    }
+  },
+  "lastScannedAt": "2026-12-27T20:21:21.376Z",
+  "note": "Encyclopedic open data for browsing; not a government registry.",
+  "preserveSummaries": true
+}
