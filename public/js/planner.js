@@ -1030,30 +1030,80 @@ export const CAPABILITIES = {
   assistant: { title: 'Optional writing-assistant pass', stage: 'transform', executor: 'assistant', output: 'text', optional: true },
   presentation: { title: 'Create the .pptx', stage: 'output', executor: 'presentation', output: 'file' },
   toolbus: { title: 'Run a MegaPLAN tool', stage: 'transform', executor: 'toolbus', output: 'text' },
+  'pdf-ops': { title: 'PDF operation on your file', stage: 'transform', executor: 'pdf-ops', output: 'file' },
+  'image-read': { title: 'Read text from images', stage: 'gather', executor: 'image-read', output: 'text' },
   'new-tool': { title: 'Draft a private tool', stage: 'output', executor: 'new-tool', output: 'json' }
 };
 
 const STAGE_ORDER = { gather: 0, transform: 1, output: 2, assist: 3 };
 
+/**
+ * Executors that ai-executors.js actually implements. A step is only `auto`
+ * when its executor is in this list — otherwise the UI opens a tool.
+ */
+export const IMPLEMENTED_EXECUTORS = [
+  'research', 'article', 'web-read', 'youtube-transcript', 'youtube-playlist',
+  'file-read', 'pdf-read', 'image-read', 'map-place', 'map-nearby', 'map-route', 'map-weather',
+  'outline', 'combine', 'prompts', 'assistant', 'presentation', 'article-pdf',
+  'toolbus', 'pdf-ops', 'new-tool'
+];
+
+/** Registry slug → PDF op AI Mode can run unattended with pdf-lib. */
+export const PDF_RUNNABLE_OPS = {
+  'merge-pdfs': 'merge', 'split-pdf': 'split', 'compress-pdf': 'compress', 'rotate-pdf': 'rotate',
+  'extract-pdf-pages': 'extract', 'pdf-page-extractor': 'extract', 'delete-pdf-pages': 'delete',
+  'reorder-pdf-pages': 'reorder', 'add-pdf-page-numbers': 'numbers', 'add-pdf-watermark': 'watermark',
+  'remove-pdf-metadata': 'metadata', 'pdf-metadata-viewer': 'metadata', 'crop-pdf': 'crop',
+  'pages-per-sheet': 'nup', 'two-pages-per-sheet': 'nup2', 'booklet-pdf-maker': 'nup2',
+  'overlay-pdfs': 'overlay', 'compare-pdfs': 'compare', 'images-to-pdf': 'images',
+  'jpg-to-pdf': 'images', 'png-to-pdf': 'images', 'webp-to-pdf': 'images',
+  'pdf-page-counter': 'count', 'pdf-to-text': 'text', 'pdf-to-markdown': 'text'
+};
+
+export function pdfOpFor(tool) {
+  return PDF_RUNNABLE_OPS[String(tool?.slug || '')] || null;
+}
+
+export function pdfOpHasInput(op, files = []) {
+  const pdfs = files.filter(f => f?.kind === 'pdf' || /\.pdf$/i.test(f?.name || '') || f?.type === 'application/pdf');
+  const images = files.filter(f => f?.kind === 'image' || /^image\//.test(f?.type || '') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f?.name || ''));
+  if (op === 'merge' || op === 'overlay') return pdfs.length >= 2;
+  if (op === 'images') return images.length >= 1;
+  return pdfs.length >= 1;
+}
+
+export function canRun(executor) {
+  return IMPLEMENTED_EXECUTORS.includes(String(executor || ''));
+}
+
+const PDF_OP_VERB = {
+  merge: 'Merge', split: 'Split', compress: 'Compress', rotate: 'Rotate', extract: 'Extract from',
+  delete: 'Delete pages of', reorder: 'Reorder', numbers: 'Number', watermark: 'Watermark',
+  metadata: 'Read', crop: 'Crop', nup: 'Arrange 4-up', nup2: 'Arrange 2-up', overlay: 'Overlay',
+  compare: 'Compare', images: 'Build a PDF from', count: 'Count pages of', text: 'Read'
+};
+
 function step(partial) {
   const cap = CAPABILITIES[partial.executor] || {};
+  const executor = partial.executor || null;
+  const autoDefault = Boolean(executor) && canRun(executor);
   return {
     id: partial.id,
     stage: partial.stage || cap.stage || 'transform',
-    executor: partial.executor || null,
+    executor,
     kind: partial.kind || 'capability',
     title: partial.title || cap.title || 'Step',
     detail: partial.detail || '',
     tool: partial.tool || null,
     toolTitle: partial.toolTitle || null,
     category: partial.category || null,
-    action: partial.action || (partial.executor ? 'run' : 'open'),
+    action: partial.action || (executor && canRun(executor) ? 'run' : 'open'),
     input: partial.input || 'request',
     params: partial.params || {},
     why: partial.why || '',
     status: 'pending',
     result: null,
-    auto: partial.auto != null ? partial.auto : Boolean(partial.executor),
+    auto: partial.auto != null ? partial.auto : autoDefault,
     requires: partial.requires || [],
     outputKind: partial.outputKind || cap.output || 'text',
     optional: Boolean(partial.optional)
@@ -1134,15 +1184,15 @@ export function planRequest(raw = {}) {
   if (ctx.files.length) {
     for (const f of ctx.files) {
       if (f.kind === 'pdf') {
-        gathered.push(push({ executor: 'pdf-read', title: `Read “${f.name}”`, detail: 'Extract the text layer, count pages, and report whether the scan needs OCR.',
-          params: { fileIndex: f.index, name: f.name }, why: 'A PDF was uploaded; its text feeds every later step.',
+        gathered.push(push({ executor: 'pdf-read', title: `Read “${f.name}”`, detail: 'Extract text, page count, and whether OCR is needed.',
+          params: { fileIndex: f.index, name: f.name }, why: 'Attached PDF — extract its text.',
           outputKind: 'text', requires: [] }));
       } else if (f.kind === 'text' || f.kind === 'csv' || f.kind === 'json') {
-        gathered.push(push({ executor: 'file-read', title: `Read “${f.name}”`, detail: `Load the ${f.kind.toUpperCase()} contents into the chain.`,
-          params: { fileIndex: f.index, name: f.name }, why: 'A readable text file was uploaded.', outputKind: 'text' }));
+        gathered.push(push({ executor: 'file-read', title: `Read “${f.name}”`, detail: `Load the ${f.kind.toUpperCase()} file.`,
+          params: { fileIndex: f.index, name: f.name }, why: 'Attached text file.', outputKind: 'text' }));
       } else if (f.kind === 'image' && (wantsOcr || /\b(text|read|extract|ocr|words)\b/i.test(ctx.prompt))) {
-        gathered.push(push({ executor: 'toolbus', title: `Read text from “${f.name}”`, tool: 'ocr-image-to-text', toolTitle: 'OCR Image to Text', category: 'OCR & AI',
-          params: { fileIndexes: [f.index] }, why: 'An image was uploaded and text was requested.', outputKind: 'text' }));
+        gathered.push(push({ executor: 'image-read', title: `Read text from “${f.name}”`, tool: 'image-ocr', toolTitle: 'Image OCR', category: 'Images',
+          params: { fileIndexes: [f.index] }, why: 'Reads text from the attached image.', outputKind: 'text' }));
       }
     }
     if (wantsOcr && ctx.files.some(f => f.kind === 'pdf')) {
@@ -1191,7 +1241,7 @@ export function planRequest(raw = {}) {
       title: translating ? `Structure the text for translation${ctx.language ? ` into ${ctx.language}` : ''}` : wantsNotes ? 'Build structured notes' : 'Summarise the gathered text',
       detail: translating
         ? 'Translation itself needs a language model: AI Mode prepares the text and the copy-paste prompt, and runs the hosted assistant when one is configured. It will not pretend to translate locally.'
-        : 'Headings, key sentences, definitions, numbers and questions — produced on this device from the text gathered above. No invented facts.',
+        : 'Headings, key sentences, definitions, numbers, and questions taken from the text above.',
       params: { style: translating ? 'translate' : wantsNotes ? 'notes' : 'summary', mode: ctx.options.mode, language: ctx.options.language },
       why: intents.find(i => ['notes', 'writing'].includes(i.id))?.evidence?.join('; ') || 'Notes were requested.',
       requires: gatherIds, outputKind: 'text' }));
@@ -1252,26 +1302,39 @@ export function planRequest(raw = {}) {
     if (capCoversResearch && /^(wikipedia|research)/i.test(String(tool.slug))) { alsoMatched.push(summariseMatch(m)); continue; }
     if (/\b(compress|smaller|shrink)\b/i.test(ctx.prompt) && /\b(photo|image|jpg|png|picture)\b/i.test(ctx.prompt) &&
         /size-calculator|print-size|data-size|passport|photo-strip|collage/i.test(String(tool.slug))) { alsoMatched.push(summariseMatch(m)); continue; }
-    const isAuto = !bespoke && toolSteps.filter(x => x.auto).length < MAX_AUTO_TOOLS;
-    const isTopBespoke = bespoke && !steps.some(s2 => s2.tool === tool.slug) &&
+    const pdfOp = pdfOpFor(tool);
+    const canRunPdf = Boolean(pdfOp) && pdfOpHasInput(pdfOp, ctx.files);
+    const isAuto = (!bespoke || canRunPdf) && toolSteps.filter(x => x.auto).length < MAX_AUTO_TOOLS && (canRunPdf || !bespoke);
+    const isTopBespoke = bespoke && !canRunPdf && !steps.some(s2 => s2.tool === tool.slug) &&
       (m === ranked[0] || m.score >= cut * 1.8) && bespokeOpenSteps < 2 && !capCoversMap;
     if (isTopBespoke) bespokeOpenSteps++;
+    const executor = canRunPdf ? 'pdf-ops' : (isAuto ? 'toolbus' : null);
     const payload = {
-      executor: isAuto ? 'toolbus' : null,
+      executor,
       kind: 'tool',
-      title: isAuto ? `Run ${tool.title}` : `Open ${tool.title}`,
+      title: canRunPdf
+        ? `${PDF_OP_VERB[pdfOp] || 'Run'} ${tool.title.replace(/^Merge /i, '').replace(/s$/i, 's')}`
+        : (isAuto ? `Run ${tool.title}` : `Open ${tool.title}`),
       detail: tool.description || '',
       tool: tool.slug, toolTitle: tool.title, category: tool.category,
-      action: isAuto ? 'run' : 'open',
-      auto: isAuto,
+      action: (canRunPdf || isAuto) ? 'run' : 'open',
+      auto: Boolean(canRunPdf || isAuto),
       input: needsFile(tool) ? 'file' : (transforms.length || gathered.length ? 'prev' : 'request'),
-      params: { matchScore: m.score, matched: m.matched, text: ctx.topic || ctx.prompt },
-      why: `Matched ${(m.matched || []).join(', ') || tool.category} in the ${index.size}-tool library${m.verbHits ? ` (operation: ${ctx.verbs.join('/')})` : ''}.`,
-      outputKind: isAuto ? 'text' : 'link',
-      stage: isAuto ? 'transform' : 'output',
-      optional: toolSteps.length >= 2 || bespoke
+      params: {
+        matchScore: m.score, matched: m.matched,
+        // Always the full request — topic extraction drops verbs/stopwords and
+        // must not become the input for counters or text tools.
+        text: ctx.prompt,
+        ...(canRunPdf ? { op: pdfOp, fileIndexes: ctx.files.map(f => f.index) } : {})
+      },
+      why: canRunPdf
+        ? `Runs ${pdfOp} on the attached PDF(s) in this browser.`
+        : `Matched ${(m.matched || []).join(', ') || tool.category} in the ${index.size}-tool library${m.verbHits ? ` (operation: ${ctx.verbs.join('/')})` : ''}.`,
+      outputKind: canRunPdf ? 'file' : (isAuto ? 'text' : 'link'),
+      stage: (canRunPdf || isAuto) ? 'transform' : 'output',
+      optional: toolSteps.length >= 2 || (bespoke && !canRunPdf)
     };
-    if (isAuto || isTopBespoke) {
+    if (canRunPdf || isAuto || isTopBespoke) {
       covered.add(tool.slug);
       toolSteps.push(push(payload));
       signals.forEach(x => coveredSignals.add(x));
@@ -1282,11 +1345,13 @@ export function planRequest(raw = {}) {
   const PURPOSE_BUILT = [
     { when: () => wantsNotes && /\b(question paper|questions?|exam|textbook|chapter|syllabus|assignment)\b/i.test(ctx.prompt),
       slugs: ctx.hasKind('pdf') ? ['agentic-pdf-splitter', 'question-paper-to-notes'] : ['question-paper-to-notes', 'pdf-study-pack-maker'],
-      why: 'Per-question study work is what these tools were built for; your files stay on this device.' },
+      why: 'Splits questions and builds study prompts from the attached files.' },
     { when: () => wantsOcr && (ctx.hasKind('pdf') || /\bpdfs?\b/i.test(ctx.prompt)), slugs: ['ocr-pdf'],
       why: 'Scanned PDFs need the in-browser OCR reader.' },
-    { when: () => wantsOcr && ctx.hasKind('image'), slugs: ['ocr-image-to-text', 'image-ocr'],
+    { when: () => wantsOcr && ctx.hasKind('image'), slugs: ['image-ocr', 'ocr-image-to-text'],
       why: 'Images are read with in-browser OCR.' },
+    { when: () => /\b(merge|combine|join)\b/i.test(ctx.prompt) && (ctx.hasKind('pdf') || /\bpdfs?\b/i.test(ctx.prompt)),
+      slugs: ['merge-pdfs'], why: 'Joins the attached PDFs into one file.' },
     { when: () => intentIds.has('osint') && /\b(instagram|username|handle|profile)\b/i.test(ctx.prompt),
       slugs: ['osint-advanced', 'public-profile-url-checker'], why: 'Public-profile lookups only; nothing private is touched.' },
     { when: () => intentIds.has('osint') && /\b(dns|tls|ssl|headers|redirect|robots|sitemap|whois)\b/i.test(ctx.prompt),
@@ -1321,15 +1386,25 @@ export function planRequest(raw = {}) {
       if (!doc || covered.has(slug)) continue;
       const tool = doc.tool;
       covered.add(slug);
-      const bespoke = isBespoke(tool);
+      const pdfOp = pdfOpFor(tool);
+      const canRunPdf = Boolean(pdfOp) && pdfOpHasInput(pdfOp, ctx.files);
+      const bespoke = isBespoke(tool) && !canRunPdf;
+      const executor = canRunPdf ? 'pdf-ops' : (bespoke ? null : 'toolbus');
       toolSteps.push(push({
-        executor: bespoke ? null : 'toolbus', kind: 'tool',
-        title: bespoke ? `Open ${tool.title}` : `Run ${tool.title}`,
+        executor, kind: 'tool',
+        title: canRunPdf
+          ? `${PDF_OP_VERB[pdfOp] || 'Run'} PDFs`
+          : (bespoke ? `Open ${tool.title}` : `Run ${tool.title}`),
         detail: tool.description || '', tool: tool.slug, toolTitle: tool.title, category: tool.category,
-        action: bespoke ? 'open' : 'run', auto: !bespoke,
+        action: canRunPdf || !bespoke ? 'run' : 'open', auto: Boolean(canRunPdf || !bespoke),
         input: needsFile(tool) ? 'file' : 'prev',
-        params: { mode: ctx.options.mode, target: ctx.options.target, purpose: true },
-        why: rule.why, outputKind: bespoke ? 'link' : 'text', stage: bespoke ? 'output' : 'transform'
+        params: {
+          mode: ctx.options.mode, target: ctx.options.target, purpose: true,
+          ...(canRunPdf ? { op: pdfOp, fileIndexes: ctx.files.map(f => f.index) } : {})
+        },
+        why: rule.why,
+        outputKind: canRunPdf ? 'file' : (bespoke ? 'link' : 'text'),
+        stage: (canRunPdf || !bespoke) ? 'transform' : 'output'
       }));
       break;                                    // first existing slug wins
     }
@@ -1378,7 +1453,7 @@ export function planRequest(raw = {}) {
     outputs.push(push({ executor: 'prompts', title: 'Prepare a copy-paste writing prompt',
       detail: 'AI Mode writes the instruction pack (topic, tone, length, audience) so you can run it in any assistant you have. It will not invent the email itself.',
       params: { target: ctx.options.hasKey ? 'assistant' : ctx.options.target, task: 'compose' },
-      why: 'A composition task needs source material or an assistant; the prompt pack is the honest first step.',
+      why: 'Builds a copy-paste writing prompt from your request.',
       outputKind: 'text', stage: 'output' }));
   }
 
@@ -1414,7 +1489,7 @@ export function planRequest(raw = {}) {
     newTool = draftToolSpec(ctx);
     outputs.push(push({ executor: 'new-tool', title: `Draft a private tool: ${newTool.title}`,
       detail: `No existing tool covers this. AI Mode drafts a private tool (saved under your session code) that you can push for public review later.`,
-      params: { spec: newTool }, why: 'Nothing in the 590-tool library matched, so the honest answer is a new tool, not a fake result.',
+      params: { spec: newTool }, why: 'No matching tool — draft a private one instead.',
       outputKind: 'json', stage: 'output' }));
   }
 
@@ -1595,7 +1670,7 @@ function summarise(ctx, intents, steps, gaps, newTool) {
   if (ctx.topic) bits.push(`subject “${ctx.topic}”`);
   if (ctx.files.length) bits.push(`${ctx.files.length} file(s)`);
   if (ctx.youtube.length) bits.push(`${ctx.youtube.length} YouTube link(s)`);
-  if (gaps.length) bits.push(`${gaps.length} honest limitation(s)`);
+  if (gaps.length) bits.push(`${gaps.length} limitation(s)`);
   if (newTool) bits.push('no library match → private tool drafted');
   return bits.join(' · ');
 }
