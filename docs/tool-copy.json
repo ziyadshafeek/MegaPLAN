@@ -269,7 +269,7 @@
   },
   "svg-to-png": {
     "title": "SVG to PNG",
-    "description": "SVG to PNG: upload an image, adjust it in the browser, and download the result."
+    "description": "Paste SVG markup and download a PNG render. Runs in this browser."
   },
   "favicon-generator": {
     "title": "Favicon Generator",
@@ -537,23 +537,23 @@
   },
   "video-compressor": {
     "title": "Video Compressor",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record a video at a lower bit rate and size. Runs in real time in this browser."
   },
   "video-trimmer": {
     "title": "Video Trimmer",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Keep only a time range of a video. Records the trimmed clip in this browser (real-time)."
   },
   "video-cutter": {
     "title": "Video Cutter",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Cut out a middle section of a video and join the ends. Records the result in this browser."
   },
   "video-merger": {
     "title": "Video Merger",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Join several clips in order into one recording. Stays on this device."
   },
   "extract-audio": {
     "title": "Extract Audio",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Pull the soundtrack from a video into a WAV (or recorded audio) download."
   },
   "extract-frames": {
     "title": "Extract Frames",
@@ -565,31 +565,31 @@
   },
   "gif-to-mp4": {
     "title": "GIF to MP4",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Play a GIF and record that playback as a video file in this browser."
   },
   "mp4-to-webm": {
     "title": "MP4 to WebM",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record an MP4 (or other video) as WebM when this browser can encode it."
   },
   "webm-to-mp4": {
     "title": "WebM to MP4",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record a WebM (or other video) as MP4 when this browser can encode it."
   },
   "resize-video": {
     "title": "Resize Video",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record a video at a new width and height. Letterbox or crop-to-fill."
   },
   "crop-video": {
     "title": "Crop Video",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record a video cropped to fill a target frame size."
   },
   "rotate-video": {
     "title": "Rotate Video",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Re-record a video rotated by 90° steps."
   },
   "mute-video": {
     "title": "Mute Video",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available."
+    "description": "Remove the audio track by re-recording the picture without sound in this browser."
   },
   "video-thumbnail-extractor": {
     "title": "Video Thumbnail Extractor",
@@ -1573,27 +1573,27 @@
   },
   "email-masker": {
     "title": "Email Masker",
-    "description": "Email Masker: process text or generate values locally on this device."
+    "description": "Mask email addresses in pasted text so only a hint remains, useful before sharing logs or screenshots."
   },
   "phone-number-masker": {
     "title": "Phone Number Masker",
-    "description": "Phone Number Masker: process text or generate values locally on this device."
+    "description": "Mask phone numbers in pasted text, keeping only a few visible digits."
   },
   "text-anonymizer": {
     "title": "Text Anonymizer",
-    "description": "Text Anonymizer: process text or generate values locally on this device."
+    "description": "Replace emails, phones, and similar identifiers in text with placeholders before you share it."
   },
   "metadata-inspector": {
     "title": "Metadata Inspector",
-    "description": "Metadata Inspector: process text or generate values locally on this device."
+    "description": "Read public page metadata (title, description, Open Graph) for a URL you provide."
   },
   "remove-metadata": {
     "title": "Remove Metadata",
-    "description": "Remove Metadata: process text or generate values locally on this device."
+    "description": "Strip common metadata from an image and download a cleaned copy. Runs in your browser."
   },
   "secure-password-generator": {
     "title": "Secure Password Generator",
-    "description": "Secure Password Generator: process text or generate values locally on this device."
+    "description": "Generate a random password with length and character options you choose. Stays in this browser."
   },
   "passphrase-generator": {
     "title": "Passphrase Generator",
@@ -1601,51 +1601,51 @@
   },
   "password-strength-checker": {
     "title": "Password Strength Checker",
-    "description": "Password Strength Checker: process text or generate values locally on this device."
+    "description": "Score a password you type for length and character variety. Nothing is sent to a server."
   },
   "url-privacy-cleaner": {
     "title": "URL Privacy Cleaner",
-    "description": "URL Privacy Cleaner: process text or generate values locally on this device."
+    "description": "Strip tracking query parameters from URLs while keeping the useful path."
   },
   "http-security-header-viewer": {
     "title": "HTTP Security Header Viewer",
-    "description": "HTTP Security Header Viewer: process text or generate values locally on this device."
+    "description": "Fetch a public URL and list its security-related HTTP response headers."
   },
   "csp-helper": {
     "title": "CSP Helper",
-    "description": "CSP Helper: process text or generate values locally on this device."
+    "description": "Draft a Content-Security-Policy header from the directives you enter. Copy the result into your server config."
   },
   "robots-txt-viewer": {
     "title": "Robots.txt Viewer",
-    "description": "Robots.txt Viewer: process text or generate values locally on this device."
+    "description": "Fetch and display robots.txt for a public site hostname."
   },
   "sitemap-viewer": {
     "title": "Sitemap Viewer",
-    "description": "Sitemap Viewer: process text or generate values locally on this device."
+    "description": "Fetch and summarize a public sitemap.xml URL."
   },
   "tls-certificate-inspector": {
     "title": "TLS Certificate Inspector",
-    "description": "TLS Certificate Inspector: process text or generate values locally on this device."
+    "description": "Inspect the public TLS certificate for a hostname (issuer, dates, subject)."
   },
   "redirect-chain-viewer": {
     "title": "Redirect Chain Viewer",
-    "description": "Redirect Chain Viewer: process text or generate values locally on this device."
+    "description": "Follow public redirects for a URL and list each hop. Private destinations are blocked."
   },
   "dns-record-viewer": {
     "title": "DNS Record Viewer",
-    "description": "DNS Record Viewer: process text or generate values locally on this device."
+    "description": "Look up public DNS records for a hostname (A, AAAA, MX, TXT, and related). Uses the site inspector API."
   },
   "ip-asn-lookup-interface": {
     "title": "IP/ASN Lookup Interface",
-    "description": "IP/ASN Lookup Interface: process text or generate values locally on this device."
+    "description": "Parse a host or IP you enter. This desk does not query a commercial ASN database."
   },
   "public-url-inspector": {
     "title": "Public URL Inspector",
-    "description": "Public URL Inspector: process text or generate values locally on this device."
+    "description": "Inspect a public http(s) URL for status, headers, and basic page metadata. Private IPs are blocked."
   },
   "image-perceptual-hash": {
     "title": "Image Perceptual Hash",
-    "description": "Image Perceptual Hash: process text or generate values locally on this device."
+    "description": "Compute a simple perceptual hash for an image so you can compare near-duplicates on this device."
   },
   "url-metadata-inspector": {
     "title": "URL Metadata Inspector",

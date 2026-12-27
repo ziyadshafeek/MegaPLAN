@@ -86,7 +86,7 @@ const numField = (id, label, attrs = '') => `<label class="field-label">${esc(la
  */
 export function videoTool(root, tool, spec) {
   const extra = [
-    spec.start || spec.end ? `<div class="field-row">${spec.start === false ? '' : numField('vStart', 'From (s)', 'min="0" step="0.1"')}${spec.end === false ? '' : numField('vEnd', 'To (s)', 'min="0" step="0.1"')}</div>` : '',
+    spec.start || spec.end ? `<div class="field-row">${spec.start === false ? '' : numField('vStart', 'From (s)', 'min="0" step="0.1" placeholder="0"')}${spec.end === false ? '' : numField('vEnd', 'To (s)', 'min="0" step="0.1" placeholder="end"')}</div><p class="muted">Leave blank to use the full clip. To must be later than From when both are set.</p>` : '',
     spec.size ? `<div class="field-row">${numField('vW', 'Width', 'min="16" step="2"')}${numField('vH', 'Height', 'min="16" step="2"')}</div>
       <div class="field-row"><label class="field-label">Fit<select id="vMode" class="field"><option value="contain"${(spec.defaultMode || 'contain') === 'contain' ? ' selected' : ''}>Letterbox</option><option value="cover"${spec.defaultMode === 'cover' ? ' selected' : ''}>Crop to fill</option></select></label></div>` : '',
     spec.rotate ? `<div class="field-row">${numField('vRot', 'Rotate (°)', 'value="0" step="90"')}</div>` : '',

@@ -1234,7 +1234,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record a video cropped to fill a target frame size.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -1248,7 +1248,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "CSP Helper: process text or generate values locally on this device.",
+    "description": "Draft a Content-Security-Policy header from the directives you enter. Copy the result into your server config.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -1723,7 +1723,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "DNS Record Viewer: process text or generate values locally on this device.",
+    "description": "Look up public DNS records for a hostname (A, AAAA, MX, TXT, and related). Uses the site inspector API.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -1891,7 +1891,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Email Masker: process text or generate values locally on this device.",
+    "description": "Mask email addresses in pasted text so only a hint remains, useful before sharing logs or screenshots.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2087,7 +2087,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Pull the soundtrack from a video into a WAV (or recorded audio) download.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2353,7 +2353,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Play a GIF and record that playback as a video file in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2661,7 +2661,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "HTTP Security Header Viewer: process text or generate values locally on this device.",
+    "description": "Fetch a public URL and list its security-related HTTP response headers.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -2927,7 +2927,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Image Perceptual Hash: process text or generate values locally on this device.",
+    "description": "Compute a simple perceptual hash for an image so you can compare near-duplicates on this device.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -3281,7 +3281,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "IP/ASN Lookup Interface: process text or generate values locally on this device.",
+    "description": "Parse a host or IP you enter. This desk does not query a commercial ASN database.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4090,7 +4090,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Metadata Inspector: process text or generate values locally on this device.",
+    "description": "Read public page metadata (title, description, Open Graph) for a URL you provide.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4229,7 +4229,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record an MP4 (or other video) as WebM when this browser can encode it.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4259,7 +4259,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Remove the audio track by re-recording the picture without sound in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4581,7 +4581,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Password Strength Checker: process text or generate values locally on this device.",
+    "description": "Score a password you type for length and character variety. Nothing is sent to a server.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -4917,7 +4917,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Phone Number Masker: process text or generate values locally on this device.",
+    "description": "Mask phone numbers in pasted text, keeping only a few visible digits.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5325,7 +5325,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "Public URL Inspector: process text or generate values locally on this device.",
+    "description": "Inspect a public http(s) URL for status, headers, and basic page metadata. Private IPs are blocked.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5703,7 +5703,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "Redirect Chain Viewer: process text or generate values locally on this device.",
+    "description": "Follow public redirects for a URL and list each hop. Private destinations are blocked.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5801,7 +5801,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Remove Metadata: process text or generate values locally on this device.",
+    "description": "Strip common metadata from an image and download a cleaned copy. Runs in your browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5871,7 +5871,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record a video at a new width and height. Letterbox or crop-to-fill.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -5982,7 +5982,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "Robots.txt Viewer: process text or generate values locally on this device.",
+    "description": "Fetch and display robots.txt for a public site hostname.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6024,7 +6024,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record a video rotated by 90° steps.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6178,7 +6178,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Secure Password Generator: process text or generate values locally on this device.",
+    "description": "Generate a random password with length and character options you choose. Stays in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6360,7 +6360,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "Sitemap Viewer: process text or generate values locally on this device.",
+    "description": "Fetch and summarize a public sitemap.xml URL.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6765,7 +6765,7 @@
     "category": "Images",
     "status": "live",
     "processing": "browser",
-    "description": "SVG to PNG: upload an image, adjust it in the browser, and download the result.",
+    "description": "Paste SVG markup and download a PNG render. Runs in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -6891,7 +6891,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "Text Anonymizer: process text or generate values locally on this device.",
+    "description": "Replace emails, phones, and similar identifiers in text with placeholders before you share it.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7156,7 +7156,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "hybrid",
-    "description": "TLS Certificate Inspector: process text or generate values locally on this device.",
+    "description": "Inspect the public TLS certificate for a hostname (issuer, dates, subject).",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7495,7 +7495,7 @@
     "category": "Privacy & Security",
     "status": "live",
     "processing": "browser",
-    "description": "URL Privacy Cleaner: process text or generate values locally on this device.",
+    "description": "Strip tracking query parameters from URLs while keeping the useful path.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7635,7 +7635,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record a video at a lower bit rate and size. Runs in real time in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7663,7 +7663,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Cut out a middle section of a video and join the ends. Records the result in this browser.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7691,7 +7691,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Join several clips in order into one recording. Stays on this device.",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7747,7 +7747,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Keep only a time range of a video. Records the trimmed clip in this browser (real-time).",
     "privacy": "local where practical",
     "adSlots": [
       "top",
@@ -7859,7 +7859,7 @@
     "category": "Video",
     "status": "live",
     "processing": "browser",
-    "description": "Not ready yet: you can inspect a video and grab a frame, but this conversion or edit is not available.",
+    "description": "Re-record a WebM (or other video) as MP4 when this browser can encode it.",
     "privacy": "local where practical",
     "adSlots": [
       "top",

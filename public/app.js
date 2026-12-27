@@ -143,6 +143,16 @@ function activate(id) {
   if (!state.tabs.some(t => t.id === id)) state.active = 'home';
 }
 
+function resetMobileScroll() {
+  try {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.querySelector('.android')?.scrollTo?.(0, 0);
+    document.querySelectorAll('.a-screen').forEach(el => { el.scrollTop = 0; });
+  } catch { /* ignore */ }
+}
+
 function openFolder(name, nav = true) {
   state.mobileTab = 'home';
   const cat = state.tools.map(t => t.category).find(c => c.toLowerCase() === String(name).toLowerCase()) || name;
@@ -151,6 +161,7 @@ function openFolder(name, nav = true) {
   upsertTab({ id, kind: 'folder', title: cat, path: `megaplan://folder/${slugCat(cat)}` });
   if (nav) push('/folder/' + slugCat(cat));
   render();
+  resetMobileScroll();
 }
 
 function openTool(slug, nav = true) {
@@ -162,8 +173,8 @@ function openTool(slug, nav = true) {
   remember(tool);
   if (nav) push('/tools/' + encodeURIComponent(slug));
   render();
-  const mount = document.querySelector(`[data-tool-mount="${CSS.escape(slug)}"]`);
-  if (mount && !mount.dataset.ready) { mount.dataset.ready = '1'; mountTool(mount, tool); }
+  resetMobileScroll();
+  mountActiveTool(slug, tool);
 }
 
 function openApp(kind, nav = true) {
@@ -177,11 +188,14 @@ function openApp(kind, nav = true) {
   upsertTab({ id: app.id, kind: app.kind, title: app.title, path: `megaplan://${app.id}` });
   if (nav) push(mode === 'self-agent' ? '/self' : mode === 'wiki-agent' ? '/agent/' : '/wiki/');
   render();
+  resetMobileScroll();
   if (mode === 'wiki-agent' || mode === 'self-agent') {
-    const el = document.querySelector(`[data-agent="${mode}"]`);
-    if (el && !el.dataset.ready) {
-      el.dataset.ready = '1';
-      mountWikiAgent(el, { mode: mode === 'self-agent' ? 'self' : 'hosted', standalone: false });
+    for (const scope of mountScopes()) {
+      const el = scope.querySelector(`[data-agent="${mode}"]`);
+      if (el && !el.dataset.ready) {
+        el.dataset.ready = '1';
+        mountWikiAgent(el, { mode: mode === 'self-agent' ? 'self' : 'hosted', standalone: false });
+      }
     }
   }
 }
@@ -225,24 +239,45 @@ function filteredTools() {
   });
 }
 
+function mountScopes() {
+  // Prefer the viewport-visible shell so file inputs / IDs are not duplicated.
+  // Environments without matchMedia (some tests) fall back to both shells.
+  try {
+    if (typeof window.matchMedia === 'function') {
+      const sel = window.matchMedia('(max-width: 840px)').matches ? '.android' : '.desktop';
+      const el = document.querySelector(sel);
+      if (el) return [el];
+    }
+  } catch { /* ignore */ }
+  return [document.querySelector('.desktop'), document.querySelector('.android')].filter(Boolean);
+}
+
+function mountActiveTool(slug, tool) {
+  const resolved = tool || state.tools.find(t => t.slug === slug);
+  if (!resolved) return;
+  for (const scope of mountScopes()) {
+    const mount = scope.querySelector(`[data-tool-mount="${CSS.escape(slug)}"]`);
+    if (mount && !mount.dataset.ready) {
+      mount.dataset.ready = '1';
+      mountTool(mount, resolved);
+    }
+  }
+}
+
 function render() {
   const app = document.getElementById('app');
   app.innerHTML = `<div class="desktop">${desktopHTML()}</div><div class="android">${androidHTML()}</div><div id="palette" class="palette hidden"></div>`;
   bind();
   const tab = state.tabs.find(t => t.id === state.active);
-  if (tab?.kind === 'tool') {
-    document.querySelectorAll(`[data-tool-mount="${CSS.escape(tab.slug)}"]`).forEach(el => {
-      if (!el.dataset.ready) {
-        el.dataset.ready = '1';
-        const tool = state.tools.find(t => t.slug === tab.slug);
-        if (tool) mountTool(el, tool);
-      }
-    });
-  }
+  if (tab?.kind === 'tool') mountActiveTool(tab.slug);
   if (tab?.kind === 'wiki-agent' || tab?.kind === 'self-agent') {
-    document.querySelectorAll(`[data-agent="${tab.kind}"]`).forEach(el => {
-      if (!el.dataset.ready) { el.dataset.ready = '1'; mountWikiAgent(el, { mode: tab.kind === 'self-agent' ? 'self' : 'hosted', standalone: false }); }
-    });
+    for (const scope of mountScopes()) {
+      const el = scope.querySelector(`[data-agent="${tab.kind}"]`);
+      if (el && !el.dataset.ready) {
+        el.dataset.ready = '1';
+        mountWikiAgent(el, { mode: tab.kind === 'self-agent' ? 'self' : 'hosted', standalone: false });
+      }
+    }
   }
 }
 
@@ -374,6 +409,14 @@ function androidHTML() {
   if (tab?.kind === 'tool') {
     return androidChrome(clock, tab.title, `<div class="a-screen"><button class="a-back" data-home type="button">← Files</button><div data-tool-mount="${esc(tab.slug)}"></div></div>`);
   }
+  if (state.mobileTab === 'recents') {
+    const rows = state.recents.length
+      ? state.recents.map(t => `<button class="a-row" data-slug="${esc(t.slug)}">${fileSvg()}<span><b>${esc(t.title)}</b><div class="muted">${esc(t.category || '')}</div></span></button>`).join('')
+      : `<p class="muted" style="padding:16px">No recent tools yet. Open any tool and it will show up here.</p>`;
+    return androidChrome(clock, 'Recent', `<div class="a-screen">
+      <div class="a-list">${rows}</div>
+    </div>`);
+  }
   if (state.folder) {
     const tools = filteredTools();
     return androidChrome(clock, state.folder, `<div class="a-screen">
@@ -408,7 +451,7 @@ function androidChrome(clock, title, inner) {
     ${inner}
     <nav class="a-nav">
       <button data-mtab="home" class="${state.mobileTab === 'home' && !state.folder ? 'active' : ''}"><span class="ico">▣</span>Files</button>
-      <button data-mtab="recents"><span class="ico">◷</span>Recent</button>
+      <button data-mtab="recents" class="${state.mobileTab === 'recents' ? 'active' : ''}"><span class="ico">◷</span>Recent</button>
       <button data-mtab="agent" class="${state.mobileTab === 'agent' ? 'active' : ''}"><span class="ico">✦</span>Agent</button>
       <button data-mtab="self" class="${state.mobileTab === 'self' ? 'active' : ''}"><span class="ico">⌘</span>Self</button>
     </nav>`;
@@ -426,8 +469,24 @@ function bind() {
     state.mobileTab = b.dataset.mtab;
     if (b.dataset.mtab === 'agent') openApp('wiki-agent');
     else if (b.dataset.mtab === 'self') openApp('self-agent');
-    else if (b.dataset.mtab === 'recents' && state.recents[0]) openTool(state.recents[0].slug);
-    else { state.folder = null; activate('home'); push('/'); render(); }
+    else if (b.dataset.mtab === 'recents') {
+      state.folder = null;
+      activate('home');
+      push('/');
+      render();
+      resetMobileScroll();
+    }
+    else { state.folder = null; activate('home'); push('/'); render(); resetMobileScroll(); }
+  });
+  document.getElementById('m-more')?.addEventListener('click', () => {
+    state.folder = null;
+    state.mobileTab = 'home';
+    activate('home');
+    push('/');
+    render();
+    resetMobileScroll();
+    const search = document.querySelector('.android #msearch');
+    if (search) { search.focus(); search.select?.(); }
   });
   document.getElementById('homebtn')?.addEventListener('click', () => { state.folder = null; activate('home'); push('/'); render(); });
   document.getElementById('back')?.addEventListener('click', () => history.back());

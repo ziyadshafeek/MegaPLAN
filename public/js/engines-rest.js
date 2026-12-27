@@ -25,6 +25,7 @@ import { register as registerProduct } from './product-directory.js';
 import { register as registerOsint } from './osint-advanced.js';
 import { register as registerStatus } from './source-status-tool.js';
 import { register as registerSelfAgent } from './self-agent-shortcut.js';
+import { register as registerImageLinks } from './image-link-directory.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -68,11 +69,25 @@ Object.assign(HANDLERS, {
   'TIFF Converter': (r, t) => imageOp(r, t, '', async c => { await canvasToFile(c, 'image/png', 1, 'from-tiff.png'); return 'Saved PNG if the browser could decode the TIFF.'; }),
   'SVG Previewer': (r, t) => textTool(r, t, s => s, `<p class="muted">Paste SVG markup, then copy or save. Preview draws below after Run.</p>`),
   'SVG to PNG': (r, t) => textTool(r, t, async s => {
-    const url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
-    const img = new Image(); img.src = url; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.naturalWidth || 800; c.height = img.naturalHeight || 600;
-    c.getContext('2d').drawImage(img, 0, 0); await canvasToFile(c, 'image/png', 1, 'svg.png'); URL.revokeObjectURL(url);
-    return 'Saved PNG';
+    const svg = String(s || '').trim();
+    if (!svg) throw Error('Paste SVG markup first.');
+    if (!/<svg[\s>]/i.test(svg)) throw Error('Paste SVG markup that starts with an <svg> element.');
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || 800;
+      c.height = img.naturalHeight || 600;
+      c.getContext('2d').drawImage(img, 0, 0);
+      await canvasToFile(c, 'image/png', 1, 'megaplan-svg.png');
+      return `Saved PNG · ${c.width}×${c.height}`;
+    } catch (e) {
+      throw Error('Could not render that SVG in this browser. Check the markup is valid.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }),
   'Favicon Generator': (r, t) => imageOp(r, t, '', async c => {
     const cc = document.createElement('canvas'); cc.width = 32; cc.height = 32; cc.getContext('2d').drawImage(c, 0, 0, 32, 32);
@@ -792,7 +807,6 @@ Object.assign(HANDLERS, {
   'Minesweeper': (r, t) => mountMinesweeper(r, t),
   'Tetris': (r, t) => mountTetris(r, t),
   'Presentation Creator — Research to PPTX': (r, t) => mountPresentationTool(r, t),
-  'Reviewed Image Link Directory': (r, t) => mountPresentationTool(r, { ...t, title: 'Reviewed Image Link Directory' }),
 });
 
 // Workstream modules overwrite stubs. Later calls win on overlapping titles.
@@ -820,6 +834,7 @@ const REGISTER_CHAIN = [
   registerOsint,
   registerStatus,
   registerSelfAgent,
+  registerImageLinks,
 ];
 for (const reg of REGISTER_CHAIN) reg(HANDLERS);
 
