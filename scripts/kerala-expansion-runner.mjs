@@ -242,10 +242,12 @@ async function runPhase(phase, batch, workers) {
   }
   await Promise.all(workerPromises);
 
-  console.log(`\nPhase ${phase.phase} done: ${completed} cells, ${totalPlaces} places`);
-  if (failed) throw Error(`Incomplete OSM collection: ${failed} cells failed; publication prohibited.`);
+  console.log(`\nPhase ${phase.phase} done: ${completed} cells, ${totalPlaces} places (${failed} failed, deferred)`);
+  // Partial success is OK: verified cells are already saved. Failed cells stay
+  // unscanned and are picked up by the next resumable run.
   if (!completed) throw Error(`No verified cells in phase ${phase.phase}; all Overpass mirrors failed.`);
-  return { completed, totalPlaces };
+  if (failed) console.warn(`Deferred ${failed} Overpass cell(s) for a later run; publishing ${completed} verified cell(s).`);
+  return { completed, totalPlaces, failed };
 }
 
 async function main() {

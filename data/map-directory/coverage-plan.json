@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "scope": {
+    "region": "Kerala, India",
+    "reason": "Expansion plan, Kerala district tools, and Trivandrum-origin collectors all target Kerala first. India-wide and world phases stay deferred to keep repository size and Overpass load bounded.",
+    "bbox": {
+      "latMin": 8.18,
+      "latMax": 12.83,
+      "lngMin": 74.86,
+      "lngMax": 77.59
+    },
+    "districts": 14
+  },
+  "timeline": {
+    "targetDays": 60,
+    "expectedFullCoverageDays": "14-21 successful daily runs",
+    "conservativeOuterBoundDays": 60,
+    "schedule": "Daily GitHub Action publishes up to 2 unfinished districts; weekly extract refresh keeps ODbL data current",
+    "startedHint": "2026-12-27T18:15:08.813Z"
+  },
+  "method": {
+    "primary": "Geofabrik asia/india/southern-zone PBF → osmium Kerala bbox extract → amenity/shop/tourism/… filter → compact JSON shards by nearest district centroid",
+    "secondary": "Bounded Overpass cell densification for Trivandrum (partial success allowed; failed cells retried next run)",
+    "notUsed": "Flipkart/Amazon/Spotify/YouTube media scraping; public Overpass planet crawling for all India"
+  },
+  "storage": {
+    "path": "data/map-directory/districts/{slug}/part-NNN.json",
+    "publicMirror": "public/data/map-directory/",
+    "maxPlacesPerShard": 5000,
+    "maxShardBytes": 2500000,
+    "pbfCache": "outside Git (.cache/osm/); never committed"
+  },
+  "license": {
+    "data": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "extract": "Geofabrik southern-zone"
+  }
+}

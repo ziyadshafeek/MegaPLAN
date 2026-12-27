@@ -1,0 +1,36 @@
+name: Kerala encyclopedia
+on:
+  schedule:
+    - cron: '41 4 * * 3'
+  workflow_dispatch:
+    inputs:
+      summary_limit:
+        description: Max Wikipedia summaries per kind
+        required: false
+        default: '40'
+permissions:
+  contents: write
+concurrency:
+  group: open-directory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  encyclopedia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Wikidata + Wikipedia Kerala encyclopedia
+        env:
+          ENCYCLOPEDIA_SUMMARY_LIMIT: ${{ github.event.inputs.summary_limit || '40' }}
+        run: node scripts/kerala-encyclopedia-runner.mjs
+      - name: Publish encyclopedia shards
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/publish-collection.mjs encyclopedia
+      - name: Report
+        if: always()
+        run: |
+          echo 'Kerala encyclopedia: Wikidata (CC0) + Wikipedia extracts (CC BY-SA). Auto-commits validated shards.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f data/kerala-encyclopedia/index.json ]; then cat data/kerala-encyclopedia/index.json >> "$GITHUB_STEP_SUMMARY"; fi
