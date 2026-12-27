@@ -1,15 +1,15 @@
 {
-  "version": 3,
+  "version": 4,
   "center": {
     "lat": 8.524139,
     "lng": 76.936638,
     "name": "Trivandrum"
   },
   "totalCells": 6,
-  "totalPlaces": 528,
+  "totalPlaces": 417273,
   "totalRoads": 0,
   "lastIndex": 5,
-  "lastScannedAt": "2026-12-27T18:15:11.681Z",
+  "lastScannedAt": "2026-12-27T20:20:53.842Z",
   "businessTypes": {
     "bank": 34,
     "fast_food": 13,
@@ -152,17 +152,307 @@
   ],
   "scope": "Kerala, India",
   "source": "OpenStreetMap via Geofabrik southern-zone extract (ODbL)",
-  "attribution": "\u00a9 OpenStreetMap contributors",
+  "attribution": "© OpenStreetMap contributors",
   "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
-  "extractEtag": null,
+  "extractEtag": "\"2186790b-6639256db37f8\"",
   "coverage": {
-    "kind": "kerala-pending-bulk-harvest",
-    "districtsCompleted": 0,
+    "kind": "kerala-complete",
+    "districtsCompleted": 14,
     "districtsTotal": 14,
-    "distinctPlaces": 528,
-    "strategy": "geofabrik-district-shards",
-    "targetDays": 1
+    "distinctPlaces": 417273,
+    "strategy": "osm-pbf-district-shards",
+    "targetDays": 1,
+    "includesUnnamedPois": true
   },
-  "districts": {},
-  "complete": false
+  "districts": {
+    "thiruvananthapuram": {
+      "name": "Thiruvananthapuram",
+      "places": 35193,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json",
+        "part-011.json"
+      ],
+      "search": "search/thiruvananthapuram.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:46.191Z"
+    },
+    "kollam": {
+      "name": "Kollam",
+      "places": 29686,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json"
+      ],
+      "search": "search/kollam.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:46.783Z"
+    },
+    "alappuzha": {
+      "name": "Alappuzha",
+      "places": 14579,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json"
+      ],
+      "search": "search/alappuzha.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:47.066Z"
+    },
+    "pathanamthitta": {
+      "name": "Pathanamthitta",
+      "places": 32082,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json"
+      ],
+      "search": "search/pathanamthitta.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:47.688Z"
+    },
+    "ernakulam": {
+      "name": "Ernakulam",
+      "places": 60894,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json",
+        "part-011.json",
+        "part-012.json",
+        "part-013.json",
+        "part-014.json",
+        "part-015.json",
+        "part-016.json",
+        "part-017.json",
+        "part-018.json",
+        "part-019.json",
+        "part-020.json"
+      ],
+      "search": "search/ernakulam.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:48.943Z"
+    },
+    "idukki": {
+      "name": "Idukki",
+      "places": 16318,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json"
+      ],
+      "search": "search/idukki.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:49.278Z"
+    },
+    "kottayam": {
+      "name": "Kottayam",
+      "places": 37244,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json",
+        "part-011.json",
+        "part-012.json"
+      ],
+      "search": "search/kottayam.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:50.033Z"
+    },
+    "palakkad": {
+      "name": "Palakkad",
+      "places": 27262,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json"
+      ],
+      "search": "search/palakkad.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:50.578Z"
+    },
+    "thrissur": {
+      "name": "Thrissur",
+      "places": 40067,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json",
+        "part-011.json",
+        "part-012.json",
+        "part-013.json"
+      ],
+      "search": "search/thrissur.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:51.377Z"
+    },
+    "kozhikode": {
+      "name": "Kozhikode",
+      "places": 23669,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json"
+      ],
+      "search": "search/kozhikode.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:51.870Z"
+    },
+    "malappuram": {
+      "name": "Malappuram",
+      "places": 35057,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json",
+        "part-010.json",
+        "part-011.json"
+      ],
+      "search": "search/malappuram.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:52.569Z"
+    },
+    "kannur": {
+      "name": "Kannur",
+      "places": 27243,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json",
+        "part-008.json",
+        "part-009.json"
+      ],
+      "search": "search/kannur.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:53.104Z"
+    },
+    "wayanad": {
+      "name": "Wayanad",
+      "places": 21926,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json",
+        "part-006.json",
+        "part-007.json"
+      ],
+      "search": "search/wayanad.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:53.527Z"
+    },
+    "kasaragod": {
+      "name": "Kasaragod",
+      "places": 16053,
+      "shards": [
+        "part-000.json",
+        "part-001.json",
+        "part-002.json",
+        "part-003.json",
+        "part-004.json",
+        "part-005.json"
+      ],
+      "search": "search/kasaragod.json",
+      "complete": true,
+      "lastScannedAt": "2026-12-27T20:20:53.841Z"
+    }
+  },
+  "complete": true,
+  "search": {
+    "thiruvananthapuram": "search/thiruvananthapuram.json",
+    "kollam": "search/kollam.json",
+    "alappuzha": "search/alappuzha.json",
+    "pathanamthitta": "search/pathanamthitta.json",
+    "ernakulam": "search/ernakulam.json",
+    "idukki": "search/idukki.json",
+    "kottayam": "search/kottayam.json",
+    "palakkad": "search/palakkad.json",
+    "thrissur": "search/thrissur.json",
+    "kozhikode": "search/kozhikode.json",
+    "malappuram": "search/malappuram.json",
+    "kannur": "search/kannur.json",
+    "wayanad": "search/wayanad.json",
+    "kasaragod": "search/kasaragod.json"
+  }
 }

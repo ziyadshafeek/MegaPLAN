@@ -1,38 +1,52 @@
 {
-  "version": 1,
+  "version": 2,
   "scope": {
     "region": "Kerala, India",
-    "reason": "Expansion plan, Kerala district tools, and Trivandrum-origin collectors all target Kerala first. India-wide and world phases stay deferred to keep repository size and Overpass load bounded.",
+    "reason": "Owner goal: Kerala encyclopedia with every mapped shop and POI. India-wide remains deferred.",
     "bbox": {
       "latMin": 8.18,
       "latMax": 12.83,
       "lngMin": 74.86,
       "lngMax": 77.59
     },
-    "districts": 14
+    "districts": 14,
+    "poiKinds": [
+      "shop",
+      "amenity",
+      "office",
+      "tourism",
+      "healthcare",
+      "craft",
+      "leisure",
+      "historic",
+      "emergency",
+      "public_transport",
+      "railway",
+      "highway",
+      "aeroway",
+      "building"
+    ]
   },
   "timeline": {
-    "targetDays": 60,
-    "expectedFullCoverageDays": "14-21 successful daily runs",
-    "conservativeOuterBoundDays": 60,
-    "schedule": "Daily GitHub Action publishes up to 2 unfinished districts; weekly extract refresh keeps ODbL data current",
-    "startedHint": "2026-12-27T18:15:08.813Z"
+    "targetDays": 1,
+    "firstRun": "workflow_dispatch bulk harvest publishes all 14 districts in one GitHub Actions job",
+    "refresh": "Weekly light Geofabrik ETag refresh + encyclopedia refresh",
+    "startedHint": "2026-12-27T20:19:29.788Z"
   },
   "method": {
-    "primary": "Geofabrik asia/india/southern-zone PBF → osmium Kerala bbox extract → amenity/shop/tourism/… filter → compact JSON shards by nearest district centroid",
-    "secondary": "Bounded Overpass cell densification for Trivandrum (partial success allowed; failed cells retried next run)",
-    "notUsed": "Flipkart/Amazon/Spotify/YouTube media scraping; public Overpass planet crawling for all India"
+    "primary": "Geofabrik southern-zone PBF → osmium Kerala extract → full shop/amenity/office/tourism/healthcare/education/transport/worship filter → compact district shards + search stubs",
+    "encyclopedia": "Wikidata entities + English Wikipedia extracts for districts, towns, landmarks, temples, rivers, institutions",
+    "notUsed": "Flipkart/Amazon/Spotify/YouTube media scraping"
   },
   "storage": {
-    "path": "data/map-directory/districts/{slug}/part-NNN.json",
-    "publicMirror": "public/data/map-directory/",
-    "maxPlacesPerShard": 5000,
-    "maxShardBytes": 2500000,
-    "pbfCache": "outside Git (.cache/osm/); never committed"
+    "places": "data/map-directory/districts/{slug}/part-NNN.json",
+    "search": "data/map-directory/search/{slug}.json",
+    "encyclopedia": "data/kerala-encyclopedia/{kind}/part-NNN.json",
+    "pbfCache": ".cache/osm/ (never committed)"
   },
   "license": {
-    "data": "ODbL-1.0",
-    "attribution": "© OpenStreetMap contributors",
-    "extract": "Geofabrik southern-zone"
+    "osm": "ODbL-1.0 © OpenStreetMap contributors via Geofabrik",
+    "wikidata": "CC0-1.0",
+    "wikipedia": "CC BY-SA (text extracts; link to article)"
   }
 }

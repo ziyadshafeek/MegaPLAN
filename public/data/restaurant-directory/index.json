@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "source": "OSM restaurants/cafes from Kerala place harvest (not Swiggy/Zomato)",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "totalPlaces": 15953,
+  "shards": [
+    "part-000.json",
+    "part-001.json",
+    "part-002.json",
+    "part-003.json"
+  ],
+  "search": "search.json",
+  "lastScannedAt": "2026-12-27T20:20:55.702Z"
+}
