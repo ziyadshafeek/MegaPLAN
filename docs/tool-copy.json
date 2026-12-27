@@ -2295,6 +2295,10 @@
     "title": "Price List CSV Cleaner",
     "description": "Normalize a price list CSV you already have: title, price, currency, URL. Does not scrape shops or invent prices."
   },
+  "product-catalog": {
+    "title": "Product Catalog",
+    "description": "Browse and search open-licensed product metadata (for example Open Food Facts). Read-only snapshot; no retailer scrape or invented prices."
+  },
   "music-directory": {
     "title": "Music Directory",
     "description": "Search the published MusicBrainz name snapshot on this site. Read-only; empty results stay empty."
