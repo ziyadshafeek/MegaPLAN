@@ -1,38 +1,61 @@
-name: Bounded OSM collection for review
+name: Kerala OSM places (Geofabrik → district shards)
 on:
   schedule:
-    - cron: '17 */4 * * *'
+    - cron: '17 2,8,14,20 * * *'
   workflow_dispatch:
+    inputs:
+      districts_per_run:
+        description: Districts to publish this run (1–4)
+        required: false
+        default: '2'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: open-directory-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Collect bounded records and measure distinct IDs
+      - name: Install osmium-tool
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Cache Geofabrik southern-zone extract
+        uses: actions/cache@v4
+        with:
+          path: .cache/osm
+          key: geofabrik-southern-zone-${{ github.run_id }}
+          restore-keys: |
+            geofabrik-southern-zone-
+      - name: Collect Kerala district shards from Geofabrik
+        env:
+          DISTRICTS_PER_RUN: ${{ github.event.inputs.districts_per_run || '2' }}
+          MAP_COLLECTOR: geofabrik
         run: node scripts/collection-review.mjs map
-      - name: Save review artifact (NOT publication)
+      - name: Refresh Trivandrum city directories from published cells/shards
+        continue-on-error: true
+        run: node scripts/city-directory-runner.mjs
+      - name: Publish validated map snapshots to Git
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/publish-collection.mjs map
+      - name: Save review artifact
         uses: actions/upload-artifact@v4
         with:
           name: map-review-${{ github.run_id }}
           path: collection-review-output/
           if-no-files-found: error
           retention-days: 7
-      - name: Report collection versus publication
+      - name: Report coverage
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
         run: |
-          echo "Collection/review artifact job: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Publication: pending human PR review. This job cannot push or deploy data.' >> "$GITHUB_STEP_SUMMARY"
+          echo "Kerala Geofabrik district job: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Scope: Kerala, India. Primary source: Geofabrik southern-zone (ODbL). Target: full state place coverage within ~60 days (~14–21 successful daily runs expected).' >> "$GITHUB_STEP_SUMMARY"
           if [ -f collection-review-output/report.json ]; then cat collection-review-output/report.json >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f data/map-directory/progress.json ]; then echo '--- progress ---' >> "$GITHUB_STEP_SUMMARY"; cat data/map-directory/progress.json >> "$GITHUB_STEP_SUMMARY"; fi

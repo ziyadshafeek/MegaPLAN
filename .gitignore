@@ -9,5 +9,6 @@ coverage/
 *.log
 
 collection-review-output/
+.cache/
 tests/.ws-f-tmp/
 tests/.ws-int-video-tmp/

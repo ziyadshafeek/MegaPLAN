@@ -1,7 +1,7 @@
 {
   "version": 2,
   "origin": { "lat": 8.524139, "lng": 76.936638, "name": "Trivandrum" },
-  "goal": "Finish entire Kerala in 10 days, then expand to South India, then India, then world",
+  "goal": "Finish entire Kerala place details within ~60 days via Geofabrik district shards (expected ~14–21 successful daily runs), then expand to South India, then India, then world",
   "createdAt": "2026-09-26T00:00:00Z",
   "phases": [
     {
