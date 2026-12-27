@@ -3532,6 +3532,22 @@
     "status": "live"
   },
   {
+    "slug": "kerala-train-search",
+    "title": "Kerala Train Search",
+    "category": "India",
+    "status": "live",
+    "processing": "hybrid",
+    "description": "Search Kerala railway stations, routes, and published timetables from open sources. Static snapshot — not live IRCTC status.",
+    "keywords": [
+      "kerala",
+      "trains",
+      "indian railways",
+      "stations",
+      "timetable",
+      "kochi metro"
+    ]
+  },
+  {
     "slug": "key-point-extractor",
     "title": "Key Point Extractor",
     "category": "OCR & AI",
