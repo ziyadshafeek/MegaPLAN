@@ -108,27 +108,6 @@ export function mountAIMode(root, tool) {
         <div class="panel">
           <b>Request</b>
           <textarea id="${id}-prompt" class="input-area" rows="4" placeholder="Make a PPT on solar energy&#10;Merge these PDFs&#10;Study notes on photosynthesis"></textarea>
-          <div class="field-row" style="margin-top:8px">
-            <select id="${id}-skill" class="sel" aria-label="Skill">
-              <option value="auto">Skill: Auto</option>
-              <option value="none">Skill: Off (universal planner)</option>
-            </select>
-            <select id="${id}-mode" class="sel" aria-label="Study mode">
-              <option value="auto">Auto</option>
-              <option value="batch">One prompt for all questions</option>
-              <option value="per">One prompt per question</option>
-            </select>
-          </div>
-          <div class="field-row" style="margin-top:8px">
-            <select id="${id}-target" class="sel" aria-label="Output target">
-              <option value="file">Download here</option>
-              <option value="gemini">Copy prompt for Google AI Studio</option>
-              <option value="notebooklm">Copy prompt for NotebookLM</option>
-              <option value="assistant">Writing assistant (if configured)</option>
-              <option value="local">On this device only</option>
-            </select>
-          </div>
-          <div class="chip-row" id="${id}-skill-chips" style="margin-top:8px"></div>
           <div class="chip-row" id="${id}-examples" style="margin-top:8px"></div>
           <div class="button-row">
             <button type="button" class="btn primary" id="${id}-run">Run</button>
@@ -320,7 +299,7 @@ export function mountAIMode(root, tool) {
   const examplesEl = $('examples');
   examplesEl.innerHTML = EXAMPLES.map(ex => `<button type="button" class="aim-ex" data-ex="${esc(ex)}">${esc(ex)}</button>`).join('');
   examplesEl.querySelectorAll('[data-ex]').forEach(b => {
-    b.onclick = () => { $('prompt').value = b.dataset.ex; refreshPlan(); };
+    b.onclick = () => { const el=$('prompt'); el.value = b.dataset.ex; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); refreshPlan(); };
   });
 
   drop.addEventListener('click', () => fileInput.click());
@@ -385,7 +364,7 @@ export function mountAIMode(root, tool) {
     const modeEl = $('mode');
     const targetEl = $('target');
     const skillEl = $('skill');
-    if (!promptEl || !modeEl || !targetEl) {
+    if (!promptEl) {
       return {
         prompt: '',
         files: state.files.map(f => ({ name: f.name, size: f.size, type: f.type })),
@@ -400,8 +379,8 @@ export function mountAIMode(root, tool) {
       files: state.files.map(f => ({ name: f.name, size: f.size, type: f.type })),
       links: state.links.slice(),
       options: {
-        mode: modeEl.value,
-        target: targetEl.value,
+        mode: modeEl?.value || 'auto',
+        target: targetEl?.value || 'file',
         skillId: skillEl?.value || 'auto',
         hasKey: false,
         includeImages: true

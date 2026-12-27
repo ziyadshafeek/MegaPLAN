@@ -452,7 +452,7 @@ function androidChrome(clock, title, inner) {
       <button data-mtab="home" class="${state.mobileTab === 'home' && !state.folder ? 'active' : ''}"><span class="ico">▣</span>Files</button>
       <button data-mtab="recents" class="${state.mobileTab === 'recents' ? 'active' : ''}"><span class="ico">◷</span>Recent</button>
       <button data-mtab="agent" class="${state.mobileTab === 'agent' ? 'active' : ''}"><span class="ico">✦</span>Agent</button>
-      <button data-mtab="self" class="${state.mobileTab === 'self' ? 'active' : ''}"><span class="ico">⌘</span>Self</button>
+      <button data-mtab="ai" class="${state.mobileTab === 'ai' ? 'active' : ''}"><span class="ico">★</span>AI Mode</button>
     </nav>`;
 }
 
@@ -467,7 +467,7 @@ function bind() {
   document.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => {
     state.mobileTab = b.dataset.mtab;
     if (b.dataset.mtab === 'agent') openApp('wiki-agent');
-    else if (b.dataset.mtab === 'self') openApp('wiki-agent');
+    else if (b.dataset.mtab === 'ai') openApp('ai-mode');
     else if (b.dataset.mtab === 'recents') {
       state.folder = null;
       activate('home');
