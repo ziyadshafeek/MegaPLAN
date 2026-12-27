@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "center": {
     "lat": 8.524139,
     "lng": 76.936638,
@@ -9,7 +9,7 @@
   "totalPlaces": 528,
   "totalRoads": 0,
   "lastIndex": 5,
-  "lastScannedAt": "2026-09-26T16:35:36.810Z",
+  "lastScannedAt": "2026-12-27T18:15:11.681Z",
   "businessTypes": {
     "bank": 34,
     "fast_food": 13,
@@ -149,5 +149,20 @@
     3,
     4,
     5
-  ]
+  ],
+  "scope": "Kerala, India",
+  "source": "OpenStreetMap via Geofabrik southern-zone extract (ODbL)",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+  "extractEtag": null,
+  "coverage": {
+    "kind": "kerala-pending-bulk-harvest",
+    "districtsCompleted": 0,
+    "districtsTotal": 14,
+    "distinctPlaces": 528,
+    "strategy": "geofabrik-district-shards",
+    "targetDays": 1
+  },
+  "districts": {},
+  "complete": false
 }

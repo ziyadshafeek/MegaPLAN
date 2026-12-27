@@ -14,7 +14,8 @@ const PROBE_DENY = new Set([
   'PDF', 'Games', 'Maps'
 ]);
 
-const DENY_SLUG = /^(maps|ai-mode|wiki-agent|self-agent|audio-studio|inception)/i;
+// Studios and multi-surface apps — planner marks these OPEN instead.
+const DENY_SLUG = /^(maps|ai-mode|wiki-agent|self-agent|audio-studio|inception|agentic-pdf|question-paper|presentation-creator|osint-advanced|chess|snake|tetris|minesweeper|tic-tac|game-2048)/i;
 
 let mountToolFn = null;
 async function getMountTool() {
@@ -161,9 +162,13 @@ export async function runPlanStep(step, ctx = {}) {
   const tools = ctx.tools || [];
   const tool = tools.find(t => t.slug === step.tool);
   if (!tool) return { ok: false, error: 'unknown-tool', slug: step.tool };
+  // Prefer explicit content, then prior-step text collected by the executor layer.
+  const prior = Array.isArray(step.requires)
+    ? step.requires.map(id => ctx.results?.[id]?.text).filter(Boolean).join('\n\n')
+    : '';
   return runTool({
     tool,
-    text: step.params?.text || ctx.text || ctx.prompt || '',
+    text: step.params?.content || prior || ctx.text || '',
     files: ctx.files || [],
     numbers: step.params?.numbers,
     extra: step.params?.extra,

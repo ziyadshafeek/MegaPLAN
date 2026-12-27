@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "Kerala, India",
+  "strategy": "geofabrik-southern-zone-filter",
+  "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+  "extractEtag": null,
+  "extractDownloadedAt": null,
+  "nextDistrictIndex": 0,
+  "completedDistricts": [],
+  "failedDistricts": [],
+  "startedAt": null,
+  "lastSuccessAt": null,
+  "targetDays": 1,
+  "mode": "bulk-first-run",
+  "note": "Trigger Kerala encyclopedia bulk harvest after merge; do not commit PBF caches."
+}

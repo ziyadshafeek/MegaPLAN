@@ -1,0 +1,59 @@
+name: Kerala train open-data import
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * 1'
+  push:
+    paths:
+      - '.github/workflows/train-import.yml'
+      - 'scripts/train-import.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: train-import-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Import Kerala train snapshot from open sources
+        env:
+          DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+        run: node scripts/train-import.mjs
+      - name: Commit published train JSON when it changes
+        run: |
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/trains public/data/trains
+          if git diff --cached --quiet; then echo 'No train snapshot changes'; exit 0; fi
+          git commit -m 'data: refresh Kerala train open-data snapshot'
+          for attempt in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              echo "Rebase attempt $attempt failed"
+              sleep $((attempt * 2))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Published on attempt $attempt"
+              break
+            fi
+            echo "Push attempt $attempt failed; retrying after rebase"
+            sleep $((attempt * 2))
+            if [ "$attempt" = 4 ]; then echo 'Publish failed after retries'; exit 1; fi
+          done
+      - name: Summarise snapshot
+        if: always()
+        run: |
+          echo 'Kerala train import (open sources only; no IRCTC/NTES scrape)' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f data/trains/meta.json ]; then
+            node -e "const m=require('./data/trains/meta.json'); const s=require('./data/trains/status.json'); console.log('mode', m.mode); console.log('counts', JSON.stringify(m.counts)); console.log('sources', (m.sources||[]).map(x=>x.id+':'+x.license).join(', ')); console.log('status', JSON.stringify(s.outcomes||{}));" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No published meta.json' >> "$GITHUB_STEP_SUMMARY"
+          fi

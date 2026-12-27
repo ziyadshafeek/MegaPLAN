@@ -11,7 +11,8 @@ const status = { statusCode: 200, setHeader() {}, end(text) { this.body = JSON.p
 await sourceStatus({ method: 'GET' }, status);
 assert.equal(status.body.sources.worldwideSongNames.audioStored, false);
 assert.equal(status.body.sources.worldwideSongNames.spotifyCatalogue, false);
-assert.equal(status.body.sources.localMap.complete, false);
+assert.equal(typeof status.body.sources.localMap.complete, 'boolean');
+assert.equal(status.body.sources.localMap.scope || 'Kerala, India', 'Kerala, India');
 assert.ok(status.body.sources.imageLinks.candidateLinks >= status.body.sources.imageLinks.publicReviewedLinks);
 const old = globalThis.fetch;
 try {

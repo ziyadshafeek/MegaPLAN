@@ -1,15 +1,20 @@
-.agent-standalone { background: #171411; min-height: 100dvh; color: #1c1916; }
+/* Wiki Agent / Self Agent — uses MegaPLAN desk tokens from styles.css */
+.agent-standalone {
+  background: var(--chrome, #121614);
+  min-height: 100dvh;
+  color: var(--ink, #1a1f1c);
+}
 #wiki-agent-root, .wiki-agent { min-height: 100%; }
-.wiki-agent { padding: 0; color: #1c1916; }
+.wiki-agent { padding: 0; color: var(--ink, #1a1f1c); }
 .wiki-agent.standalone { max-width: none; margin: 0; height: 100dvh; }
 
 .codex {
   display: grid;
   grid-template-columns: minmax(280px, 380px) 1fr;
   height: min(860px, calc(100dvh - 24px));
-  background: #fffaf2;
-  border: 1px solid #2d2722;
-  border-radius: 14px;
+  background: var(--paper-2, #fffdf8);
+  border: 1px solid var(--line, #2a332e);
+  border-radius: var(--radius, 14px);
   overflow: hidden;
 }
 .wiki-agent.standalone .codex { height: 100dvh; border: 0; border-radius: 0; }
@@ -17,16 +22,46 @@
 .codex-chat {
   display: flex;
   flex-direction: column;
-  background: #1c1916;
-  color: #f4efe6;
+  background: var(--ink, #1a1f1c);
+  color: var(--paper, #f3efe6);
   min-width: 0;
 }
 .codex-chat header {
   padding: 14px 16px 10px;
-  border-bottom: 1px solid #2d2722;
+  border-bottom: 1px solid var(--line, #2a332e);
 }
-.codex-chat header h1 { margin: 4px 0 0; font-size: 18px; letter-spacing: -.03em; }
-.codex-chat .lede { color: #cbbba8; font-size: 12px; margin: 6px 0 0; }
+.codex-chat header h1 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  letter-spacing: -.03em;
+  font-family: var(--font, "Segoe UI", ui-sans-serif, system-ui, sans-serif);
+}
+.codex-chat .tool-kicker {
+  color: var(--accent-2, #d7a441);
+  font-size: 10px;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+.codex-chat .lede { color: #c5cbbf; font-size: 12px; margin: 6px 0 0; }
+.codex-chat .desk-link { color: var(--accent-2, #d7a441); }
+
+.status-banner {
+  margin: 8px 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 1px solid #4a5a52;
+  background: #24302b;
+  color: var(--paper, #f3efe6);
+}
+.status-banner.warn {
+  border-color: #8a6a2a;
+  background: #2a2416;
+  color: #f3e6c8;
+}
+.status-banner.hidden { display: none; }
+
 .codex-thread {
   flex: 1;
   overflow: auto;
@@ -43,32 +78,83 @@
   max-width: 95%;
   white-space: pre-wrap;
 }
-.bubble.user { align-self: flex-end; background: #c45c26; color: #fffaf2; }
-.bubble.agent { align-self: flex-start; background: #2a241f; color: #f4efe6; }
-.bubble.step { align-self: flex-start; background: transparent; color: #cbbba8; font-size: 12px; padding: 2px 4px; }
-.codex-composer { padding: 10px; border-top: 1px solid #2d2722; display: grid; gap: 8px; }
-.codex-composer textarea {
-  width: 100%; min-height: 88px; resize: vertical; border-radius: 10px;
-  border: 1px solid #3a322c; background: #14110f; color: #f4efe6; padding: 10px; font: inherit;
+.bubble.user { align-self: flex-end; background: var(--accent, #0f7a62); color: var(--paper-2, #fffdf8); }
+.bubble.agent { align-self: flex-start; background: #24302b; color: var(--paper, #f3efe6); }
+.bubble.step { align-self: flex-start; background: transparent; color: #c5cbbf; font-size: 12px; padding: 2px 4px; }
+
+.codex-composer { padding: 10px 16px 16px; border-top: 1px solid var(--line, #2a332e); display: grid; gap: 8px; box-sizing: border-box; }
+.codex-composer .field-label {
+  font-size: 12px;
+  color: #c5cbbf;
+  font-weight: 650;
 }
+.codex-composer textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid #314039;
+  background: #101412;
+  color: var(--paper, #f3efe6);
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+.lede-mobile { display: none; }
 .codex-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.codex-actions .btn { font-size: 12px; }
-.codex-chat details { color: #cbbba8; font-size: 12px; }
-.codex-chat .field { background: #14110f; color: #f4efe6; border-color: #3a322c; }
+.codex-actions .btn {
+  font-size: 12px;
+  min-height: var(--tap, 40px);
+  padding: 8px 12px;
+}
+.codex-chat .btn.primary { background: var(--accent, #0f7a62); color: var(--paper-2, #fffdf8); }
+.codex-chat .btn.secondary,
+.codex-chat .btn.ghost,
+.cb-chrome .btn.ghost,
+.cb-chrome .btn.secondary {
+  background: #24302b;
+  color: var(--paper, #f3efe6);
+  border: 1px solid #4a5a52;
+}
+.cb-chrome .btn.primary { background: var(--accent, #0f7a62); color: var(--paper-2, #fffdf8); }
+.codex-chat details { color: #c5cbbf; font-size: 12px; }
+.codex-chat .field {
+  background: #101412;
+  color: var(--paper, #f3efe6);
+  border-color: #314039;
+  min-height: var(--tap, 40px);
+  font-size: 16px;
+}
+.byok-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.byok-note {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #c5cbbf;
+  border-color: #4a5a52;
+  background: #101412;
+}
 
 .codex-browser {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #efe6d8;
+  background: #e8efe8;
 }
 .cb-chrome {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: #211c18;
-  color: #f4efe6;
+  background: var(--chrome-2, #1b211e);
+  color: var(--paper, #f3efe6);
 }
 .cb-dots { display: flex; gap: 6px; }
 .cb-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
@@ -76,21 +162,105 @@
 .cb-dots .y { background: #e3b341; }
 .cb-dots .g { background: #2c9b6a; }
 .cb-url {
-  flex: 1; background: #14110f; border: 1px solid #3a322c; border-radius: 999px;
-  padding: 6px 12px; font-size: 12px; color: #cbbba8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1;
+  background: #101412;
+  border: 1px solid #314039;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #c5cbbf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.cb-chrome .btn { font-size: 12px; padding: 6px 10px; }
+.cb-chrome .btn {
+  font-size: 12px;
+  padding: 6px 10px;
+  min-height: var(--tap, 40px);
+}
 .codex-browser iframe { flex: 1; border: 0; background: #fff; min-height: 280px; }
 .cb-log {
-  max-height: 120px; overflow: auto; margin: 0; padding: 8px 12px;
-  background: #1c1916; color: #eadfce; font: 11px/1.4 ui-monospace, monospace; border: 0;
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--ink, #1a1f1c);
+  color: #e3ebe4;
+  font: 11px/1.4 var(--mono, ui-monospace, monospace);
+  border: 0;
 }
-.cb-pages { display: flex; gap: 6px; overflow: auto; padding: 6px 10px; background: #f4efe6; border-top: 1px solid #e0d5c4; }
-.cb-pages a, .cb-pages span { font-size: 11px; color: #6e655b; white-space: nowrap; }
+.cb-pages {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 6px 10px;
+  background: var(--paper, #f3efe6);
+  border-top: 1px solid #d5ddd4;
+}
+.cb-pages a, .cb-pages span { font-size: 11px; color: var(--muted, #5f675f); white-space: nowrap; }
+.cb-pages a { color: var(--accent, #0f7a62); text-decoration: none; }
 
 @media (max-width: 840px) {
-  .codex { grid-template-columns: 1fr; height: auto; min-height: 100dvh; }
+  .codex {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100dvh;
+  }
   .wiki-agent.standalone .codex { height: auto; }
-  .codex-chat { min-height: 42vh; }
-  .codex-browser { min-height: 50vh; }
+  .codex-chat {
+    min-height: 42vh;
+    padding-bottom: 8px;
+  }
+  .codex-chat header {
+    padding: 16px 16px 12px;
+  }
+  .codex-thread {
+    padding: 12px 16px;
+  }
+  .status-banner {
+    margin: 8px 16px 0;
+  }
+  .lede-desktop { display: none; }
+  .lede-mobile { display: block; }
+  .codex-composer {
+    padding: 12px 16px 20px;
+  }
+  .codex-composer textarea {
+    min-height: 140px;
+    width: 100%;
+  }
+  .codex-browser {
+    min-height: 50vh;
+    border-top: 1px solid var(--line, #2a332e);
+  }
+  .cb-chrome {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cb-log,
+  .cb-pages {
+    margin: 0 12px 12px;
+  }
+  .codex-browser iframe {
+    min-height: 42vh;
+  }
+}
+
+@media (pointer: coarse) {
+  .codex-composer textarea,
+  .codex-chat .field { font-size: 16px; }
+  .codex-actions .btn,
+  .cb-chrome .btn { min-height: var(--tap, 40px); }
+}
+
+@media (max-width: 520px) {
+  .codex-chat header h1 { font-size: 18px; letter-spacing: -.03em; }
+  .codex-actions .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+  }
+  .codex-actions .btn.primary {
+    flex: 1 1 100%;
+  }
 }

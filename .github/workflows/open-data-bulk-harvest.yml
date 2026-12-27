@@ -1,0 +1,83 @@
+name: Open data bulk harvest
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Kerala OSM mode (bulk or refresh)
+        required: true
+        default: bulk
+        type: choice
+        options: [bulk, refresh]
+  # Weekly light refresh of places + encyclopedia after the first bulk run
+  schedule:
+    - cron: '27 3 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: open-directory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  kerala-places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Install osmium-tool
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Cache Geofabrik southern-zone extract
+        uses: actions/cache@v4
+        with:
+          path: .cache/osm
+          key: geofabrik-southern-zone-${{ github.run_id }}
+          restore-keys: geofabrik-southern-zone-
+      - name: Import every Kerala shop/POI from Geofabrik
+        env:
+          KERALA_COLLECT_MODE: ${{ github.event.inputs.mode || 'refresh' }}
+          DISTRICTS_PER_RUN: '14'
+          FORCE_EXTRACT: ${{ github.event.inputs.mode == 'refresh' && '1' || '0' }}
+        run: node scripts/geofabrik-places-runner.mjs
+      - name: Publish Kerala place + restaurant shards
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          node scripts/publish-collection.mjs map
+          node scripts/publish-collection.mjs restaurants
+
+  encyclopedia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Wikidata + Wikipedia Kerala encyclopedia
+        env:
+          ENCYCLOPEDIA_SUMMARY_LIMIT: '300'
+          ENCYCLOPEDIA_PRESERVE_SUMMARIES: '1'
+        run: node scripts/kerala-encyclopedia-runner.mjs
+      - name: Publish encyclopedia shards
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/publish-collection.mjs encyclopedia
+
+  summarize:
+    needs: [kerala-places, encyclopedia]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Operator summary
+        run: |
+          {
+            echo '### Open data bulk harvest (places + encyclopedia)'
+            echo 'After merge, run **Actions → Open data bulk harvest → Run workflow → mode bulk**.'
+            echo ''
+            echo '| Job | Sources (approx upstream) | Stored preview |'
+            echo '| --- | --- | --- |'
+            echo '| Kerala places | Geofabrik southern-zone PBF ~536MB → Kerala filter | District JSON shards + search stubs (ODbL) |'
+            echo '| Encyclopedia | Wikidata SPARQL + Wikipedia REST summaries | Kind shards (CC0 / CC BY-SA) |'
+            echo ''
+            echo 'Music, shopping, and railways are owned by separate collectors/workflows.'
+            echo 'Optional secret: `VERCEL_DEPLOY_HOOK_URL` for redeploy after data commits.'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -6,11 +6,13 @@
   "rewrites": [
     { "source": "/api/:route", "destination": "/api/index?route=:route" },
     { "source": "/api/:route/:path*", "destination": "/api/index?route=:route" },
-    { "source": "/folder/:path*", "destination": "/index.html" },
-    { "source": "/tools/:path*", "destination": "/index.html" },
-    { "source": "/wiki/:path*", "destination": "/index.html" },
-    { "source": "/self", "destination": "/index.html" },
-    { "source": "/desk/:path*", "destination": "/index.html" }
+    { "source": "/folder/:path*", "destination": "/index" },
+    { "source": "/tools/:path*", "destination": "/index" },
+    { "source": "/wiki", "destination": "/index" },
+    { "source": "/wiki/:path*", "destination": "/index" },
+    { "source": "/self", "destination": "/index" },
+    { "source": "/desk/:path*", "destination": "/index" },
+    { "source": "/((?!api/).*)", "destination": "/index" }
   ],
   "headers": [
     {
@@ -22,6 +24,9 @@
     }
   ],
   "functions": {
-    "api/index.js": { "maxDuration": 60 }
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "{node_modules/{pptxgenjs,jszip,image-size,https}/**,data/{product-directory,trains,music-directory}/**,public/data/{map-directory/{search/**,index.json},kerala-encyclopedia/**,restaurant-directory/**}}"
+    }
   }
 }

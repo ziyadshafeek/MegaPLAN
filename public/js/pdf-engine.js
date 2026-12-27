@@ -4,10 +4,26 @@ import {
   parseRange, saveDoc, loadScript, fitText, createFromIndices, textPagesToPdf,
   extractDocxText, extractXlsxText, extractPptxText, extractEpubText,
   addSimplePageBookmarks, getPdfTextLines, rasterizePdf, imageFilesToPdf,
-  wrapDocx, wrapXlsx, wrapPptx, wrapEpub
+  wrapDocx, wrapXlsx, wrapPptx, wrapEpub, mergePdfBuffers, splitPdfBuffers,
+  buildStudyPack, studyPackToPdfPages, buildSlideOutline, looksLikeHeading,
+  chooseOcrPageText
 } from './pdf-ops.js';
 
 const { esc, downloadBlob, downloadText, mountShell, wireDrop, setOut, setProgress, fileForm, loadPdfLib, loadPdfJs, loadJSZip, clamp } = kit;
+
+/** Studio titles handled by mountPdf (registry PDF category + aliases). */
+export const PDF_STUDIO_TITLES = [
+  'Merge PDFs', 'Split PDF', 'Compress PDF', 'Repair PDF', 'OCR PDF', 'Redact PDF', 'Sign PDF',
+  'Fill PDF', 'Annotate PDF', 'Rotate PDF', 'Reorder PDF Pages', 'Extract PDF Pages', 'Delete PDF Pages',
+  'Extract PDF Images', 'PDF Metadata Viewer', 'Remove PDF Metadata', 'Add PDF Watermark',
+  'Add PDF Page Numbers', 'Overlay PDFs', 'Compare PDFs', 'Crop PDF', 'Resize PDF Pages',
+  'PDF to Images', 'PDF to Text', 'PDF to Markdown', 'PDF to HTML', 'PDF to Word', 'PDF to Excel',
+  'PDF to PowerPoint', 'PDF to EPUB', 'PDF to RTF', 'Images to PDF', 'JPG to PDF', 'PNG to PDF',
+  'WEBP to PDF', 'HEIC to PDF', 'Word to PDF', 'Excel to PDF', 'PowerPoint to PDF', 'Text to PDF',
+  'Markdown to PDF', 'HTML to PDF', 'EPUB to PDF', 'PDF/A Helper', 'Booklet PDF Maker',
+  'Pages per Sheet', 'Two Pages per Sheet', 'PDF Page Counter', 'PDF Bookmark Helper',
+  'PDF Form Field Viewer', 'Invoice PDF Maker', 'PDF Batch Rename', 'PDF Page Extractor'
+];
 
 function extraHtml(title) {
   const range = '<input id="range" class="field" placeholder="Pages, e.g. 1-3,5 — or click thumbnails">';
@@ -41,12 +57,12 @@ function extraHtml(title) {
     'PDF to HTML': '<label class="field-label"><input id="onePerPage" type="checkbox" checked> Page headings</label>',
     'Redact PDF': '<p class="muted">Drag on the preview to add black boxes (page:x,y,w,h percent). Pages are rebuilt as images so original text is not kept.</p><textarea id="redactions" class="input-area" placeholder="1:10,20,30,10"></textarea>',
     'Remove PDF Metadata': '<label class="field-label"><input id="blankMeta" type="checkbox" checked> Clear title, author, subject, keywords, creator, producer</label>',
-    'Word to PDF': '<p class="muted">DOCX text from WordprocessingML. Images and complex layout are not preserved.</p>',
-    'Excel to PDF': '<p class="muted">First worksheet cell text. Charts and formulas are not preserved.</p>',
-    'PowerPoint to PDF': '<p class="muted">Slide text only. Themes and images are not preserved.</p>',
-    'EPUB to PDF': '<p class="muted">Chapter text from the EPUB spine. CSS and media are not preserved.</p>',
-    'PDF/A Helper': '<p class="muted">Readiness checklist, not a PDF/A certification.</p>',
-    'OCR PDF': '<p class="muted">Reads each page in this browser. Photographed scans take longer. Selectable text layer is approximate.</p>'
+    'Word to PDF': '<p class="note">Keeps DOCX paragraph text and Word heading styles. Drops images and layout.</p>',
+    'Excel to PDF': '<p class="note">Exports the first sheet as tab-separated cell text. Drops charts and formulas.</p>',
+    'PowerPoint to PDF': '<p class="note">One PDF page per slide, text only. Drops themes and images.</p>',
+    'EPUB to PDF': '<p class="note">Chapter text from the EPUB spine. Drops CSS and media.</p>',
+    'PDF/A Helper': '<p class="note">Checklist only — not a PDF/A certificate.</p>',
+    'OCR PDF': '<p class="note">Reads the PDF text layer when it exists; otherwise OCRs each page here. Scans are slower.</p>'
   };
   return map[title] || '';
 }
@@ -288,21 +304,33 @@ export async function mountPdf(root, tool) {
       if (['Word to PDF', 'Excel to PDF', 'PowerPoint to PDF', 'EPUB to PDF'].includes(title)) {
         if (files.length !== 1) throw Error('Choose exactly one source file.');
         const JSZip = await loadJSZip(); let pages = [];
-        if (title === 'Word to PDF') pages = [{ label: files[0].name, text: await extractDocxText(files[0], JSZip) }];
+        if (title === 'Word to PDF') {
+          const raw = await extractDocxText(files[0], JSZip);
+          const chunks = raw.split(/\n(?=#{1,3}\s)/);
+          pages = (chunks.length > 1 ? chunks : [raw]).map((chunk, i) => {
+            const lines = chunk.trim().split(/\n/);
+            const heading = lines[0]?.match(/^#{1,3}\s+(.*)$/);
+            return {
+              label: heading ? heading[1] : (i === 0 ? files[0].name : `Part ${i + 1}`),
+              text: heading ? lines.slice(1).join('\n') : chunk
+            };
+          });
+        }
         if (title === 'Excel to PDF') pages = [{ label: 'Sheet 1', text: await extractXlsxText(files[0], JSZip) }];
         if (title === 'PowerPoint to PDF') pages = (await extractPptxText(files[0], JSZip)).map((x, i) => ({ label: `Slide ${i + 1}`, text: x }));
         if (title === 'EPUB to PDF') pages = (await extractEpubText(files[0], JSZip)).map((x, i) => ({ label: `Chapter ${i + 1}`, text: x }));
-        await saveDoc(await textPagesToPdf(PDFDocument, StandardFonts, rgb, pages, title), 'megaplan-converted.pdf');
-        setOut(body, `Created a text-oriented PDF from ${files[0].name}. Complex formatting is not preserved.`); return;
+        const doc = await textPagesToPdf(PDFDocument, StandardFonts, rgb, pages, title);
+        await saveDoc(doc, 'megaplan-converted.pdf');
+        setOut(body, `Saved ${doc.getPageCount()}-page text PDF from ${files[0].name}. Text and headings only.`); return;
       }
       if (!files.length) throw Error('Choose at least one file.');
       if (title === 'Merge PDFs') {
-        const out = await PDFDocument.create();
-        for (const f of files) {
-          const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
-          (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
-        }
-        await saveDoc(out, 'megaplan-merged.pdf'); setOut(body, `Merged ${files.length} PDFs.`); return;
+        if (files.length < 2) throw Error('Choose at least two PDFs to merge.');
+        const buffers = [];
+        for (const f of files) buffers.push(await f.arrayBuffer());
+        const out = await mergePdfBuffers(PDFDocument, buffers);
+        await saveDoc(out, 'megaplan-merged.pdf');
+        setOut(body, `Merged ${files.length} files → ${out.getPageCount()} page(s).`); return;
       }
       if (title === 'PDF Batch Rename') {
         const JSZip = await loadJSZip(); const zip = new JSZip();
@@ -430,19 +458,16 @@ export async function mountPdf(root, tool) {
         setOut(body, `Structural rewrite.\nBefore: ${Math.round(files[0].size / 1024)} KB\nAfter: ${Math.round(b.byteLength / 1024)} KB\nEmbedded images are not recompressed in this mode.`); return;
       }
       if (title === 'Split PDF') {
-        const chunk = Math.max(1, Number(q('pages')?.value) || 10), prefix = q('prefix')?.value || 'split', parts = [];
-        for (let start = 0; start < n; start += chunk) {
-          const end = Math.min(n, start + chunk);
-          const d = await createFromIndices(src, Array.from({ length: end - start }, (_, i) => start + i), PDFDocument);
-          parts.push({ name: `${prefix}-${String(parts.length + 1).padStart(2, '0')}.pdf`, b: await d.save({ useObjectStreams: true, addDefaultPage: false }) });
-        }
-        if (parts.length === 1) downloadBlob(new Blob([parts[0].b], { type: 'application/pdf' }), parts[0].name);
+        const chunk = Math.max(1, Number(q('pages')?.value) || 10);
+        const prefix = q('prefix')?.value || 'split';
+        const parts = await splitPdfBuffers(PDFDocument, await files[0].arrayBuffer(), { pagesPerPart: chunk, prefix });
+        if (parts.length === 1) downloadBlob(new Blob([parts[0].bytes], { type: 'application/pdf' }), parts[0].name);
         else {
           const JSZip = await loadJSZip(); const zip = new JSZip();
-          parts.forEach(p => zip.file(p.name, p.b));
+          parts.forEach(p => zip.file(p.name, p.bytes));
           downloadBlob(await zip.generateAsync({ type: 'blob' }), files[0].name.replace(/\.pdf$/i, '') + '-split.zip');
         }
-        setOut(body, `Created ${parts.length} part(s); every source page is included once.`); return;
+        setOut(body, `Split into ${parts.length} part(s) (${parts.length === 1 ? 'PDF' : 'ZIP'}).`); return;
       }
       if (['Extract PDF Pages', 'PDF Page Extractor'].includes(title)) {
         await saveDoc(await createFromIndices(src, indices, PDFDocument), 'megaplan-extracted.pdf');
@@ -600,6 +625,15 @@ export async function mountPdf(root, tool) {
         const pdfjs = await loadPdfJs();
         const task = await pdfjs.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
         const JSZip = await loadJSZip(); const zip = new JSZip(); let extracted = 0;
+        // pdf.js 4.x resolves image XObjects asynchronously; objs.get(name, cb) waits,
+        // while await objs.get(name) throws "isn't resolved yet" and skips every image.
+        const resolveObj = (objs, name) => new Promise((resolve, reject) => {
+          try {
+            const maybe = objs.get(name, img => resolve(img));
+            if (maybe && typeof maybe.then === 'function') maybe.then(resolve, reject);
+            else if (maybe && typeof maybe === 'object' && (maybe.width || maybe.data || maybe.bitmap)) resolve(maybe);
+          } catch (err) { reject(err); }
+        });
         for (let i = 1; i <= task.numPages; i++) {
           setProgress(body, (i / task.numPages) * 100, `Extracting images from page ${i}`);
           const page = await task.getPage(i); const ops = await page.getOperatorList(); const names = new Set();
@@ -611,7 +645,7 @@ export async function mountPdf(root, tool) {
           }
           for (const nm of names) {
             try {
-              const image = await page.objs.get(nm);
+              const image = await resolveObj(page.objs, nm);
               const w = Number(image?.width), h = Number(image?.height), data = image?.data;
               let blob = null;
               if (image?.bitmap) {
@@ -629,7 +663,7 @@ export async function mountPdf(root, tool) {
                 blob = await new Promise(r => c.toBlob(r, 'image/png'));
               }
               if (blob) { extracted++; zip.file(`page-${i}-${extracted}.png`, blob); }
-            } catch { /* skip */ }
+            } catch { /* skip undecodable XObject */ }
           }
           await page.cleanup?.();
         }
@@ -642,36 +676,68 @@ export async function mountPdf(root, tool) {
         const pages = await extractPageTexts(files[0], (i, total) => setProgress(body, (i / total) * 100, `Reading page ${i} of ${total}`));
         setProgress(body, null);
         const headed = q('onePerPage')?.checked !== false;
-        const blocks = pages.map((p, i) => headed ? `Page ${i + 1}\n${p}` : p);
+        const blocks = pages.flatMap((p, i) => {
+          const lines = String(p || '').split(/\n/);
+          const out = headed ? [`Page ${i + 1}`] : [];
+          for (const line of lines) {
+            if (looksLikeHeading(line)) out.push(`# ${line.replace(/^#{1,6}\s+/, '')}`);
+            else out.push(line);
+          }
+          return out;
+        });
         const JSZip = await loadJSZip();
-        if (title === 'PDF to HTML') downloadBlob(new Blob([`<main>${pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><pre>${esc(p)}</pre></section>`).join('')}</main>`], { type: 'text/html' }), 'megaplan.html');
-        else if (title === 'PDF to Markdown') downloadText(pages.map((p, i) => `## Page ${i + 1}\n\n${p}`).join('\n\n'), 'megaplan.md', 'text/markdown');
-        else if (title === 'PDF to RTF') downloadText('{\\rtf1\\ansi ' + pages.join('\\par ').replace(/[\\{}]/g, '\\$&') + '}', 'megaplan.rtf', 'application/rtf');
+        if (title === 'PDF to HTML') {
+          const html = pages.map((p, i) => {
+            const bodyHtml = String(p || '').split(/\n/).map(line =>
+              looksLikeHeading(line) ? `<h2>${esc(line)}</h2>` : `<p>${esc(line || ' ')}</p>`
+            ).join('');
+            return `<section><h1>Page ${i + 1}</h1>${bodyHtml}</section>`;
+          }).join('');
+          downloadBlob(new Blob([`<main>${html}</main>`], { type: 'text/html' }), 'megaplan.html');
+        } else if (title === 'PDF to Markdown') {
+          downloadText(pages.map((p, i) => {
+            const bodyMd = String(p || '').split(/\n/).map(line =>
+              looksLikeHeading(line) ? `### ${line.replace(/^#{1,6}\s+/, '')}` : line
+            ).join('\n');
+            return `## Page ${i + 1}\n\n${bodyMd}`;
+          }).join('\n\n'), 'megaplan.md', 'text/markdown');
+        } else if (title === 'PDF to RTF') downloadText('{\\rtf1\\ansi ' + pages.join('\\par ').replace(/[\\{}]/g, '\\$&') + '}', 'megaplan.rtf', 'application/rtf');
         else if (title === 'PDF to Word') downloadBlob(await wrapDocx(JSZip, blocks), 'megaplan.docx');
         else if (title === 'PDF to Excel') downloadBlob(await wrapXlsx(JSZip, pages.flatMap((p, i) => [[`Page ${i + 1}`], ...p.split('\n').map(line => [line])])), 'megaplan.xlsx');
         else if (title === 'PDF to PowerPoint') downloadBlob(await wrapPptx(JSZip, pages.map((p, i) => `Page ${i + 1}\n${p}`)), 'megaplan.pptx');
         else if (title === 'PDF to EPUB') downloadBlob(await wrapEpub(JSZip, pages), 'megaplan.epub');
         else downloadText(blocks.join('\n\n'), 'megaplan.txt', 'text/plain');
-        setOut(body, `Extracted ${pages.length} page(s). Layout is reconstructed as text.`); return;
+        setOut(body, `Extracted text from ${pages.length} page(s). Headings guessed from short lines.`); return;
       }
       if (title === 'OCR PDF') {
         const pdfjs = await loadPdfJs();
         const task = await pdfjs.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
-        const Tesseract = (await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm')).default;
         const outDoc = await PDFDocument.create();
         const font = await outDoc.embedFont(StandardFonts.Helvetica);
         const texts = [];
+        let usedOcr = false;
+        let Tesseract = null;
         for (let i = 1; i <= task.numPages; i++) {
           setProgress(body, (i / task.numPages) * 100, `Reading page ${i} of ${task.numPages}`);
           setOut(body, `Reading page ${i} of ${task.numPages}…`);
           const page = await task.getPage(i);
+          const layerText = getPdfTextLines(await page.getTextContent()).join('\n').trim();
+          let ocrText = '';
           const vp = page.getViewport({ scale: 1.6 });
           const canvas = document.createElement('canvas'); canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
           await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-          const { data } = await Tesseract.recognize(blob, 'eng');
-          const text = String(data?.text || '').trim(); texts.push(text);
-          const img = await outDoc.embedPng(await blob.arrayBuffer());
+          if (layerText.replace(/\s+/g, '').length < 40) {
+            if (!Tesseract) Tesseract = (await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/+esm')).default;
+            const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+            const { data } = await Tesseract.recognize(blob, 'eng');
+            ocrText = String(data?.text || '').trim();
+          }
+          const chosen = chooseOcrPageText(layerText, ocrText);
+          if (chosen.source === 'ocr') usedOcr = true;
+          const text = chosen.text;
+          texts.push(text);
+          const pngBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+          const img = await outDoc.embedPng(await pngBlob.arrayBuffer());
           const np = outDoc.addPage([vp.width / 1.6, vp.height / 1.6]);
           np.drawImage(img, { x: 0, y: 0, width: np.getWidth(), height: np.getHeight() });
           let ty = 3;
@@ -684,7 +750,7 @@ export async function mountPdf(root, tool) {
         setProgress(body, null);
         await saveDoc(outDoc, 'megaplan-ocr.pdf');
         downloadText(texts.map((t, i) => `--- Page ${i + 1} ---\n${t}`).join('\n\n'), 'megaplan-ocr.txt');
-        setOut(body, `Read ${task.numPages} page(s). Searchable layer is approximate. A text file was also saved.`); return;
+        setOut(body, `${task.numPages} page(s)${usedOcr ? ', OCR on sparse pages' : ', text layer'}. Saved searchable PDF + .txt.\n\n${texts.map((t, i) => `--- Page ${i + 1} ---\n${t}`).join('\n\n').slice(0, 4000)}`); return;
       }
       if (title === 'Redact PDF') {
         const specs = (q('redactions')?.value || '').split(';').map(x => x.trim()).filter(Boolean).map(token => {
@@ -714,4 +780,95 @@ export async function mountPdf(root, tool) {
       setOut(body, 'Error: ' + (e.message || e));
     }
   };
+}
+
+/** PDF Study Pack Maker — outline, questions, printable PDF from text layer. */
+export async function mountStudyPack(root, tool) {
+  const body = mountShell(root, {
+    ...tool,
+    description: 'From a PDF: outline headings, list numbered questions, download Markdown and a printable PDF.'
+  }, fileForm({
+    accept: 'application/pdf',
+    run: 'Make study pack',
+    extra: '<p class="note">Needs selectable text. For scans, run OCR PDF first.</p>'
+  }));
+  const drop = wireDrop(body);
+  body.querySelector('#run').onclick = async () => {
+    try {
+      const files = drop.getFiles();
+      if (files.length !== 1) throw Error('Choose one PDF.');
+      setOut(body, 'Reading…');
+      const pdfjs = await loadPdfJs();
+      const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+      const task = await pdfjs.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
+      const pages = [];
+      for (let i = 1; i <= task.numPages; i++) {
+        setProgress(body, (i / task.numPages) * 100, `Page ${i}/${task.numPages}`);
+        const page = await task.getPage(i);
+        pages.push(getPdfTextLines(await page.getTextContent()).join('\n'));
+        await page.cleanup?.();
+      }
+      await task.cleanup?.();
+      setProgress(body, null);
+      const pack = buildStudyPack(pages, { title: files[0].name.replace(/\.pdf$/i, '') + ' study pack' });
+      downloadText(pack.markdown, 'megaplan-study-pack.md', 'text/markdown');
+      const doc = await textPagesToPdf(PDFDocument, StandardFonts, rgb, studyPackToPdfPages(pack), pack.title);
+      await saveDoc(doc, 'megaplan-study-pack.pdf');
+      setOut(body, `${pack.pageCount} page(s) → ${pack.outline.length} heading(s), ${pack.questions.length} question(s). Downloaded .md + PDF.`);
+    } catch (e) {
+      setProgress(body, null);
+      setOut(body, 'Error: ' + (e.message || e));
+    }
+  };
+}
+
+/** Slide Outline from PDF — page titles/bullets from a PDF the user uploads. */
+export async function mountSlideOutline(root, tool) {
+  const body = mountShell(root, {
+    ...tool,
+    description: 'Turn each PDF page into a title plus short bullets from its text.'
+  }, fileForm({
+    accept: 'application/pdf',
+    run: 'Build outline',
+    extra: '<p class="note">Upload a PDF you have. This does not fetch decks from the web.</p>'
+  }));
+  const drop = wireDrop(body);
+  body.querySelector('#run').onclick = async () => {
+    try {
+      const files = drop.getFiles();
+      if (files.length !== 1) throw Error('Choose one PDF.');
+      setOut(body, 'Reading…');
+      const pdfjs = await loadPdfJs();
+      const task = await pdfjs.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
+      const pages = [];
+      for (let i = 1; i <= task.numPages; i++) {
+        setProgress(body, (i / task.numPages) * 100, `Page ${i}/${task.numPages}`);
+        const page = await task.getPage(i);
+        pages.push(getPdfTextLines(await page.getTextContent()).join('\n'));
+        await page.cleanup?.();
+      }
+      await task.cleanup?.();
+      setProgress(body, null);
+      const outline = buildSlideOutline(pages);
+      const md = outline.map(s => `## ${s.page}. ${s.title}\n${s.bullets.map(b => `- ${b}`).join('\n')}`).join('\n\n');
+      downloadText(md, 'megaplan-slide-outline.md', 'text/markdown');
+      setOut(body, md.slice(0, 6000) || 'No text found on these pages.');
+    } catch (e) {
+      setProgress(body, null);
+      setOut(body, 'Error: ' + (e.message || e));
+    }
+  };
+}
+
+/**
+ * WS-INT calls register(handlers) to wire studio + study helpers.
+ * Existing engines.js still imports mountPdf directly until then.
+ */
+export function register(handlers) {
+  for (const title of PDF_STUDIO_TITLES) {
+    handlers[title] = (root, tool) => mountPdf(root, tool);
+  }
+  handlers['Image to PDF'] = (root, tool) => mountPdf(root, { ...tool, title: 'Images to PDF' });
+  handlers['PDF Study Pack Maker'] = (root, tool) => mountStudyPack(root, tool);
+  handlers['Slide Outline from PDF'] = (root, tool) => mountSlideOutline(root, tool);
 }

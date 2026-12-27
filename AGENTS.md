@@ -7,9 +7,11 @@ Branch for this session: `arena/01a0dd3c-megaplan` (do not switch branches or pu
 Read before editing:
 
 1. `docs/ARCHITECTURE.md` — how the desk, wiki, and APIs fit together
-2. `docs/CHANGELOG.md` — what changed in the MegaPLAN rebuild
-3. `MASTER_CONTEXT.md` — product rules that still apply
-4. This file
+2. `docs/MEGAPLAN_PLAN.md` — measured live status, replacements, and parallel workstreams
+3. `docs/DESIGN.md` — tokens, shell, and component conventions
+4. `docs/CHANGELOG.md` — what changed in the MegaPLAN rebuild
+5. `MASTER_CONTEXT.md` — product rules that still apply
+6. This file
 
 ## What this product is
 MegaPLAN is **not** a clone of freetoolforge.org. The customer UI is a **desktop file manager** (folders + browser chrome) on large screens and **Android Files** on phones.
@@ -55,10 +57,12 @@ public/js/pdf-engine.js    PDF studio (thumbs, n-up, booklet, fill, OCR via tess
 public/js/pdf-ops.js       PDF algorithms used by the studio
 public/js/audio-studio.js  Audacity-like multi-track DAW (waveform, mix, MP3 via lamejs, IndexedDB autosave)
 public/js/youtube-tools.js YouTube Transcript (timedtext + Piped fallback), Playlist Lister, Chapter Generator
-public/js/ai-mode.js       AI Mode — combine tools, 4-digit session, private tools, prompts for Gemini 1M / NotebookLM
+public/js/ai-mode.js       AI Mode — combine tools, skills picker, 4-digit session, private tools, prompts for Gemini 1M / NotebookLM
+public/js/skills.js        Reusable AI skill packs (PPT, PDF, notes, resume, invoice, CSV, image, research)
+public/data/skills.json    Skill registry (when / steps / tools / output) — append to add a skill
 public/js/agentic-pdf.js   Agentic PDF Splitter + Question Paper to Notes (OCR, detect Qs/chapters, batch, prompt gen)
 public/agent/              Wiki Agent (Codex-style) + Self Agent
-lib/nvidia.js          server-only provider client (defaults to deepseek-v4.1-flash)
+lib/nvidia.js          server-only provider client (defaults to z-ai/glm-5.3-flash)
 lib/api/ai.js                  writing assistant (identity hidden)
 lib/api/agent-*.js             wiki plan/publish/dispatch/status/health
 lib/api/youtube-transcript.js  YouTube captions fetcher (YouTube timedtext + Piped/Invidious fallback, SRT/VTT/JSON)
@@ -80,7 +84,7 @@ changes.patch              original 13-file Codex patch (737 lines, verified)
 Codex-style split: chat on the left, live browser window on the right, Deploy in the chrome.
 1. User prompt.
 2. Probe for “what model are you?” → refusal.
-3. Hosted: `POST /api/agent-plan` → NVIDIA NIM. Default model `deepseek-ai/deepseek-v4.1-flash` if `NVIDIA_AGENT_MODEL` is unset. **Only `NVIDIA_API_KEY` is required, and it must be on Vercel** — GitHub Actions secrets are not visible to the website.
+3. Hosted: `POST /api/agent-plan` → NVIDIA NIM. Default model `z-ai/glm-5.3-flash` (public NIM catalog) if `NVIDIA_AGENT_MODEL` is unset; falls back to Gemma / MiniMax / Qwen ids on model-not-found. **Only `NVIDIA_API_KEY` is required, and it must be on Vercel** — GitHub Actions secrets are not visible to the website.
 4. Self Agent: browser calls the user’s `/v1/chat/completions`.
 5. Constrained JSON schema (blocks + optional `api` expression). Prefer a working calculator/API when asked.
 6. Sandboxed iframe preview + declarative tests; use Local outline if hosted writing is unconfigured (not AI-written).

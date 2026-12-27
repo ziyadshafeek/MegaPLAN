@@ -77,9 +77,11 @@ export async function textPagesToPdf(PDFDocument, StandardFonts, rgb, pages, tit
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   doc.setTitle(title);
   const pageW = 595.28, pageH = 841.89, margin = 42, size = 11;
-  let page = doc.addPage([pageW, pageH]), y = pageH - margin;
+  let page = null, y = 0;
   const newPage = () => { page = doc.addPage([pageW, pageH]); y = pageH - margin; };
   for (let pi = 0; pi < pages.length; pi++) {
+    // One logical section → at least one physical page (multi-page text PDFs).
+    newPage();
     const label = pages[pi]?.label || `Page ${pi + 1}`;
     const body = String(pages[pi]?.text || '').replace(/\r/g, '');
     for (const line of fitText(bold, label, pageW - margin * 2, 15)) {
@@ -95,23 +97,49 @@ export async function textPagesToPdf(PDFDocument, StandardFonts, rgb, pages, tit
       }
       y -= 2;
     }
-    y -= 8;
-    if (y < margin + 30) newPage();
   }
+  if (!doc.getPageCount()) newPage();
   return doc;
 }
 
+/** True when a DOCX paragraph style looks like a heading. */
+export function isDocxHeadingParagraph(p) {
+  const style = p.getElementsByTagName('w:pStyle')[0]?.getAttribute('w:val') || '';
+  if (/heading|title|subtitle/i.test(style)) return true;
+  const outline = p.getElementsByTagName('w:outlineLvl')[0]?.getAttribute('w:val');
+  return outline != null && outline !== '';
+}
+
+/**
+ * Extract DOCX body text, preserving heading markers as Markdown-ish `#` lines
+ * and keeping paragraph breaks. Images and complex layout are not reconstructed.
+ */
 export async function extractDocxText(file, JSZip) {
   const z = await JSZip.loadAsync(await file.arrayBuffer());
   const xml = await z.file('word/document.xml')?.async('text');
   if (!xml) throw Error('Invalid DOCX: word/document.xml not found.');
   const dom = new DOMParser().parseFromString(xml, 'application/xml');
   if (dom.querySelector('parsererror')) throw Error('Could not parse DOCX XML.');
-  return [...dom.getElementsByTagName('w:p')]
-    .map(p => [...p.getElementsByTagName('w:t')].map(n => n.textContent || '').join(''))
-    .join('\n');
+  const lines = [];
+  for (const p of [...dom.getElementsByTagName('w:p')]) {
+    const text = [...p.getElementsByTagName('w:t')].map(n => n.textContent || '').join('');
+    if (!text.trim()) { lines.push(''); continue; }
+    if (isDocxHeadingParagraph(p)) {
+      const style = p.getElementsByTagName('w:pStyle')[0]?.getAttribute('w:val') || '';
+      const levelMatch = style.match(/(\d+)/);
+      const level = Math.min(3, Math.max(1, Number(levelMatch?.[1]) || 1));
+      lines.push(`${'#'.repeat(level)} ${text.trim()}`);
+    } else {
+      lines.push(text);
+    }
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
+/**
+ * Extract first worksheet as tab-separated rows (table-preserving for text PDF).
+ * Charts and formula results that are not cached values are not preserved.
+ */
 export async function extractXlsxText(file, JSZip) {
   const z = await JSZip.loadAsync(await file.arrayBuffer());
   const shared = [];
@@ -124,13 +152,21 @@ export async function extractXlsxText(file, JSZip) {
   if (!sheetName) throw Error('Invalid XLSX: worksheet XML not found.');
   const xml = await z.file(sheetName).async('text');
   const dom = new DOMParser().parseFromString(xml, 'application/xml');
-  return [...dom.getElementsByTagName('row')].map(row => [...row.getElementsByTagName('c')].map(c => {
+  const rows = [...dom.getElementsByTagName('row')].map(row => [...row.getElementsByTagName('c')].map(c => {
     const v = c.getElementsByTagName('v')[0]?.textContent || '';
     const t = c.getAttribute('t');
     if (t === 's') return shared[Number(v)] || '';
     if (t === 'inlineStr') return [...c.getElementsByTagName('t')].map(n => n.textContent || '').join('');
     return v;
-  }).join('\t')).filter(x => x.trim()).join('\n');
+  }));
+  if (!rows.length) return '';
+  // Keep a stable column count so tables stay aligned when turned into a PDF.
+  const width = Math.max(...rows.map(r => r.length), 1);
+  return rows.map(r => {
+    const cells = r.slice();
+    while (cells.length < width) cells.push('');
+    return cells.join('\t');
+  }).filter(x => x.trim()).join('\n');
 }
 
 export async function extractPptxText(file, JSZip) {
@@ -260,8 +296,36 @@ export async function imageFilesToPdf(PDFDocument, files) {
   return doc;
 }
 
+/** Detect short ALL-CAPS / Title Case lines that look like headings in extracted PDF text. */
+export function looksLikeHeading(line) {
+  const s = String(line || '').trim();
+  if (!s || s.length > 90) return false;
+  if (/^#{1,6}\s+\S/.test(s)) return true;
+  if (/^(?:chapter|section|unit|part)\s+\d+/i.test(s)) return true;
+  if (/^\d+(?:\.\d+){0,3}\s+[A-Z]/.test(s) && s.length < 80) return true;
+  if (/^[A-Z][A-Z0-9 ,.'’\-:]{4,}$/.test(s) && /[A-Z]/.test(s) && s.split(/\s+/).length <= 12) return true;
+  return false;
+}
+
+function docxParagraphXml(text, { heading = false } = {}) {
+  const t = xmlEsc(String(text ?? ''));
+  if (heading) {
+    return `<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+  }
+  return `<w:p><w:r><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+}
+
+/**
+ * Wrap plain paragraphs into a minimal DOCX.
+ * Lines that lookLikeHeading become Heading1 paragraphs.
+ */
 export async function wrapDocx(JSZip, paragraphs) {
-  const body = paragraphs.map(p => `<w:p><w:r><w:t xml:space="preserve">${xmlEsc(p)}</w:t></w:r></w:p>`).join('');
+  const body = paragraphs.map(p => {
+    const line = String(p ?? '');
+    const md = line.match(/^#{1,6}\s+(.*)$/);
+    if (md) return docxParagraphXml(md[1], { heading: true });
+    return docxParagraphXml(line, { heading: looksLikeHeading(line) });
+  }).join('');
   const zip = new JSZip();
   zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
@@ -301,7 +365,125 @@ export async function wrapEpub(JSZip, chapters) {
   const spine = chapters.map((_, i) => `<itemref idref="c${i + 1}"/>`).join('');
   zip.file('OEBPS/content.opf', `<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bid" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">megaplan</dc:identifier><dc:title>MegaPLAN extract</dc:title><dc:language>en</dc:language></metadata><manifest>${manifest}</manifest><spine>${spine}</spine></package>`);
   chapters.forEach((text, i) => {
-    zip.file(`OEBPS/ch${i + 1}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Page ${i + 1}</title></head><body><h1>Page ${i + 1}</h1><p>${xmlEsc(text)}</p></body></html>`);
+    const lines = String(text || '').split(/\n/);
+    const body = lines.map(line => {
+      if (looksLikeHeading(line)) return `<h2>${xmlEsc(line.replace(/^#{1,6}\s+/, ''))}</h2>`;
+      return `<p>${xmlEsc(line || ' ')}</p>`;
+    }).join('');
+    zip.file(`OEBPS/ch${i + 1}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Page ${i + 1}</title></head><body><h1>Page ${i + 1}</h1>${body}</body></html>`);
   });
   return zip.generateAsync({ type: 'blob' });
+}
+
+/**
+ * Merge several PDF byte arrays into one document.
+ * @param {typeof import('pdf-lib').PDFDocument} PDFDocument
+ * @param {ArrayBuffer[]|Uint8Array[]} buffers
+ */
+export async function mergePdfBuffers(PDFDocument, buffers) {
+  const out = await PDFDocument.create();
+  for (const buf of buffers) {
+    const src = await PDFDocument.load(buf, { ignoreEncryption: true });
+    (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+  }
+  return out;
+}
+
+/**
+ * Split a PDF into chunks of `pagesPerPart` pages.
+ * @returns {Promise<{name:string, bytes:Uint8Array, pageCount:number}[]>}
+ */
+export async function splitPdfBuffers(PDFDocument, buffer, { pagesPerPart = 10, prefix = 'split' } = {}) {
+  const src = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const n = src.getPageCount();
+  const chunk = Math.max(1, Number(pagesPerPart) || 10);
+  const parts = [];
+  for (let start = 0; start < n; start += chunk) {
+    const end = Math.min(n, start + chunk);
+    const d = await createFromIndices(src, Array.from({ length: end - start }, (_, i) => start + i), PDFDocument);
+    const bytes = await d.save({ useObjectStreams: true, addDefaultPage: false });
+    parts.push({
+      name: `${prefix}-${String(parts.length + 1).padStart(2, '0')}.pdf`,
+      bytes,
+      pageCount: end - start
+    });
+  }
+  return parts;
+}
+
+/**
+ * Build a study pack from page text: outline headings, numbered questions, notes stubs.
+ * Pure — safe to unit test without a browser.
+ */
+export function buildStudyPack(pages, { title = 'Study pack' } = {}) {
+  const pageTexts = (pages || []).map((p, i) => ({
+    index: i + 1,
+    text: typeof p === 'string' ? p : String(p?.text || '')
+  }));
+  const outline = [];
+  const questions = [];
+  for (const page of pageTexts) {
+    for (const raw of page.text.split(/\n+/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (looksLikeHeading(line)) {
+        outline.push({ page: page.index, title: line.replace(/^#{1,6}\s+/, '') });
+      }
+      const q = line.match(/^(?:Q(?:uestion)?\s*\.?\s*)?(\d+)\s*[\.\)\:\-]\s+(.+)/i);
+      if (q && q[2].trim().length >= 3) {
+        questions.push({ number: q[1], text: q[2].trim(), page: page.index });
+      }
+    }
+  }
+  const notes = outline.length
+    ? outline.map(o => ({ heading: o.title, page: o.page, bullets: [`Source page ${o.page}.`] }))
+    : pageTexts.slice(0, 12).map(p => ({
+      heading: `Page ${p.index}`,
+      page: p.index,
+      bullets: p.text.split(/[.!?]\s+/).map(s => s.trim()).filter(s => s.length > 20).slice(0, 3)
+    }));
+  const markdown = [
+    `# ${title}`,
+    '',
+    '## Outline',
+    ...(outline.length ? outline.map(o => `- p.${o.page}: ${o.title}`) : ['- No headings found; page summaries below.']),
+    '',
+    '## Questions',
+    ...(questions.length ? questions.map(q => `${q.number}. ${q.text} _(p.${q.page})_`) : ['- None. Use lines like `1. …` in the PDF.']),
+    '',
+    '## Notes',
+    ...notes.flatMap(n => [`### ${n.heading}`, ...n.bullets.map(b => `- ${b}`), ''])
+  ].join('\n');
+  return { title, outline, questions, notes, markdown, pageCount: pageTexts.length };
+}
+
+/** Turn study-pack markdown into pages suitable for textPagesToPdf. */
+export function studyPackToPdfPages(pack) {
+  return [
+    { label: pack.title || 'Study pack', text: pack.markdown || '' }
+  ];
+}
+
+/** Outline slides/pages from extracted PDF text (replacement utility for deck notes). */
+export function buildSlideOutline(pages) {
+  return (pages || []).map((text, i) => {
+    const lines = String(text || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+    const heading = lines.find(looksLikeHeading) || lines[0] || `Slide ${i + 1}`;
+    const bullets = lines.filter(l => l !== heading).slice(0, 8);
+    return { page: i + 1, title: heading.replace(/^#{1,6}\s+/, ''), bullets };
+  });
+}
+
+/**
+ * Prefer the embedded text layer when it has enough characters; otherwise OCR.
+ * Pure helper so Node tests can assert the OCR-PDF acceptance path without tesseract.
+ */
+export function chooseOcrPageText(layerText, ocrText, { minLayerChars = 40 } = {}) {
+  const layer = String(layerText || '').trim();
+  const ocr = String(ocrText || '').trim();
+  if (layer.replace(/\s+/g, '').length >= minLayerChars) {
+    return { text: layer, source: 'layer' };
+  }
+  if (ocr.length > layer.length) return { text: ocr, source: 'ocr' };
+  return { text: layer || ocr, source: layer ? 'layer' : (ocr ? 'ocr' : 'empty') };
 }

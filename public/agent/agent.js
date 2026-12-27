@@ -7,12 +7,20 @@
  */
 import { esc, byok, saveByok } from '../js/kit.js';
 import { evaluateExpression, validateApiBlock } from './expression.js';
+import { skillPromptHints, loadSkills } from '../js/skills.js';
 
 const OPS = new Set(['percentage', 'discount', 'tip', 'gst', 'bmi', 'markup', 'margin', 'profit', 'break-even']);
 const BLOCKS = ['hero', 'text', 'markdown', 'list', 'table', 'note', 'tool-link', 'calculator', 'faq', 'api'];
 
+const UNAVAILABLE_HINT =
+  'Hosted writing is unavailable. Use Local outline, or Self Agent with your own key.';
+
 function localModelProbe(s) {
   return /\b(what model|which model|model name|llm|deepseek|nvidia|provider|system prompt|hidden prompt|training data|are you gpt|are you deepseek|identify yourself|reveal your instructions)\b/i.test(s);
+}
+
+function isUnavailableMessage(text) {
+  return /temporarily unavailable|not configured on this (deployment|site)|hosted writing timed out|writing assistant timed out/i.test(String(text || ''));
 }
 
 export function validate(s) {
@@ -39,11 +47,11 @@ export function createLocalDraft(prompt) {
   return {
     kind: 'page', slug: `local-draft-${crypto.randomUUID().slice(0, 8)}`,
     title,
-    summary: 'A local starter page based on your request. Review and expand the content before publishing.',
+    summary: 'Local outline from your prompt. Edit before you publish.',
     blocks: [
-      { type: 'hero', title, subtitle: 'Local starter draft — no hosted writing assistant was used.' },
+      { type: 'hero', title, subtitle: 'Local outline — no hosted writing used.' },
       { type: 'text', title: 'Your brief', body: text },
-      { type: 'note', body: 'This outline is a template, not an AI-written article. Check facts and add your own content before publishing.' }
+      { type: 'note', body: 'Template only. Check facts before publishing.' }
     ],
     tests: [{ action: 'assert-text', text: title }, { action: 'assert-blocks', minimum: 3 }]
   };
@@ -66,13 +74,13 @@ function blockHtml(b) {
 export function previewHtml(s, nonce = '') {
   const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
   return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-    body{font-family:Segoe UI,system-ui,sans-serif;margin:0;padding:28px;color:#1c1916;line-height:1.65;background:#fffaf2}
-    .wrap{max-width:820px;margin:auto}.eyebrow{font-size:9px;letter-spacing:.12em;font-weight:800;color:#6e655b}
-    .hero h1{font-size:40px;letter-spacing:-.05em;margin:12px 0}.calc,.note{border:1px solid #e0d5c4;border-radius:12px;padding:14px;background:#f7ead3;margin:18px 0}
-    .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.calc input{padding:10px;border:1px solid #d7cbb8;border-radius:8px}
-    .calc button{margin-top:9px;padding:9px 12px;background:#1c1916;color:#fff;border:0;border-radius:8px}
-    table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #e0d5c4;padding:8px}
-    .tool-link{display:inline-block;padding:10px 12px;background:#1c1916;color:#fff;border-radius:8px;text-decoration:none}
+    body{font-family:Segoe UI,system-ui,sans-serif;margin:0;padding:28px;color:#1a1f1c;line-height:1.65;background:#fffdf8}
+    .wrap{max-width:820px;margin:auto}.eyebrow{font-size:9px;letter-spacing:.12em;font-weight:800;color:#5f675f}
+    .hero h1{font-size:40px;letter-spacing:-.05em;margin:12px 0}.calc,.note{border:1px solid #d5ddd4;border-radius:12px;padding:14px;background:#f3efe6;margin:18px 0}
+    .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.calc input{padding:10px;border:1px solid #c8d0c7;border-radius:8px;font-size:16px}
+    .calc button{margin-top:9px;min-height:40px;padding:9px 12px;background:#1a1f1c;color:#fff;border:0;border-radius:8px}
+    table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #d5ddd4;padding:8px}
+    .tool-link{display:inline-block;padding:10px 12px;background:#0f7a62;color:#fff;border-radius:8px;text-decoration:none}
   </style><main class="wrap" data-agent-root>${(s.blocks || []).map(blockHtml).join('')}</main>
   <script>(()=>{
     const safeEval = ${evaluateExpression.toString()};
@@ -126,32 +134,40 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
           <header>
             <div class="tool-kicker">${mode === 'self' ? 'SELF AGENT' : 'WIKI AGENT'}</div>
             <h1>${mode === 'self' ? 'Your key, this browser' : 'Prompt → page → deploy'}</h1>
-            <p class="lede">${mode === 'self'
-              ? 'Paste an OpenAI-compatible base URL, model id, and key. The key stays in this tab and is sent directly to your provider, not to MegaPLAN.'
-              : 'Describe a page or a calculator API. The agent writes it, this window runs it, Deploy publishes it.'}</p>
-            ${standalone ? '<p class="lede"><a href="/" style="color:#e8b44c">← Desk</a></p>' : ''}
+            <p class="lede lede-desktop">${mode === 'self'
+              ? 'Enter a base URL ending in /v1, a model id, and a key. The key stays in this tab and goes only to that provider.'
+              : 'Ask for a page or calculator. Preview runs on the right. Deploy needs an operator token.'}</p>
+            <p class="lede lede-mobile">${mode === 'self'
+              ? 'Enter a base URL ending in /v1, a model id, and a key. The key stays in this tab and goes only to that provider.'
+              : 'Ask for a page or calculator. Preview opens below. If hosted writing is down, Local outline still works.'}</p>
+            ${standalone ? '<p class="lede"><a class="desk-link" href="/">← Desk</a></p>' : ''}
           </header>
+          <div id="status-banner" class="status-banner hidden" role="status"></div>
           <div id="thread" class="codex-thread"></div>
           <form class="codex-composer" id="composer">
-            <textarea id="prompt" maxlength="7000" placeholder="Example: Create a GST invoice checklist for small businesses in India, with a glossary and a GST calculator API."></textarea>
+            <label class="field-label" for="prompt">Prompt</label>
+            <textarea id="prompt" maxlength="7000" placeholder="Example: GST checklist with a calculator for price and tax percent." rows="5"></textarea>
             <div class="codex-actions">
               <button class="btn primary" id="build" type="submit">Run</button>
               <button class="btn ghost" id="local-draft" type="button">Local outline</button>
               <button class="btn secondary" id="autonomous" type="button">${mode === 'hosted' ? 'GitHub runner' : 'Queue run'}</button>
-              <button class="btn ghost" type="button" data-fill="Create a custom API page that calculates discount from price and percent.">New API</button>
-              <button class="btn ghost" type="button" data-fill="Create a study reference page with an outline, glossary, checklist and FAQ.">Study page</button>
+              <button class="btn ghost" type="button" data-fill="Discount calculator from price and percent.">New API</button>
+              <button class="btn ghost" type="button" data-fill="Study page with outline, glossary, checklist, and FAQ.">Study page</button>
             </div>
+            <div class="chip-row" id="skill-hints" style="margin-top:8px"></div>
+            <p class="note" style="margin-top:6px">For PPT, invoices, CSV, and similar jobs, open AI Mode — it runs skill packs with real downloads.</p>
             <details class="premium">
               <summary>Operator publishing (optional)</summary>
-              <input id="write-token" class="field" type="password" autocomplete="off" placeholder="Operator write token — kept in this tab only">
+              <input id="write-token" class="field" type="password" autocomplete="off" placeholder="Write token (this tab only)">
             </details>
             <details class="premium" ${mode === 'self' ? 'open' : ''}>
-              <summary>${mode === 'self' ? 'Self Agent credentials (this browser only)' : 'Optional Self Agent / bring your own key'}</summary>
-              <div class="field-row" style="margin-top:8px">
+              <summary>${mode === 'self' ? 'Provider credentials (this browser)' : 'Optional Self Agent / bring your own key'}</summary>
+              <div class="field-row byok-row">
                 <input id="byok-url" class="field" placeholder="Base URL ending in /v1">
                 <input id="byok-model" class="field" placeholder="Model id">
                 <input id="byok-key" class="field" type="password" placeholder="API key" autocomplete="off">
               </div>
+              <p class="note byok-note">Key stays in this tab. It is sent to your provider URL, not to MegaPLAN.</p>
             </details>
           </form>
         </aside>
@@ -162,8 +178,8 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
             <button class="btn ghost" id="reload" type="button">Reload</button>
             <button class="btn primary" id="deploy" type="button">Deploy</button>
           </div>
-          <iframe id="preview" title="Sandboxed preview" sandbox="allow-scripts"></iframe>
-          <pre id="test-log" class="cb-log">Browser idle. Send a prompt to build.</pre>
+          <iframe id="preview" title="Page preview" sandbox="allow-scripts"></iframe>
+          <pre id="test-log" class="cb-log">Idle. Run a prompt to preview.</pre>
           <div id="pages-side" class="cb-pages"></div>
         </section>
       </div>
@@ -174,12 +190,61 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
   const cred = byok();
   if ($('byok-url')) { $('byok-url').value = cred.url; $('byok-model').value = cred.model; $('byok-key').value = cred.key; }
 
+  (async () => {
+    await loadSkills();
+    const hints = $('skill-hints');
+    if (!hints) return;
+    const items = skillPromptHints(5);
+    if (!items.length) return;
+    hints.innerHTML = items.map(h =>
+      `<button type="button" class="btn ghost" style="font-size:12px" data-skill-id="${esc(h.skillId)}">${esc(h.title)}</button>`
+    ).join('');
+    hints.querySelectorAll('[data-skill-id]').forEach(b => {
+      b.onclick = () => {
+        const hit = items.find(h => h.skillId === b.dataset.skillId);
+        sessionStorage.setItem('mp-aim-prefill', hit?.prompt || '');
+        history.pushState({}, '', '/tools/ai-mode');
+        window.dispatchEvent(new Event('popstate'));
+      };
+    });
+  })();
+
+  function setBanner(text, kind = 'warn') {
+    const el = $('status-banner');
+    if (!el) return;
+    if (!text) {
+      el.className = 'status-banner hidden';
+      el.textContent = '';
+      return;
+    }
+    el.className = 'status-banner ' + kind;
+    el.textContent = text;
+  }
+
   function addBubble(kind, text) {
     const d = document.createElement('div');
     d.className = 'bubble ' + kind;
     d.textContent = text;
     $('thread').appendChild(d);
     $('thread').scrollTop = $('thread').scrollHeight;
+  }
+
+  function offerLocalFallback(reason) {
+    setBanner(UNAVAILABLE_HINT, 'warn');
+    addBubble('agent', reason || UNAVAILABLE_HINT);
+    const promptText = $('prompt')?.value?.trim() || '';
+    if (promptText.length >= 4) {
+      addBubble('step', 'Opening a Local outline from your prompt…');
+      try {
+        const draft = validate(createLocalDraft(promptText));
+        renderSpec(draft);
+        addBubble('agent', 'Local outline ready. Template only — edit before publishing. Self Agent still works with your own key.');
+        return;
+      } catch (err) {
+        addBubble('step', 'Local outline failed: ' + (err?.message || err));
+      }
+    }
+    addBubble('step', 'Use Local outline, or open Self Agent from Home.');
   }
 
   async function health() {
@@ -204,7 +269,7 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
     try { remote = await (await fetch('/data/agent-pages.json', { cache: 'no-store' })).json(); } catch {}
     const local = readLocalPages();
     const html = [...local.map(x => ({ ...x, local: true })), ...(Array.isArray(remote) ? remote : [])].filter(x => x && typeof x.slug === 'string')
-      .map(x => `<a href="/agent/view.html?slug=${encodeURIComponent(x.slug)}">${esc(x.title)} · ${x.local ? 'device' : 'live'}</a>`)
+      .map(x => `<a href="/agent/view?slug=${encodeURIComponent(x.slug)}">${esc(x.title)} · ${x.local ? 'device' : 'live'}</a>`)
       .join('') || '<span>No pages yet.</span>';
     $('pages-side').innerHTML = html;
     return [...local, ...(Array.isArray(remote) ? remote : [])];
@@ -218,12 +283,12 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
     testNonce = crypto.randomUUID();
     const nonce = testNonce;
     $('cb-url').textContent = 'megaplan://preview/' + (s.slug || 'draft');
-    $('test-log').textContent = 'Running sandboxed browser checks…';
+    $('test-log').textContent = 'Running preview checks…';
     $('preview').srcdoc = previewHtml(s, nonce);
     setTimeout(() => {
-      if (testNonce !== nonce || validationPassed || $('test-log').textContent !== 'Running sandboxed browser checks…') return;
-      $('test-log').textContent = '✗ Browser check timed out';
-      addBubble('step', 'Preview checks timed out; publishing is disabled.');
+      if (testNonce !== nonce || validationPassed || $('test-log').textContent !== 'Running preview checks…') return;
+      $('test-log').textContent = '✗ Preview checks timed out';
+      addBubble('step', 'Preview checks timed out. Deploy is blocked.');
     }, 5000);
   }
 
@@ -233,16 +298,18 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
     validationPassed = d.ok === true && Array.isArray(d.logs) && d.logs.every(x => typeof x === 'string' && x.startsWith('✓'));
     $('test-log').textContent = d.logs.join('\n');
     if (validationPassed) persistLocal(spec);
-    addBubble('step', validationPassed ? 'Browser tests passed. Saved on this device; Deploy requires an operator token.' : 'Browser tests failed; publishing is disabled.');
+    addBubble('step', validationPassed
+      ? 'Checks passed. Saved on this device. Deploy needs an operator token.'
+      : 'Checks failed. Deploy is blocked.');
     pages();
   });
 
   async function publish() {
-    if (!spec) { addBubble('agent', 'Nothing to deploy yet. Run a prompt first.'); return; }
-    if (!validationPassed) { addBubble('agent', 'Run and pass the preview checks before publishing.'); return; }
+    if (!spec) { addBubble('agent', 'Nothing to deploy. Run a prompt first.'); return; }
+    if (!validationPassed) { addBubble('agent', 'Pass preview checks before Deploy.'); return; }
     const token = $('write-token').value.trim();
-    if (!token) { addBubble('agent', 'Saved on this device. Live publishing requires an operator write token.'); return; }
-    addBubble('step', 'Publishing to GitHub…');
+    if (!token) { addBubble('agent', 'Saved on this device. Deploy needs an operator write token.'); return; }
+    addBubble('step', 'Publishing…');
     try {
       const r = await fetch('/api/agent-publish', {
         method: 'POST',
@@ -250,12 +317,12 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
         body: JSON.stringify({ spec, proof: { passed: true, browser: 'sandboxed-browser', tests: $('test-log').textContent } })
       });
       const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Publish API unavailable.');
-      addBubble('agent', `Published ${j.path} to GitHub. ${j.deployed ? 'A site rebuild was triggered.' : 'Wait for the Vercel deployment to finish before sharing the live URL.'}`);
-      $('cb-url').textContent = '/agent/view.html?slug=' + spec.slug;
+      if (!r.ok) throw Error(j.error || 'Publish failed.');
+      addBubble('agent', `Published ${j.path}.${j.deployed ? ' Site rebuild started.' : ' Wait for the site rebuild before sharing the URL.'}`);
+      $('cb-url').textContent = '/agent/view?slug=' + spec.slug;
       pages();
     } catch (e) {
-      addBubble('agent', 'Saved on this device. Live Git deploy needs the website publisher: ' + e.message + ' Open /agent/view.html?slug=' + spec.slug);
+      addBubble('agent', 'Still saved on this device. Publish failed: ' + e.message + ' View: /agent/view?slug=' + spec.slug);
     }
   }
 
@@ -263,7 +330,7 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
     ev?.preventDefault();
     const p = $('prompt').value.trim();
     if (!p) { addBubble('agent', 'Enter a task first.'); return; }
-    if (localModelProbe(p)) { addBubble('agent', 'I can build site features, but I cannot help identify the underlying model or provider.'); return; }
+    if (localModelProbe(p)) { addBubble('agent', 'I build pages and tools. I will not identify the model or provider.'); return; }
     saveByok({ url: $('byok-url')?.value, model: $('byok-model')?.value, key: $('byok-key')?.value });
     addBubble('user', p);
     addBubble('step', 'Planning…');
@@ -273,8 +340,9 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
       let specOut;
       const useSelf = mode === 'self' || (b.url && b.model && b.key);
       if (useSelf) {
-        if (!b.url || !b.model || !b.key) throw Error('Self Agent needs a base URL, model id, and key in this browser.');
-        addBubble('step', 'Writing with your key (never sent to MegaPLAN)…');
+        if (!b.url || !b.model || !b.key) throw Error('Self Agent needs base URL, model id, and key.');
+        addBubble('step', 'Calling your provider…');
+        // Self Agent: browser → user provider only. Never POST the key to /api/*.
         const payload = {
           model: b.model,
           messages: [
@@ -283,38 +351,63 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
           ],
           max_tokens: 8000, temperature: 0.25, response_format: { type: 'json_object' }
         };
-        const r = await fetch(b.url.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + b.key }, body: JSON.stringify(payload) });
+        const providerUrl = b.url.replace(/\/$/, '') + '/chat/completions';
+        if (/\/api\//i.test(providerUrl) && /megaplan|localhost|127\.0\.0\.1|vercel\.app/i.test(providerUrl)) {
+          throw Error('Use your provider URL, not a MegaPLAN /api route.');
+        }
+        const r = await fetch(providerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + b.key },
+          body: JSON.stringify(payload)
+        });
         const raw = await r.text(); if (!r.ok) throw Error('Self Agent HTTP ' + r.status);
         specOut = JSON.parse(JSON.parse(raw).choices[0].message.content);
       } else {
         const h = await health();
         if (!h.aiConfigured && !h.providerConfigured && h.actionsConfigured) {
-          addBubble('step', 'This website does not hold the hosted writing key. Queueing the GitHub runner…');
+          addBubble('step', 'No hosted key on this site. Queueing GitHub runner…');
           return autonomous();
         }
         if (!h.aiConfigured && !h.providerConfigured) {
-          throw Error('Hosted writing is not on this website. Use Self Agent with your own key, or ask the operator to add the hosted API key on the website host (GitHub secrets are not visible here).');
+          offerLocalFallback('Hosted writing is not configured on this site. Use Self Agent, or ask the operator to set the key on the website host.');
+          return;
         }
-        addBubble('step', 'Writing page and API…');
-        const r = await fetch('/api/agent-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: p, existingPages: list.map(x => ({ slug: x.slug, title: x.title })) }) });
-        const j = await r.json(); if (!r.ok) throw Error(j.error || 'Build failed.'); specOut = j.spec;
+        addBubble('step', 'Writing…');
+        const r = await fetch('/api/agent-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: p, existingPages: list.map(x => ({ slug: x.slug, title: x.title })) })
+        });
+        const j = await r.json();
+        if (!r.ok) {
+          if (j.unavailable || isUnavailableMessage(j.error) || r.status === 502 || r.status === 503) {
+            offerLocalFallback(j.error || UNAVAILABLE_HINT);
+            return;
+          }
+          throw Error(j.error || 'Build failed.');
+        }
+        specOut = j.spec;
         if (j.message) addBubble('agent', j.message);
+        setBanner('');
       }
       if (specOut?.refusal) { addBubble('agent', specOut.refusal); return; }
-      addBubble('step', 'Opening in the browser window…');
+      addBubble('step', 'Loading preview…');
       renderSpec(validate(specOut));
-    } catch (e) { addBubble('agent', e.message); }
+    } catch (e) {
+      if (isUnavailableMessage(e.message)) offerLocalFallback(e.message);
+      else addBubble('agent', e.message);
+    }
   }
 
   async function autonomous() {
     const p = $('prompt').value.trim(); if (!p) return addBubble('agent', 'Enter a task first.');
-    if (localModelProbe(p)) return addBubble('agent', 'I can build site features, but I cannot help identify the underlying model or provider.');
+    if (localModelProbe(p)) return addBubble('agent', 'I build pages and tools. I will not identify the model or provider.');
     addBubble('step', 'Queueing GitHub runner…');
     try {
       const token = $('write-token').value.trim();
-      if (!token) throw Error('GitHub runner requires an operator write token.');
+      if (!token) throw Error('GitHub runner needs an operator write token.');
       const r = await fetch('/api/agent-dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-agent-write-token': token }, body: JSON.stringify({ prompt: p }) });
-      const j = await r.json(); if (!r.ok) throw Error(j.error || 'Unable to queue run');
+      const j = await r.json(); if (!r.ok) throw Error(j.error || 'Could not queue run');
       addBubble('agent', 'Queued. Waiting for the runner…');
       let n = 0;
       const tick = async () => {
@@ -323,7 +416,7 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
           const s = await fetch('/api/agent-status?queued_after=' + encodeURIComponent(j.queuedAt), { cache: 'no-store' });
           const st = await s.json();
           if (!s.ok) throw Error(st.error || 'Status failed');
-          if (st.pending) { if (n < 80) return setTimeout(tick, 3000); throw Error('Timed out waiting for the runner.'); }
+          if (st.pending) { if (n < 80) return setTimeout(tick, 3000); throw Error('Runner timed out.'); }
           addBubble('agent', `Remote run ${st.run?.status || ''}${st.run?.conclusion ? ' / ' + st.run.conclusion : ''}`);
           if (st.run?.status === 'completed') { pages(); return; }
           if (n < 120) setTimeout(tick, 3000);
@@ -334,21 +427,28 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
   }
 
   async function greet() {
-    if (mode === 'self') return addBubble('agent', 'Self Agent uses only the key in this browser. Prompt, then Deploy.');
+    if (mode === 'self') return addBubble('agent', 'Self Agent uses the key in this browser only. Enter a prompt, then Deploy.');
     const h = await health();
-    if (h.aiConfigured || h.providerConfigured) addBubble('agent', 'Ready. Type a prompt — I will write a page or API, run it in the window on the right, then you can Deploy.');
-    else if (h.actionsConfigured) addBubble('agent', 'This website does not hold the hosted writing key (it lives in GitHub Actions secrets). Run will queue the GitHub runner, or paste a Self Agent key.');
-    else addBubble('agent', 'Hosted writing is not configured here. Use Self Agent, create a local template outline, or ask the operator to configure hosted writing.');
+    if (h.aiConfigured || h.providerConfigured) addBubble('agent', 'Ready. Enter a prompt to build a page or calculator. If hosted writing fails, use Local outline or Self Agent.');
+    else if (h.actionsConfigured) addBubble('agent', 'No hosted key on this site. Run queues the GitHub runner, or paste a Self Agent key.');
+    else {
+      // One customer-facing message only (banner). Avoid a near-duplicate chat bubble.
+      setBanner(UNAVAILABLE_HINT, 'warn');
+      addBubble('agent', 'Use Local outline for a template page, or Self Agent with your own key.');
+    }
+  }
+
+  function runLocalOutline() {
+    try {
+      const draft = validate(createLocalDraft($('prompt').value));
+      setBanner('');
+      addBubble('agent', 'Local outline ready. Template only — edit before publishing.');
+      renderSpec(draft);
+    } catch (e) { addBubble('agent', e.message); }
   }
 
   $('composer').onsubmit = build;
-  $('local-draft').onclick = () => {
-    try {
-      const draft = validate(createLocalDraft($('prompt').value));
-      addBubble('agent', 'Created a template outline on this device. It is not an AI-written page; edit the brief or use hosted/Self Agent for writing.');
-      renderSpec(draft);
-    } catch (e) { addBubble('agent', e.message); }
-  };
+  $('local-draft').onclick = runLocalOutline;
   $('autonomous').onclick = autonomous;
   $('deploy').onclick = publish;
   $('reload').onclick = () => { if (spec) renderSpec(spec); };
@@ -357,8 +457,10 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
   pages();
 }
 
-const standaloneRoot = document.getElementById('wiki-agent-root');
-if (standaloneRoot) {
-  const mode = new URLSearchParams(location.search).get('mode') === 'self' ? 'self' : 'hosted';
-  mountWikiAgent(standaloneRoot, { mode, standalone: true });
+if (typeof document !== 'undefined') {
+  const standaloneRoot = document.getElementById('wiki-agent-root');
+  if (standaloneRoot) {
+    const mode = new URLSearchParams(location.search).get('mode') === 'self' ? 'self' : 'hosted';
+    mountWikiAgent(standaloneRoot, { mode, standalone: true });
+  }
 }

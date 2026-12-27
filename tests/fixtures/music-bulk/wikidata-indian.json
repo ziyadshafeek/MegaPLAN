@@ -1,0 +1,29 @@
+{
+  "head": { "vars": ["item", "itemLabel", "mbArtist", "mbWork", "artistLabel", "albumLabel", "langLabel", "role"] },
+  "results": {
+    "bindings": [
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1340" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "A. R. Rahman" },
+        "mbArtist": { "type": "literal", "value": "3d5b8c1a-2e4f-4a6b-9c8d-7e6f5a4b3c2d" },
+        "langLabel": { "xml:lang": "en", "type": "literal", "value": "Tamil" },
+        "role": { "type": "literal", "value": "composer" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q2468" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "Jai Ho" },
+        "mbWork": { "type": "literal", "value": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff" },
+        "artistLabel": { "xml:lang": "en", "type": "literal", "value": "A. R. Rahman" },
+        "albumLabel": { "xml:lang": "en", "type": "literal", "value": "Slumdog Millionaire" },
+        "langLabel": { "xml:lang": "en", "type": "literal", "value": "Hindi" },
+        "role": { "type": "literal", "value": "song" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1357" },
+        "itemLabel": { "xml:lang": "en", "type": "literal", "value": "Lata Mangeshkar" },
+        "langLabel": { "xml:lang": "en", "type": "literal", "value": "Hindi" },
+        "role": { "type": "literal", "value": "singer" }
+      }
+    ]
+  }
+}

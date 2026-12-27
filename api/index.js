@@ -1,15 +1,12 @@
 /**
- * Single Serverless Function Router — Fixes Vercel Hobby 12 functions limit
- * All API routes go through this one file: /api/* -> /api/index.js?__route=xxx
- * Imports handlers from lib/api/ (not counted as functions)
- * 
- * Original files: 26 -> now 1 function, well under 12 limit
- * Frontend still calls /api/ai, /api/inception, /api/kerala-ai etc via vercel.json rewrites
- * But also works directly via /api?route=ai or /api/index?route=ai or parsing pathname
+ * One serverless function for all /api/* routes (Hobby function limit).
+ * vercel.json rewrites /api/:route → /api/index?route=:route.
+ * Literal import() paths are required so @vercel/nft packs every handler.
+ * Presentation PPTX also needs vercel.json includeFiles for pptxgenjs.
  */
 
 // Literal imports are required for Vercel @vercel/nft to bundle every handler.
-const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "split-pdf", "source-status", "youtube-playlist", "youtube-transcript"];
+const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-encyclopedia", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "restaurant-directory", "split-pdf", "source-status", "trains", "youtube-playlist", "youtube-transcript"];
 const handlerCache = new Map();
 
 async function getHandler(route) {
@@ -30,6 +27,7 @@ async function getHandler(route) {
     case 'inspect': mod = await import('../lib/api/inspect.js'); break;
     case 'kerala-ai': mod = await import('../lib/api/kerala-ai.js'); break;
     case 'kerala': mod = await import('../lib/api/kerala-ai.js'); break;
+    case 'kerala-encyclopedia': mod = await import('../lib/api/kerala-encyclopedia.js'); break;
     case 'kerala-expansion': mod = await import('../lib/api/kerala-expansion.js'); break;
     case 'map-auto': mod = await import('../lib/api/map-auto.js'); break;
     case 'map-directory': mod = await import('../lib/api/map-directory.js'); break;
@@ -44,12 +42,14 @@ async function getHandler(route) {
     case 'product-scraper': mod = await import('../lib/api/product-scraper.js'); break;
     case 'presentation': mod = await import('../lib/api/presentation.js'); break;
     case 'rate-limiter': mod = await import('../lib/api/rate-limiter.js'); break;
+    case 'restaurant-directory': mod = await import('../lib/api/restaurant-directory.js'); break;
     case 'split-pdf': mod = await import('../lib/api/split-pdf.js'); break;
     case 'source-status': mod = await import('../lib/api/source-status.js'); break;
+    case 'trains': mod = await import('../lib/api/trains.js'); break;
     case 'youtube-playlist': mod = await import('../lib/api/youtube-playlist.js'); break;
     case 'youtube-transcript': mod = await import('../lib/api/youtube-transcript.js'); break;
   }
-  if (typeof mod.default !== 'function') throw Error(`Handler unavailable: ${route}`);
+  if (typeof mod?.default !== 'function') throw Error(`Handler unavailable: ${route}`);
   handlerCache.set(route, mod.default);
   return mod.default;
 }
@@ -102,14 +102,11 @@ export default async function handler(req, res) {
   const route = getRouteFromRequest(req);
   
   if (!route) {
-    // List all available routes
     return json(res, 200, {
       ok: true,
-      message: 'MegaPLAN API Router — Single function to fix Hobby 12 limit',
+      message: 'MegaPLAN API',
       routes: ROUTES,
-      usage: 'Call /api/<route> e.g. /api/ai, /api/inception?action=test, /api/kerala-ai?q=distance&from=Trivandrum&to=Kochi',
-      hobby_fix: '27 functions merged into 1, now under 12 limit (was 27)',
-      fully_automatic: true,
+      usage: 'GET or POST /api/<route>',
       count: ROUTES.length,
     });
   }
@@ -118,10 +115,9 @@ export default async function handler(req, res) {
   try { fn = await getHandler(route); }
   catch (err) { console.error(`[Router] Failed to load ${route}`, err); return json(res, 500, { error: `Handler ${route} is unavailable`, route }); }
   if (!fn) {
-    return json(res, 404, { 
-      error: `API route '${route}' not found`,
+    return json(res, 404, {
+      error: `Unknown route '${route}'`,
       available: ROUTES,
-      hint: 'Use /api/<route> e.g. /api/ai, /api/maps, /api/kerala-ai, /api/inception, /api/product-scraper, etc',
       requested: route,
       url: req.url,
     });

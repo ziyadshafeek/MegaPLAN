@@ -20,9 +20,12 @@ function call(handler, method, url, body = {}, headers = {}) {
 
 const index = await call(router, 'GET', '/api');
 assert.equal(index.status, 200);
-assert.equal(index.data.count, 31);
+assert.equal(index.data.count, 34);
 assert.ok(index.data.routes.includes('presentation'));
 assert.ok(index.data.routes.includes('open-music'));
+assert.ok(index.data.routes.includes('trains'));
+assert.ok(index.data.routes.includes('kerala-encyclopedia'));
+assert.ok(index.data.routes.includes('restaurant-directory'));
 const source = fs.readFileSync(new URL('../api/index.js', import.meta.url), 'utf8');
 assert.doesNotMatch(source, /import\(importPath\)/);
 for (const route of index.data.routes) {
@@ -63,7 +66,10 @@ const originalFetch = globalThis.fetch, originalKey = process.env.NVIDIA_API_KEY
 try {
   process.env.NVIDIA_API_KEY = 'test-only';
   globalThis.fetch = async (_url, options) => {
-    assert.ok(JSON.parse(options.body).messages[1].content.includes('tax calculator'));
+    const body = JSON.parse(options.body);
+    assert.ok(body.messages[1].content.includes('tax calculator'));
+    assert.notEqual(body.model, 'deepseek-ai/deepseek-v4.1-flash');
+    assert.equal(body.reasoning_effort, 'none');
     return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(spec) } }] }), { status: 200 });
   };
   const planned = await call(router, 'POST', '/api/agent-plan', { prompt: 'Build a tax calculator page' });

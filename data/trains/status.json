@@ -1,0 +1,20 @@
+{
+  "attemptedAt": "2026-12-27T18:45:22.872Z",
+  "ok": true,
+  "mode": "refresh",
+  "offline": false,
+  "fallback": false,
+  "outcomes": {
+    "wikidata": "ok",
+    "osm": "ok",
+    "kmrl-gtfs": "ok",
+    "datameet": "ok",
+    "data-gov-in": "skipped-no-key"
+  },
+  "counts": {
+    "stations": 358,
+    "routes": 400,
+    "timetableStops": 17887
+  },
+  "notes": "Import completed from open sources."
+}

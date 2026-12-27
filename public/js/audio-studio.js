@@ -77,10 +77,11 @@ function wavFromBuffer(buf, start = 0, end = buf.duration) {
 
 // Fast waveform: downsample to min/max per pixel
 function drawWaveform(canvas, buffer, opts = {}) {
-  const { color = '#e8b44c', bg = '#1a1613', selection = null, playhead = null, offset = 0 } = opts;
+  // Waveform surface stays ink-dark for contrast; chrome around it uses paper tokens.
+  const { color = '#d7a441', bg = '#1a1f1c', selection = null, playhead = null, offset = 0 } = opts;
   const dpr = Math.max(1, window.devicePixelRatio || 1);
-  const w = canvas.clientWidth * dpr;
-  const h = canvas.clientHeight * dpr;
+  const w = Math.max(1, Math.floor((canvas.clientWidth || 320) * dpr));
+  const h = Math.max(1, Math.floor((canvas.clientHeight || 92) * dpr));
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w; canvas.height = h;
   }
@@ -110,26 +111,25 @@ function drawWaveform(canvas, buffer, opts = {}) {
     ctx.lineTo(x, y2);
   }
   ctx.stroke();
-  // center line
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.strokeStyle = 'rgba(243,239,230,0.12)';
   ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
 
   if (selection) {
     const [a, b] = selection;
     const xa = Math.floor((a / buffer.duration) * w);
     const xb = Math.floor((b / buffer.duration) * w);
-    ctx.fillStyle = 'rgba(232,180,76,0.18)';
+    ctx.fillStyle = 'rgba(215,164,65,0.22)';
     ctx.fillRect(Math.min(xa, xb), 0, Math.abs(xb - xa), h);
-    ctx.strokeStyle = 'rgba(232,180,76,0.6)';
+    ctx.strokeStyle = 'rgba(215,164,65,0.7)';
     ctx.strokeRect(Math.min(xa, xb), 0, Math.abs(xb - xa), h);
   }
   if (playhead != null) {
     const xp = Math.floor((playhead / buffer.duration) * w);
-    ctx.fillStyle = '#c45c26';
-    ctx.fillRect(xp, 0, 2, h);
+    ctx.fillStyle = '#0f7a62';
+    ctx.fillRect(xp, 0, 2 * dpr, h);
   }
   if (offset) {
-    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillStyle = 'rgba(243,239,230,0.06)';
     ctx.fillRect(0, 0, Math.floor((offset / buffer.duration) * w), h);
   }
 }
@@ -161,12 +161,10 @@ function mixBuffers(tracks, sampleRate = 44100) {
   const length = Math.ceil(maxEnd * sampleRate);
   const channels = 2;
   const mixed = new Float32Array(length * channels);
+  const anySolo = tracks.some(t => t.solo && !t.muted);
   for (const tr of tracks) {
     if (tr.muted) continue;
-    if (tr.solo && tracks.some(x => x.solo && !x.muted && x !== tr)) {
-      // if any solo exists, only soloed tracks play
-      if (!tr.solo) continue;
-    }
+    if (anySolo && !tr.solo) continue;
     const buf = tr.buffer;
     const srcRate = buf.sampleRate;
     const start = Math.floor((tr.trimStart || 0) * srcRate);
@@ -257,59 +255,163 @@ async function mixedToMp3Blob(mixed, kbps = 192) {
 export function mountAudioStudio(root, tool) {
   const id = 'as-' + Math.random().toString(36).slice(2, 8);
   root.innerHTML = `
-  <div class="tool-pane" style="padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:72vh">
-    <div style="padding:16px 18px 10px;background:#1c1916;color:#f4efe6;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-      <div>
-        <div class="tool-kicker" style="color:#cbbba8">AUDIO · STUDIO · MULTI-TRACK</div>
-        <h1 style="margin:4px 0 2px;font-size:22px;letter-spacing:-.03em">${esc(tool.title)}</h1>
-        <p class="lede" style="margin:0;color:#cbbba8;max-width:60ch">Audacity-style editor in your browser. Import, stack, trim, fade, mix, export MP3/WAV. Files stay on this device. Autosaves to this browser.</p>
+  <div class="tool-pane as-studio" data-tool-mount="audio-studio">
+    <div class="as-chrome">
+      <div class="as-chrome-copy">
+        <div class="tool-kicker">Audio · studio · multi-track</div>
+        <h1>${esc(tool.title)}</h1>
+        <p class="lede">Multi-track editor: import, trim, fade, mix, export WAV or MP3. Files stay on this device. Autosaves in this browser.</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn secondary" id="${id}-add" style="background:#2a241f;color:#f4efe6;border:1px solid #3a322c">+ Add audio</button>
-        <button class="btn secondary" id="${id}-rec" style="background:#2a241f;color:#f4efe6">● Record</button>
-        <button class="btn secondary" id="${id}-save">Save project</button>
-        <button class="btn secondary" id="${id}-load">Load</button>
+      <div class="as-chrome-actions button-row">
+        <button class="btn secondary" id="${id}-add" type="button">+ Add audio</button>
+        <button class="btn secondary" id="${id}-rec" type="button">● Record</button>
+        <button class="btn ghost" id="${id}-save" type="button">Save project</button>
+        <button class="btn ghost" id="${id}-load" type="button">Load</button>
       </div>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#211c18;border-top:1px solid #2d2722;border-bottom:1px solid #2d2722;align-items:center">
-      <div style="display:flex;gap:6px;align-items:center">
-        <button class="btn primary" id="${id}-play" style="min-width:84px">▶ Play</button>
-        <button class="btn ghost" id="${id}-stop" style="color:#f4efe6;border-color:#3a322c">■ Stop</button>
-        <label style="color:#cbbba8;font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="${id}-loop"> Loop</label>
+    <div class="as-transport panel">
+      <div class="as-transport-play">
+        <button class="btn primary" id="${id}-play" type="button">▶ Play</button>
+        <button class="btn ghost" id="${id}-stop" type="button">■ Stop</button>
+        <label class="as-loop"><input type="checkbox" id="${id}-loop"> Loop</label>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;color:#cbbba8;font-size:12px">
+      <div class="as-transport-meta muted">
         <span id="${id}-time">00:00.0 / 00:00.0</span>
-        <input type="range" id="${id}-zoom" min="0.5" max="4" step="0.25" value="1" style="width:90px">
-        <span>Zoom</span>
+        <label class="as-zoom">Zoom <input type="range" id="${id}-zoom" min="0.5" max="4" step="0.25" value="1"></label>
       </div>
-      <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn ghost" id="${id}-mix-wav" style="color:#f4efe6;border-color:#3a322c">Export WAV</button>
-        <button class="btn primary" id="${id}-mix-mp3">Export MP3</button>
-        <button class="btn secondary" id="${id}-mix-clear" style="background:#3a2220;color:#ffd7c2">Clear all</button>
+      <div class="as-transport-export button-row">
+        <button class="btn ghost" id="${id}-mix-wav" type="button">Export WAV</button>
+        <button class="btn primary" id="${id}-mix-mp3" type="button">Export MP3</button>
+        <button class="btn secondary" id="${id}-mix-clear" type="button">Clear all</button>
       </div>
     </div>
 
-    <div style="flex:1;overflow:auto;background:#efe6d8;display:flex;flex-direction:column;gap:0" id="${id}-tracks"></div>
+    <div class="as-tracks" id="${id}-tracks"></div>
 
-    <div style="padding:8px 12px;background:#f4efe6;border-top:1px solid #e0d5c4;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#6e655b">
-      <span id="${id}-status">Idle. Import audio to begin. Autosave every 5s.</span>
-      <span style="margin-left:auto">Tip: drag on waveform to select, then Trim/Cut/Fade. Pan and Gain per track. Mix exports the timeline.</span>
+    <div class="as-status muted">
+      <span id="${id}-status">Add audio to start. Autosave every 5s.</span>
+      <span class="as-tip">Drag on a waveform to select, then Trim, Cut, or Fade. Per-track Gain and Pan.</span>
     </div>
-    <div id="${id}-drop" style="display:none;position:absolute;inset:0;background:rgba(28,25,22,.72);color:#fffaf2;place-items:center;font-size:18px;font-weight:800;z-index:20">Drop audio files to add tracks</div>
+    <div class="as-drop" id="${id}-drop" hidden>Drop audio files to add tracks</div>
   </div>
   <style>
-    .as-track { display:grid; grid-template-columns: 240px 1fr; gap:0; border-bottom:1px solid #e0d5c4; background:#fffaf2; }
-    .as-track-head { padding:10px 10px; background:#fbf6ee; border-right:1px solid #e0d5c4; display:flex; flex-direction:column; gap:8px; }
-    .as-wave { position:relative; background:#1a1613; overflow:hidden; min-height:92px; display:grid; }
-    .as-wave canvas { width:100%; height:92px; display:block; }
-    .as-controls { display:flex; gap:6px; flex-wrap:wrap; }
-    .as-controls .btn { font-size:11px; padding:6px 8px; }
-    .as-slider { width:100%; }
-    .as-meta { font-size:11px; color:#8a7f72; }
+    .as-studio {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: min(72vh, 720px);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .as-chrome {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 16px 18px 12px;
+      background: var(--paper-2);
+      border-bottom: 1px solid #d5ddd4;
+    }
+    .as-chrome h1 { margin: 4px 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.03em; }
+    .as-chrome .lede { margin: 0; max-width: 62ch; }
+    .as-chrome-actions { margin: 0; }
+    .as-chrome-actions .btn,
+    .as-transport .btn,
+    .as-controls .btn { min-height: var(--tap); }
+    .as-transport {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      margin: 0;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      padding: 10px 12px;
+    }
+    .as-transport-play,
+    .as-transport-meta,
+    .as-transport-export { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .as-transport-export { margin-left: auto; margin-top: 0; }
+    .as-loop { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); font-size: 13px; color: var(--muted); }
+    .as-zoom { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); }
+    .as-zoom input { width: min(120px, 28vw); }
+    .as-tracks {
+      flex: 1;
+      overflow: auto;
+      background: var(--paper);
+      min-height: 180px;
+    }
+    .as-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border-top: 1px solid #d5ddd4;
+      background: var(--paper-2);
+      font-size: 12px;
+    }
+    .as-tip { margin-left: auto; }
+    .as-drop {
+      position: absolute; inset: 0; z-index: 20;
+      display: grid; place-items: center;
+      background: rgba(26, 31, 28, 0.72);
+      color: var(--paper);
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: 700;
+    }
+    .as-drop[hidden] { display: none !important; }
+    .as-track {
+      display: grid;
+      grid-template-columns: minmax(200px, 260px) 1fr;
+      border-bottom: 1px solid #d5ddd4;
+      background: var(--paper-2);
+    }
+    .as-track-head {
+      padding: 12px;
+      background: var(--paper-2);
+      border-right: 1px solid #d5ddd4;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .as-wave {
+      position: relative;
+      background: var(--ink);
+      overflow: hidden;
+      min-height: 96px;
+      display: grid;
+    }
+    .as-wave canvas { width: 100%; height: 96px; display: block; }
+    .as-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .as-controls .btn { font-size: 12px; padding: 8px 10px; }
+    .as-slider { width: 100%; min-height: 28px; }
+    .as-meta { font-size: 12px; color: var(--muted); }
+    .as-empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+    .as-empty strong { display: block; color: var(--ink); margin: 10px 0 6px; font-size: 16px; }
     @media (max-width: 840px) {
       .as-track { grid-template-columns: 1fr; }
-      .as-track-head { border-right:0; border-bottom:1px solid #e0d5c4; }
+      .as-track-head { border-right: 0; border-bottom: 1px solid #d5ddd4; }
+      .as-transport-export { margin-left: 0; width: 100%; }
+      .as-tip { margin-left: 0; }
+      .as-chrome { padding: 14px 12px 10px; }
+    }
+    @media (max-width: 390px) {
+      .as-chrome h1 { font-size: 22px; }
+      .as-wave canvas { height: 84px; }
+      .as-controls .btn { flex: 1 1 calc(50% - 6px); }
+    }
+    @media (pointer: coarse) {
+      .as-chrome-actions .btn,
+      .as-transport .btn,
+      .as-controls .btn { min-height: var(--tap); font-size: 14px; }
+      .as-track-head .field,
+      .as-track-head .num { font-size: 16px; min-height: var(--tap); }
     }
   </style>
   `;
@@ -368,7 +470,7 @@ export function mountAudioStudio(root, tool) {
       trimStart: 0,
       trimEnd: buffer.duration,
       selection: null,
-      color: ['#e8b44c', '#c45c26', '#2c9b6a', '#7a4bb5', '#b13a6b', '#2b6cb0'][tracks.length % 6]
+      color: ['#d7a441', '#0f7a62', '#1f8a4c', '#3d4ea8', '#b4532a', '#5f675f'][tracks.length % 6]
     };
     tracks.push(tr);
     dirty = true;
@@ -395,14 +497,12 @@ export function mountAudioStudio(root, tool) {
   function renderTracks() {
     tracksEl.innerHTML = '';
     if (!tracks.length) {
-      tracksEl.innerHTML = `<div style="padding:32px 18px;text-align:center;color:#8a7f72">
-        <div style="font-size:42px">♫</div>
-        <p style="margin:12px 0 6px;font-weight:700">No tracks yet</p>
-        <p class="muted">Click + Add audio or drop files. Each file becomes a track you can move, trim, fade, and mix.</p>
-        <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <span class="file-chip">MP3, WAV, OGG, M4A, FLAC (if browser can decode)</span>
-          <span class="file-chip">Multi-track mixing</span>
-          <span class="file-chip">Waves + export</span>
+      tracksEl.innerHTML = `<div class="as-empty">
+        <strong>No tracks yet</strong>
+        <p class="muted">Add audio or drop files. Each file is one track.</p>
+        <div class="chip-row" style="justify-content:center;margin-top:12px">
+          <span class="file-chip">MP3, WAV, OGG, M4A, FLAC (browser decode)</span>
+          <span class="file-chip">Mix + export</span>
         </div>
       </div>`;
       updateTimeDisplay();
@@ -413,27 +513,27 @@ export function mountAudioStudio(root, tool) {
       div.className = 'as-track';
       div.innerHTML = `
         <div class="as-track-head">
-          <div style="display:flex;gap:6px;align-items:center;justify-content:space-between">
-            <input class="field" value="${esc(tr.name)}" data-name style="font-size:12px;padding:6px 8px;flex:1">
-            <button class="btn ghost" data-del style="font-size:11px;padding:6px 8px">✕</button>
+          <div class="as-controls" style="justify-content:space-between">
+            <input class="field" value="${esc(tr.name)}" data-name style="flex:1;min-width:0">
+            <button class="btn ghost" data-del type="button" aria-label="Remove track">✕</button>
           </div>
           <div class="as-controls">
-            <button class="btn ${tr.muted ? 'primary' : 'secondary'}" data-mute style="${tr.muted ? 'background:#a33b3b;color:#fff' : ''}">${tr.muted ? 'Muted' : 'Mute'}</button>
-            <button class="btn ${tr.solo ? 'primary' : 'ghost'}" data-solo style="${tr.solo ? 'background:#e8b44c;color:#1c1916' : ''}">${tr.solo ? 'Solo' : 'Solo'}</button>
-            <button class="btn ghost" data-dup>Duplicate</button>
+            <button class="btn ${tr.muted ? 'primary' : 'secondary'}" data-mute type="button">${tr.muted ? 'Muted' : 'Mute'}</button>
+            <button class="btn ${tr.solo ? 'primary' : 'ghost'}" data-solo type="button">Solo</button>
+            <button class="btn ghost" data-dup type="button">Duplicate</button>
           </div>
           <label class="as-meta">Gain <input type="range" min="0" max="1.5" step="0.02" value="${tr.gain}" data-gain class="as-slider"></label>
           <label class="as-meta">Pan <input type="range" min="-1" max="1" step="0.05" value="${tr.pan}" data-pan class="as-slider"></label>
-          <label class="as-meta">Offset s <input type="number" step="0.1" value="${tr.offset}" data-offset class="num" style="padding:4px 6px;font-size:12px"></label>
+          <label class="as-meta">Offset s <input type="number" step="0.1" value="${tr.offset}" data-offset class="num"></label>
           <div class="as-meta">${tr.buffer.duration.toFixed(2)}s · ${tr.buffer.sampleRate}Hz · ${tr.buffer.numberOfChannels}ch · Trim ${tr.trimStart.toFixed(2)}–${tr.trimEnd.toFixed(2)}s</div>
           <div class="as-controls">
-            <button class="btn ghost" data-trim>Trim to selection</button>
-            <button class="btn ghost" data-cut>Cut sel</button>
-            <button class="btn ghost" data-fadein>Fade in sel</button>
-            <button class="btn ghost" data-fadeout>Fade out sel</button>
-            <button class="btn ghost" data-norm>Normalize</button>
-            <button class="btn ghost" data-rev>Reverse</button>
-            <button class="btn ghost" data-reset>Reset trim</button>
+            <button class="btn ghost" data-trim type="button">Trim to selection</button>
+            <button class="btn ghost" data-cut type="button">Cut sel</button>
+            <button class="btn ghost" data-fadein type="button">Fade in sel</button>
+            <button class="btn ghost" data-fadeout type="button">Fade out sel</button>
+            <button class="btn ghost" data-norm type="button">Normalize</button>
+            <button class="btn ghost" data-rev type="button">Reverse</button>
+            <button class="btn ghost" data-reset type="button">Reset trim</button>
           </div>
         </div>
         <div class="as-wave"><canvas data-canvas></canvas></div>
@@ -445,7 +545,7 @@ export function mountAudioStudio(root, tool) {
         const rel = cur - (tr.offset || 0);
         drawWaveform(canvas, tr.buffer, {
           color: tr.color,
-          bg: '#1a1613',
+          bg: '#1a1f1c',
           selection: tr.selection,
           playhead: rel >= 0 && rel <= tr.buffer.duration ? rel : null,
           offset: tr.trimStart
@@ -685,7 +785,7 @@ export function mountAudioStudio(root, tool) {
 
   async function exportMP3() {
     if (!tracks.length) return setStatus('No tracks');
-    setStatus('Mixing + encoding MP3… (first time loads encoder)');
+    setStatus('Encoding MP3…');
     try {
       ensureAC();
       const sr = ac ? ac.sampleRate : 44100;
@@ -695,7 +795,7 @@ export function mountAudioStudio(root, tool) {
       downloadBlob(blob, 'megaplan-mix.mp3');
       setStatus(`Exported MP3 · ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
     } catch (e) {
-      setStatus('MP3 failed: ' + e.message + ' — falling back to WAV');
+      setStatus('MP3 failed (' + e.message + '). Downloading WAV instead.');
       await exportWAV();
     }
   }
@@ -745,7 +845,7 @@ export function mountAudioStudio(root, tool) {
           if (!blob) continue;
           const buf = await ac.decodeAudioData(await blob.arrayBuffer());
           restored.push({
-            id: meta.id, name: meta.name, buffer: buf, gain: meta.gain, pan: meta.pan, muted: meta.muted, solo: meta.solo, offset: meta.offset, trimStart: meta.trimStart, trimEnd: Math.min(meta.trimEnd, buf.duration), selection: null, color: '#e8b44c'
+            id: meta.id, name: meta.name, buffer: buf, gain: meta.gain, pan: meta.pan, muted: meta.muted, solo: meta.solo, offset: meta.offset, trimStart: meta.trimStart, trimEnd: Math.min(meta.trimEnd, buf.duration), selection: null, color: '#d7a441'
           });
         } catch {}
       }
@@ -755,7 +855,7 @@ export function mountAudioStudio(root, tool) {
         renderTracks();
         setStatus(`Restored ${restored.length} track(s) from ${new Date(proj.savedAt).toLocaleTimeString()}`);
       } else {
-        setStatus('Saved project had no recoverable audio. Import files again.');
+        setStatus('Saved project has no audio buffers. Add files again.');
       }
     } catch (e) { setStatus('Load failed: ' + e.message); }
   }
@@ -786,8 +886,8 @@ export function mountAudioStudio(root, tool) {
       };
       recRecorder.start();
       $('rec').textContent = '■ Stop rec';
-      setStatus('Recording… click again to stop');
-    } catch (e) { setStatus('Mic error: ' + e.message); }
+      setStatus('Recording… stop to add the track');
+    } catch (e) { setStatus('Microphone error: ' + e.message); }
   }
 
   // bindings
@@ -817,13 +917,12 @@ export function mountAudioStudio(root, tool) {
 
   // drag & drop
   const dropZone = root.querySelector('#' + id + '-drop');
-  const pane = root.querySelector('.tool-pane');
-  pane.style.position = 'relative';
-  pane.addEventListener('dragenter', e => { e.preventDefault(); dropZone.style.display = 'grid'; });
+  const pane = root.querySelector('.as-studio');
+  pane.addEventListener('dragenter', e => { e.preventDefault(); dropZone.hidden = false; });
   pane.addEventListener('dragover', e => { e.preventDefault(); });
-  pane.addEventListener('dragleave', e => { if (!pane.contains(e.relatedTarget)) dropZone.style.display = 'none'; });
+  pane.addEventListener('dragleave', e => { if (!pane.contains(e.relatedTarget)) dropZone.hidden = true; });
   pane.addEventListener('drop', e => {
-    e.preventDefault(); dropZone.style.display = 'none';
+    e.preventDefault(); dropZone.hidden = true;
     const files = [...(e.dataTransfer.files || [])].filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|webm)$/i.test(f.name));
     if (files.length) importFiles(files);
   });
@@ -838,7 +937,7 @@ export function mountAudioStudio(root, tool) {
 
   // initial
   renderTracks();
-  setStatus('Ready. Import audio, stack tracks, drag to select, then export. Autosave enabled.');
+  setStatus('Add audio, edit tracks, export. Autosave on.');
 
   // try restore if exists
   if (localStorage.getItem(LS_KEY)) {

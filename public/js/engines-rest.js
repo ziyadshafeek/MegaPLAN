@@ -1,21 +1,36 @@
 import * as kit from './kit.js';
 import { HANDLERS, textTool, calcTool, fileTool, aiTool, imageOp, audioBufferTool, wavFromBuffer, docPdf, qrDataUrl } from './engines.js';
 import { mountAudioStudio } from './audio-studio.js';
-import { mountYouTubeTranscript, mountYouTubePlaylist, mountYouTubeChapter } from './youtube-tools.js';
 import { mountAIMode } from './ai-mode.js';
-import { mountAgenticPdfSplitter, mountQuestionPaperToNotes } from './agentic-pdf.js';
 import { mountChess, mount2048, mountSnake, mountTicTacToe, mountMinesweeper, mountTetris } from './games.js';
-import { mountMaps } from './maps-tool.js';
-import { mountInstagramOSINT, mountOSINTAdvanced } from './osint-advanced.js';
-import { mountMapDirectory, mountMapAutoScraper } from './map-directory.js';
-import { mountKeralaExpansion } from './kerala-expansion.js';
-import { mountKeralaDirectoryFull } from './kerala-directory-full.js';
-import { mountInceptionTool } from './inception-tool.js';
-import { mountProductDirectory } from './product-directory.js';
-import { mountMusicDirectory } from './music-directory.js';
-import { mountCityMusicDirectory, mountCityShopDirectory } from './city-directory.js';
 import { mountPresentationTool } from './presentation-tool.js';
-import { mountSourceStatus } from './source-status-tool.js';
+import { register as registerPdf } from './pdf-engine.js';
+import { register as registerAgentic } from './agentic-pdf.js';
+import { register as registerOcr } from './ocr-engine.js';
+import { register as registerNote } from './note-tools.js';
+import { register as registerStudy } from './study-tools.js';
+import { register as registerVideo } from './video-tools.js';
+import { register as registerSubtitles } from './subtitle-tools.js';
+import { register as registerAudio } from './audio-tools.js';
+import { register as registerBusiness } from './business-docs.js';
+import { register as registerImageExtra } from './image-tools-extra.js';
+import { register as registerWeb } from './web-tools-extra.js';
+import { register as registerYoutube } from './youtube-tools.js';
+import { register as registerMaps } from './maps-tool.js';
+import { register as registerMapDir } from './map-directory.js';
+import { register as registerEncyclopedia } from './kerala-encyclopedia.js';
+import { register as registerKerala } from './kerala-directory-full.js';
+import { register as registerCity } from './city-directory.js';
+import { register as registerMusic } from './music-directory.js';
+import { register as registerProduct } from './product-directory.js';
+import { register as registerOsint } from './osint-advanced.js';
+import { register as registerStatus } from './source-status-tool.js';
+import { register as registerSelfAgent } from './self-agent-shortcut.js';
+import { register as registerImageLinks } from './image-link-directory.js';
+import { register as registerTrains } from './train-tools.js';
+import { register as registerAuditBizStudy } from './audit-biz-study.js';
+import { register as registerAuditDevData } from './audit-dev-data.js';
+import { register as registerAuditMisc } from './audit-misc.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -59,11 +74,25 @@ Object.assign(HANDLERS, {
   'TIFF Converter': (r, t) => imageOp(r, t, '', async c => { await canvasToFile(c, 'image/png', 1, 'from-tiff.png'); return 'Saved PNG if the browser could decode the TIFF.'; }),
   'SVG Previewer': (r, t) => textTool(r, t, s => s, `<p class="muted">Paste SVG markup, then copy or save. Preview draws below after Run.</p>`),
   'SVG to PNG': (r, t) => textTool(r, t, async s => {
-    const url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
-    const img = new Image(); img.src = url; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.naturalWidth || 800; c.height = img.naturalHeight || 600;
-    c.getContext('2d').drawImage(img, 0, 0); await canvasToFile(c, 'image/png', 1, 'svg.png'); URL.revokeObjectURL(url);
-    return 'Saved PNG';
+    const svg = String(s || '').trim();
+    if (!svg) throw Error('Paste SVG markup first.');
+    if (!/<svg[\s>]/i.test(svg)) throw Error('Paste SVG markup that starts with an <svg> element.');
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || 800;
+      c.height = img.naturalHeight || 600;
+      c.getContext('2d').drawImage(img, 0, 0);
+      await canvasToFile(c, 'image/png', 1, 'megaplan-svg.png');
+      return `Saved PNG · ${c.width}×${c.height}`;
+    } catch (e) {
+      throw Error('Could not render that SVG in this browser. Check the markup is valid.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }),
   'Favicon Generator': (r, t) => imageOp(r, t, '', async c => {
     const cc = document.createElement('canvas'); cc.width = 32; cc.height = 32; cc.getContext('2d').drawImage(c, 0, 0, 32, 32);
@@ -383,6 +412,7 @@ Object.assign(HANDLERS, {
   'Video Cutter': (r, t) => HANDLERS['Mute Video'](r, t),
   'Video Merger': (r, t) => HANDLERS['Mute Video'](r, t),
   'Extract Audio': (r, t) => HANDLERS['Mute Video'](r, t),
+  'GIF to Video': (r, t) => HANDLERS['Mute Video'](r, t),
   'GIF to MP4': (r, t) => HANDLERS['Mute Video'](r, t),
   'MP4 to WebM': (r, t) => HANDLERS['Mute Video'](r, t),
   'WebM to MP4': (r, t) => HANDLERS['Mute Video'](r, t),
@@ -670,7 +700,12 @@ Object.assign(HANDLERS, {
   'Checklist Maker': (r, t) => textTool(r, t, s => s.split(/\r?\n/).filter(Boolean).map(x => `[ ] ${x}`).join('\n')),
   'Decision Table Maker': (r, t) => textTool(r, t, s => s),
   'Meeting Agenda': (r, t) => textTool(r, t, s => 'Agenda\n\n' + s.split(/\r?\n/).filter(Boolean).map((x, i) => `${i + 1}. ${x}`).join('\n')),
-  'Meeting Minutes': (r, t) => HANDLERS['Meeting Agenda'](r, t),
+  'Meeting Minutes': (r, t) => textTool(r, t, s => {
+    const lines = s.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const date = new Date().toISOString().slice(0, 10);
+    const body = lines.map((x, i) => `${i + 1}. ${x}`).join('\n');
+    return `Meeting minutes — ${date}\n\nAttendees:\n\nNotes:\n${body}\n\nAction items:\n- \n\nNext meeting:\n`;
+  }, '<p class="muted">Paste notes; get a minutes outline with attendees, actions, and next meeting blanks.</p>'),
   'Task Priority Matrix': (r, t) => textTool(r, t, s => s.split(/\r?\n/).filter(Boolean).map(x => `• ${x}`).join('\n')),
   'Habit Tracker': (r, t) => textTool(r, t, s => s.split(/\r?\n/).filter(Boolean).map(x => `${x}  □ □ □ □ □ □ □`).join('\n')),
   'Calendar Week Number': (r, t) => textTool(r, t, () => { const d = new Date(); const onejan = new Date(d.getFullYear(), 0, 1); return `Week ${Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7)}`; }),
@@ -770,52 +805,59 @@ Object.assign(HANDLERS, {
 
 Object.assign(HANDLERS, {
   'Audio Studio': (r, t) => mountAudioStudio(r, t),
-  'YouTube Transcript': (r, t) => mountYouTubeTranscript(r, t),
-  'YouTube Playlist Lister': (r, t) => mountYouTubePlaylist(r, t),
-  'YouTube Chapter Generator': (r, t) => mountYouTubeChapter(r, t),
   'AI Mode — Combine Tools': (r, t) => mountAIMode(r, t),
-  'Agentic PDF Splitter': (r, t) => mountAgenticPdfSplitter(r, t),
-  'Question Paper to Notes AI': (r, t) => mountQuestionPaperToNotes(r, t),
   'Chess': (r, t) => mountChess(r, t),
   '2048': (r, t) => mount2048(r, t),
   'Snake Game': (r, t) => mountSnake(r, t),
   'Tic Tac Toe': (r, t) => mountTicTacToe(r, t),
   'Minesweeper': (r, t) => mountMinesweeper(r, t),
-  'Maps': (r, t) => mountMaps(r, t),
-  'Instagram OSINT Checker': (r, t) => mountInstagramOSINT(r, t),
-  'OSINT Advanced': (r, t) => mountOSINTAdvanced(r, t),
   'Tetris': (r, t) => mountTetris(r, t),
-  'Map Directory — Trivandrum Massive': (r, t) => mountMapDirectory(r, t),
-  'Map Auto Scraper — Background': (r, t) => mountMapAutoScraper(r, t),
-  'Road Directory — Wise Listing': (r, t) => mountMapDirectory(r, { ...t, title: 'Road Directory — Wise Listing' }),
-  'Business Directory — By Type': (r, t) => mountMapDirectory(r, { ...t, title: 'Business Directory — By Type' }),
-  'Kerala Expansion — 10 Day Sprint': (r, t) => mountKeralaDirectoryFull(r, t),
-  'Kerala Districts — Directory': (r, t) => mountKeralaDirectoryFull(r, { ...t, title: 'Kerala Districts — Directory' }),
-  'Kerala Directory — Full Business Info': (r, t) => mountKeralaDirectoryFull(r, t),
-  'Kerala AI — Map Intelligence': (r, t) => mountKeralaDirectoryFull(r, { ...t, title: 'Kerala AI — Map Intelligence' }),
-  'Spatial Index — Geohash Grid System': (r, t) => mountKeralaDirectoryFull(r, { ...t, title: 'Spatial Index — Geohash Grid System' }),
-  'Inception Labs — Mercury Diffusion LLM': (r, t) => mountInceptionTool(r, t),
-  'Product Directory — Nationwide (Limited)': (r, t) => mountProductDirectory(r, t),
-  'Product Search — Retail Sources (Limited)': (r, t) => mountProductDirectory(r, { ...t, title: 'Product Search — Retail Sources (Limited)' }),
-  'Music Directory — Worldwide Open Search': (r, t) => mountMusicDirectory(r, t),
-  'Trivandrum Music Places Directory': (r, t) => mountCityMusicDirectory(r, t),
-  'Trivandrum Shop Directory': (r, t) => mountCityShopDirectory(r, t),
-  'Music Search — Open Recordings': (r, t) => mountMusicDirectory(r, { ...t, title: 'Music Search — Open Recordings' }),
   'Presentation Creator — Research to PPTX': (r, t) => mountPresentationTool(r, t),
-  'Reviewed Image Link Directory': (r, t) => mountPresentationTool(r, { ...t, title: 'Reviewed Image Link Directory' }),
-  'Data Sources — Coverage & Health': (r, t) => mountSourceStatus(r, t)
 });
 
-for (const title of ['APA Citation Helper', 'MLA Citation Helper', 'Chicago Citation Helper', 'Vancouver Citation Helper']) {
-  const prev = HANDLERS[title];
-  HANDLERS[title] = (r, t) => {
-    const body = mountShell(r, t, `<div class="field-row"><input id="a" class="field" placeholder="Author"><input id="y" class="field" placeholder="Year"></div>${kit.textForm()}`);
-    body.querySelector('#run').onclick = () => {
-      const s = body.querySelector('#tool-in').value;
-      const a = body.querySelector('#a').value, y = body.querySelector('#y').value;
-      setOut(body, title.startsWith('MLA') ? `${a}. ${s}. ${y}.` : `${a} (${y}). ${s}.`);
-    };
-  };
+// Workstream modules overwrite stubs. Later calls win on overlapping titles.
+// Conflict winners: pdf-engine (Study Pack + Slide Outline), youtube-tools
+// (Caption Downloader / Chapters), business-docs (Invoice PDF Maker).
+const REGISTER_CHAIN = [
+  registerOcr,
+  registerNote,
+  registerStudy,
+  registerAgentic,
+  registerVideo,
+  registerAudio,
+  registerImageExtra,
+  registerWeb,
+  registerSubtitles, // remaps Video/Audio downloader + SlideShare titles
+  registerYoutube,   // wins Caption Downloader + Chapters from Captions
+  registerPdf,       // wins PDF Study Pack + Slide Outline from PDF
+  registerBusiness,  // wins Invoice PDF Maker over studio alias
+  registerMaps,
+  registerMapDir,
+  registerEncyclopedia,
+  registerKerala,
+  registerCity,
+  registerMusic,
+  registerProduct,
+  registerOsint,
+  registerStatus,
+  registerSelfAgent,
+  registerImageLinks,
+  registerTrains,
+  registerAuditBizStudy, // Business / OCR & AI / Education / India / Finance audit winners
+  registerAuditDevData, // Developer / Calculators / Text / Files & Data audit overrides
+  registerAuditMisc, // category audit fixes (OSINT/productivity/design/…)
+];
+for (const reg of REGISTER_CHAIN) reg(HANDLERS);
+
+// Map directory aliases kept for old registry titles until WS-K renames rows.
+if (typeof HANDLERS['Saved Map Scans'] === 'function') {
+  HANDLERS['Road Directory — Wise Listing'] = (r, t) => HANDLERS['Saved Map Scans'](r, { ...t, title: 'Road Directory — Wise Listing' });
+  HANDLERS['Business Directory — By Type'] = (r, t) => HANDLERS['Saved Map Scans'](r, { ...t, title: 'Business Directory — By Type' });
+}
+if (typeof HANDLERS['Music Directory'] === 'function') {
+  HANDLERS['Music Search — Open Recordings'] = (r, t) => HANDLERS['Music Directory'](r, { ...t, title: 'Music Search — Open Recordings' });
+} else if (typeof HANDLERS['Music Directory — Worldwide Open Search'] === 'function') {
+  HANDLERS['Music Search — Open Recordings'] = (r, t) => HANDLERS['Music Directory — Worldwide Open Search'](r, { ...t, title: 'Music Search — Open Recordings' });
 }
 
 export function restLoaded() { return true; }

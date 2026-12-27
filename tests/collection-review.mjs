@@ -12,6 +12,9 @@ try {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({cells: [0,1],lastScannedAt:'2026-09-26T00:00:00Z'}));
     for (const i of [0,1]) fs.writeFileSync(path.join(dir, `cell_${i}.json`), JSON.stringify({places:[{id:'node/1'}]}));
+    const rest = path.join(root, prefix, 'restaurant-directory');
+    fs.mkdirSync(rest, { recursive: true });
+    fs.writeFileSync(path.join(rest, 'index.json'), JSON.stringify({ totalPlaces: 1 }));
   }
   assert.equal(measure('map', root).distinctRecords, 1);
   assert.equal(measure('map', root).occurrences, 2);
@@ -22,6 +25,7 @@ try {
   assert.ok(fs.existsSync(path.join(output, 'report.json')), 'visible review report exists');
   for (const prefix of ['data', 'public/data']) {
     assert.ok(fs.existsSync(path.join(output, prefix, 'map-directory/index.json')), 'review artifact contains mirrored source data');
+    assert.ok(fs.existsSync(path.join(output, prefix, 'restaurant-directory/index.json')), 'map review mirrors restaurant-directory rewritten by Geofabrik runner');
   }
   assert.ok(!fs.existsSync(path.join(root, '.collection-review')), 'no hidden output directory');
   assert.throws(() => review('map', root, () => ({status:1})), /no review artifact/);
