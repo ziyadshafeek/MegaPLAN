@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WS-G Audio browser check</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); }
+    #report { white-space: pre-wrap; padding: 12px; font-family: var(--mono); font-size: 12px; }
+    #mount { min-height: 60vh; border-top: 1px solid #d5ddd4; }
+    .ok { color: var(--good); }
+    .fail { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <pre id="report">Running…</pre>
+  <div id="mount"></div>
+  <script type="module">
+    import {
+      makeToneWav, readWavHeader, resamplePlanar, encodeWavPCM,
+      encodeMp3OrWav, planarFromBuffer, register, AUDIO_TOOL_TITLES, highPassGate
+    } from '/js/audio-tools.js';
+    import { mountAudioStudio } from '/js/audio-studio.js';
+
+    const lines = [];
+    const ok = (m) => lines.push('OK  ' + m);
+    const fail = (m) => lines.push('FAIL ' + m);
+    const report = document.getElementById('report');
+    const mount = document.getElementById('mount');
+
+    try {
+      // Resample acceptance
+      const wav48 = makeToneWav(48000, 0.2, 440, 0.5);
+      const h48 = readWavHeader(wav48);
+      if (h48.sampleRate !== 48000) fail('fixture not 48k'); else ok('48k fixture header');
+      const n = Math.floor(48000 * 0.2);
+      const mono = new Float32Array(n);
+      for (let i = 0; i < n; i++) mono[i] = Math.sin(2 * Math.PI * 440 * (i / 48000)) * 0.5;
+      const r16 = resamplePlanar([mono], 48000, 16000);
+      const out = encodeWavPCM(1, 16000, r16[0]);
+      const h16 = readWavHeader(out);
+      if (h16.sampleRate !== 16000) fail('resample header ' + h16.sampleRate); else ok('48k→16k WAV header sampleRate=16000');
+
+      // Decode fixture in AudioContext + OfflineAudioContext resample path
+      const ac = new AudioContext();
+      const buf = await ac.decodeAudioData(wav48.slice(0));
+      const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const frames = Math.ceil(buf.duration * 16000);
+      const offline = new Offline(1, frames, 16000);
+      const src = offline.createBufferSource();
+      src.buffer = buf;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      if (rendered.sampleRate !== 16000) fail('OfflineAudioContext rate'); else ok('OfflineAudioContext resample 16k');
+      await ac.close();
+
+      // MP3 or WAV fallback download path (stub click)
+      const downloads = [];
+      const origCreate = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (b) => { downloads.push(b); return origCreate(b); };
+      const enc = await encodeMp3OrWav([mono], 48000, { kbps: 128, baseName: 'megaplan-check' });
+      if (!enc.format || !enc.blob) fail('encodeMp3OrWav missing result');
+      else ok('encode path → ' + enc.format + ' (' + Math.round(enc.blob.size / 1024) + ' KB) · ' + enc.note);
+      if (!downloads.length) fail('no download triggered'); else ok('file download triggered');
+
+      // Gate utility
+      const gated = highPassGate([mono], 48000, { cutoffHz: 120, threshold: 0.5 });
+      ok('highPassGate returned ' + gated[0].length + ' samples');
+
+      // Register + mount Sample Rate Converter + WAV to MP3
+      const handlers = {};
+      register(handlers);
+      if (AUDIO_TOOL_TITLES.every(t => typeof handlers[t] === 'function')) ok('register() ' + AUDIO_TOOL_TITLES.length + ' titles');
+      else fail('register incomplete');
+
+      handlers['Sample Rate Converter'](mount, {
+        title: 'Sample Rate Converter', category: 'Audio', slug: 'sample-rate-converter',
+        description: 'Resample audio on this device.'
+      });
+      if (mount.querySelector('#rate')?.value === '16000') ok('Sample Rate Converter defaults to 16k');
+      else fail('Sample Rate Converter UI');
+      if (mount.querySelector('#run')?.textContent.includes('Resample')) ok('Resample action label');
+      else fail('Resample label');
+
+      mount.replaceChildren();
+      handlers['WAV to MP3'](mount, {
+        title: 'WAV to MP3', category: 'Audio', slug: 'wav-to-mp3',
+        description: 'Convert audio to MP3 locally.'
+      });
+      if (/Encodes MP3|downloads WAV/i.test(mount.textContent)) ok('WAV to MP3 documents fallback');
+      else fail('WAV to MP3 copy');
+
+      mount.replaceChildren();
+      handlers['Voice Isolation'](mount, {
+        title: 'Voice Isolation', category: 'Audio', slug: 'voice-isolation',
+        description: 'Gate background on this device.'
+      });
+      if (/High-pass \+ gate|Does not separate/i.test(mount.textContent)) ok('Voice Isolation plain limit copy');
+      else fail('Voice Isolation labeling');
+
+      // Audio Studio layout at current viewport
+      mount.replaceChildren();
+      mountAudioStudio(mount, {
+        title: 'Audio Studio', category: 'Audio', slug: 'audio-studio',
+        description: 'Multi-track editor.'
+      });
+      const studio = mount.querySelector('.as-studio');
+      if (!studio) fail('Audio Studio missing .as-studio');
+      else {
+        ok('Audio Studio mounted');
+        const w = window.innerWidth;
+        const play = mount.querySelector('[id$="-play"]');
+        const rect = play.getBoundingClientRect();
+        ok('viewport ' + w + 'px · play btn ' + Math.round(rect.width) + '×' + Math.round(rect.height));
+        if (rect.height >= 36) ok('play control tall enough for touch');
+        else fail('play control too short: ' + rect.height);
+        if (!/NVIDIA|DeepSeek|Hugging Face|FreeToolForge/i.test(mount.textContent)) ok('no forbidden brand/model strings');
+        else fail('forbidden strings present');
+        // overflow check
+        const overflow = studio.scrollWidth > studio.clientWidth + 2;
+        if (!overflow) ok('studio no horizontal overflow at ' + w + 'px');
+        else fail('horizontal overflow ' + studio.scrollWidth + '>' + studio.clientWidth);
+      }
+
+      document.body.dataset.wsG = lines.some(l => l.startsWith('FAIL')) ? 'fail' : 'pass';
+    } catch (e) {
+      fail(String(e && e.stack || e));
+      document.body.dataset.wsG = 'fail';
+    }
+    report.textContent = lines.join('\n');
+    report.className = document.body.dataset.wsG === 'pass' ? 'ok' : 'fail';
+  </script>
+</body>
+</html>
