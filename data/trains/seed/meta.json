@@ -4,7 +4,24 @@
     {"id": "wikidata", "license": "CC0", "url": "https://www.wikidata.org/"},
     {"id": "osm", "license": "ODbL", "attribution": "© OpenStreetMap contributors"},
     {"id": "kmrl-gtfs", "license": "KMRL open data", "url": "https://kochimetro.org/opendata/KMRLOpenData.zip", "attribution": "Contains data provided by Kochi Metro Rail Limited"},
-    {"id": "datameet", "license": "CC0", "url": "https://github.com/datameet/railways"}
+    {"id": "datameet", "license": "CC0", "url": "https://github.com/datameet/railways", "attribution": "DataMeet Indian Railways community dataset (CC0; timetable year 2016, not live)"}
   ],
+  "timetableVintage": {
+    "indianRailways": {
+      "year": 2016,
+      "source": "datameet",
+      "license": "CC0",
+      "label": "2016 DataMeet CC0 community snapshot (not today’s IR timetable)"
+    },
+    "kochiMetro": {
+      "year": 2025,
+      "source": "kmrl-gtfs",
+      "license": "KMRL open data",
+      "start": "2024-08-12",
+      "end": "2025-12-31",
+      "version": "1.0",
+      "label": "KMRL open GTFS (service through 2025-12-31, feed_version 1.0)"
+    }
+  },
   "counts": {"stations": 18, "routes": 4}
 }

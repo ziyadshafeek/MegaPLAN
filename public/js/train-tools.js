@@ -152,9 +152,22 @@ export function normalizeTrainSnapshot({ meta, stations, routes, timetables, ind
       licenses,
       sources: asArray(metaRaw.sources || indexObj.sources, ['sources']),
       indexedAt: metaRaw.indexedAt || metaRaw.generatedAt || metaRaw.updatedAt || indexObj.indexedAt || '',
-      note: metaRaw.note || metaRaw.notes || indexObj.note || indexObj.notes || ''
+      note: metaRaw.note || metaRaw.notes || indexObj.note || indexObj.notes || '',
+      timetableVintage: metaRaw.timetableVintage || indexObj.timetableVintage || null
     }
   };
+}
+
+export function vintageSummary(meta) {
+  const vintage = meta?.timetableVintage || {};
+  const lines = [];
+  if (vintage.indianRailways?.year) {
+    lines.push(`Indian Railways stop times: ${vintage.indianRailways.year} — ${vintage.indianRailways.label || 'open historical snapshot'}`);
+  }
+  if (vintage.kochiMetro?.year || vintage.kochiMetro?.end) {
+    lines.push(`Kochi Metro: ${vintage.kochiMetro.label || `KMRL open GTFS (${vintage.kochiMetro.end || vintage.kochiMetro.year})`}`);
+  }
+  return lines;
 }
 
 function matches(query, parts) {
@@ -196,7 +209,8 @@ export function mountTrainSearch(root, tool) {
     title: tool?.title || TRAIN_TOOL_COPY.title,
     description: tool?.description || TRAIN_TOOL_COPY.description
   }, `
-    <p class="note">Public sources only. This is not a booking tool. The published timetable may be stale. Live running status is shown only if this server is configured with an official or licensed API. MegaPLAN does not scrape IRCTC or NTES.</p>
+    <p class="note">Public sources only. This is not a booking tool. Live running status is shown only if this server is configured with an official or licensed API. MegaPLAN does not scrape IRCTC or NTES.</p>
+    <p class="note" id="${id}-vintage" aria-live="polite">Timetable years load with the published snapshot…</p>
     <p class="muted" id="${id}-status">Loading published train snapshot…</p>
     <div class="panel" style="padding:12px;margin-top:10px">
       <label class="muted" for="${id}-q">Station name or code, or train number or name</label>
@@ -253,10 +267,16 @@ export function mountTrainSearch(root, tool) {
       detail.textContent = 'That train is not in the published snapshot.';
       return;
     }
+    const isMetro = /metro/i.test(route?.type || '') || String(number).startsWith('KMRL-');
+    const vintage = snapshot.meta.timetableVintage || {};
+    const yearLine = isMetro
+      ? (vintage.kochiMetro?.label || `Kochi Metro timetable year ${vintage.kochiMetro?.year || 'unknown'}`)
+      : (vintage.indianRailways?.label || `Indian Railways timetable year ${vintage.indianRailways?.year || 'unknown'}`);
     const lines = [
       `${route?.number || number} ${route?.name || ''}`.trim(),
       `${route?.from || stops[0]?.name || ''} → ${route?.to || stops.at(-1)?.name || ''}`.trim(),
-      'Published stops (may be stale):',
+      `Timetable source year: ${yearLine}`,
+      'Published stops (confirm before travel):',
       ...stops.map(stop => `${stop.seq}. ${stop.code} ${stop.name}  arr ${stop.arrival || '—'}  dep ${stop.departure || '—'}${stop.day ? `  day ${stop.day}` : ''}`)
     ];
     if (!stops.length) lines.push('No stop list is published for this train in the snapshot.');
@@ -275,6 +295,10 @@ export function mountTrainSearch(root, tool) {
     ]);
     snapshot = normalizeTrainSnapshot({ meta, stations, routes, timetables, index });
     const loaded = Boolean(meta || stations || routes || timetables || index);
+    const years = vintageSummary(snapshot.meta);
+    $(`vintage`).textContent = years.length
+      ? `Timetable years in this snapshot — ${years.join(' · ')}. These are open-data years, not live IRCTC times.`
+      : 'Timetable years are not published in meta.json yet. Treat all stop times as unverified historical data.';
     if (!loaded) {
       $(`status`).textContent = 'No published train snapshot is on this deployment yet. Search stays empty until open-source files are published under /data/trains/.';
     } else {

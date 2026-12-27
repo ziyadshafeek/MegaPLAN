@@ -38,13 +38,15 @@ export const SOURCE_CATALOG = {
     id: 'datameet',
     license: 'CC0',
     url: 'https://github.com/datameet/railways',
-    attribution: 'DataMeet Indian Railways community dataset (CC0; compiled 2016, not live)'
+    attribution: 'DataMeet Indian Railways community dataset (CC0; timetable year 2016, not live)',
+    timetableYear: 2016
   },
   'data-gov-in': {
     id: 'data-gov-in',
     license: 'NDSAP / Government Open Data License – India',
     url: 'https://www.data.gov.in/catalog/indian-railways-train-time-table',
-    attribution: 'Ministry of Railways via data.gov.in'
+    attribution: 'Ministry of Railways via data.gov.in (historical catalog files, 2015/2017)',
+    timetableYear: 2017
   },
   seed: {
     id: 'seed',
@@ -52,6 +54,15 @@ export const SOURCE_CATALOG = {
     url: 'data/trains/seed/',
     attribution: 'Curated openly attributable fallback sample'
   }
+};
+
+/** Newer community IR GTFS (Mobility Database mdb-2867) — evaluated and NOT used: no LICENSE / urls.license. */
+export const REJECTED_UNLICENSED_GTFS = {
+  id: 'neo2308-ir-gtfs',
+  url: 'https://github.com/Neo2308/indianrailways-gtfs/raw/refs/heads/main/gtfs/gtfs.zip',
+  mobilityDatabase: 'https://mobilitydatabase.org/feeds/gtfs/mdb-2867',
+  feedVersionSeen: '2026-08-30',
+  reason: 'No stated open license (GitHub LICENSE 404; Mobility Database urls.license empty). MegaPLAN only publishes clearly licensed timetable sources.'
 };
 
 const WIKIDATA_STATIONS_QUERY = `
@@ -267,11 +278,31 @@ export function parseOverpassStations(payload) {
   return out;
 }
 
+export function parseFeedInfo(files) {
+  const rows = parseCsv(zipText(files, 'feed_info.txt') || '');
+  const row = rows[0] || {};
+  const start = String(row.feed_start_date || '').trim();
+  const end = String(row.feed_end_date || '').trim();
+  const version = String(row.feed_version || '').trim();
+  const yearFrom = iso => {
+    if (/^\d{8}$/.test(iso)) return Number(iso.slice(0, 4));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return Number(iso.slice(0, 4));
+    return null;
+  };
+  return {
+    start: /^\d{8}$/.test(start) ? `${start.slice(0, 4)}-${start.slice(4, 6)}-${start.slice(6, 8)}` : (start || null),
+    end: /^\d{8}$/.test(end) ? `${end.slice(0, 4)}-${end.slice(4, 6)}-${end.slice(6, 8)}` : (end || null),
+    version: version || null,
+    year: yearFrom(end) || yearFrom(start) || null
+  };
+}
+
 export function parseKmrlGtfs(files) {
   const stops = parseCsv(zipText(files, 'stops.txt'));
   const routes = parseCsv(zipText(files, 'routes.txt'));
   const trips = parseCsv(zipText(files, 'trips.txt'));
   const stopTimes = parseCsv(zipText(files, 'stop_times.txt'));
+  const feedInfo = parseFeedInfo(files);
   const stations = stops.map(s => ({
     code: normalizeCode(s.stop_id) || String(s.stop_id || '').toUpperCase(),
     name: s.stop_name || s.stop_id,
@@ -332,7 +363,42 @@ export function parseKmrlGtfs(files) {
       });
     }
   }
-  return { stations, routes: publishedRoutes, timetables };
+  return { stations, routes: publishedRoutes, timetables, feedInfo };
+}
+
+export function buildTimetableVintage({ usedIds, kmrlFeedInfo, dataGovUsed }) {
+  const vintage = {};
+  if (usedIds.has('datameet') || (!dataGovUsed && usedIds.has('seed'))) {
+    vintage.indianRailways = {
+      year: 2016,
+      source: 'datameet',
+      license: 'CC0',
+      label: '2016 DataMeet CC0 community snapshot (not today’s IR timetable)'
+    };
+  }
+  if (dataGovUsed) {
+    vintage.indianRailways = {
+      year: 2017,
+      source: 'data-gov-in',
+      license: 'NDSAP',
+      label: '2017 data.gov.in IR reservation timetable catalog (historical; not live)'
+    };
+  }
+  if (usedIds.has('kmrl-gtfs') || usedIds.has('seed')) {
+    const feed = kmrlFeedInfo || {};
+    vintage.kochiMetro = {
+      year: feed.year || 2025,
+      source: 'kmrl-gtfs',
+      license: 'KMRL open data',
+      start: feed.start || null,
+      end: feed.end || null,
+      version: feed.version || null,
+      label: feed.end
+        ? `KMRL open GTFS (service through ${feed.end}${feed.version ? `, feed_version ${feed.version}` : ''})`
+        : 'KMRL open GTFS'
+    };
+  }
+  return vintage;
 }
 
 function titleCaseStation(name) {
@@ -523,6 +589,13 @@ export function validateSnapshot({ meta, stations, routes, timetables, status })
   if (!['bulk', 'refresh'].includes(meta.mode)) throw new Error('meta.mode must be bulk|refresh');
   if (!Array.isArray(meta.sources) || !meta.sources.length) throw new Error('meta.sources required');
   if (!meta.counts || typeof meta.counts.stations !== 'number') throw new Error('meta.counts required');
+  if (!meta.timetableVintage || typeof meta.timetableVintage !== 'object') {
+    throw new Error('meta.timetableVintage required so visitors can see the timetable year');
+  }
+  const vintages = Object.values(meta.timetableVintage);
+  if (!vintages.length || vintages.some(v => !v || !v.year || !v.label)) {
+    throw new Error('meta.timetableVintage entries need year and label');
+  }
   if (!Array.isArray(stations) || !stations.length) throw new Error('stations.json must be a non-empty array');
   if (!Array.isArray(routes)) throw new Error('routes.json must be an array');
   if (!timetables || typeof timetables !== 'object' || Array.isArray(timetables)) throw new Error('timetables.json must be an object');
@@ -752,9 +825,10 @@ export async function runImport({
 
   let wiki = [];
   let osm = [];
-  let kmrl = { stations: [], routes: [], timetables: {} };
+  let kmrl = { stations: [], routes: [], timetables: {}, feedInfo: null };
   let dmStations = [];
   let dmNetwork = { routes: [], timetables: {} };
+  let dataGovUsed = false;
 
   if (!offline) {
     try {
@@ -795,7 +869,10 @@ export async function runImport({
       try {
         const gov = await fetchDataGovIn(fetchImpl, env.DATA_GOV_IN_API_KEY);
         outcomes['data-gov-in'] = gov ? 'ok' : 'empty';
-        if (gov) used.add('data-gov-in');
+        if (gov) {
+          used.add('data-gov-in');
+          dataGovUsed = true;
+        }
         notes.push('data.gov.in fetch succeeded; IRCTC/NTES were not used. Timetable rows from data.gov.in are optional enrichment and may be historical.');
       } catch (err) {
         outcomes['data-gov-in'] = `fail: ${String(err.message || err).slice(0, 160)}`;
@@ -873,13 +950,61 @@ export async function runImport({
     routes: routes.length,
     timetableStops: Object.values(timetables).reduce((n, rows) => n + rows.length, 0)
   };
+  const kmrlFeedInfo = kmrl.feedInfo || published.meta?.timetableVintage?.kochiMetro || seed.meta?.timetableVintage?.kochiMetro || null;
+  const timetableVintage = buildTimetableVintage({
+    usedIds: used,
+    kmrlFeedInfo: kmrl.feedInfo || (kmrlFeedInfo && typeof kmrlFeedInfo === 'object' ? {
+      year: kmrlFeedInfo.year,
+      start: kmrlFeedInfo.start || null,
+      end: kmrlFeedInfo.end || null,
+      version: kmrlFeedInfo.version || null
+    } : null),
+    dataGovUsed
+  });
+  // Always fill missing vintage from seed/previous/defaults so the UI can show a year.
+  const priorVintage = published.meta?.timetableVintage || seed.meta?.timetableVintage || {};
+  if (!timetableVintage.indianRailways && priorVintage.indianRailways) timetableVintage.indianRailways = priorVintage.indianRailways;
+  if (!timetableVintage.kochiMetro && priorVintage.kochiMetro) timetableVintage.kochiMetro = priorVintage.kochiMetro;
+  if (!timetableVintage.indianRailways && routes.some(r => r.type !== 'metro')) {
+    timetableVintage.indianRailways = {
+      year: 2016,
+      source: 'datameet',
+      license: 'CC0',
+      label: '2016 DataMeet CC0 community snapshot (not today’s IR timetable)'
+    };
+  }
+  if (!timetableVintage.kochiMetro && routes.some(r => r.type === 'metro')) {
+    timetableVintage.kochiMetro = {
+      year: 2025,
+      source: 'kmrl-gtfs',
+      license: 'KMRL open data',
+      start: '2024-08-12',
+      end: '2025-12-31',
+      version: '1.0',
+      label: 'KMRL open GTFS (service through 2025-12-31, feed_version 1.0)'
+    };
+  }
+  const irYear = timetableVintage.indianRailways?.year;
+  const metroLabel = timetableVintage.kochiMetro?.label || 'KMRL open GTFS';
   const meta = {
     region: 'Kerala + trains serving Kerala',
     generatedAt: attemptedAt,
     mode,
     sources: sourceList([...used]),
+    timetableVintage,
+    rejectedUnlicensed: {
+      id: REJECTED_UNLICENSED_GTFS.id,
+      reason: REJECTED_UNLICENSED_GTFS.reason,
+      feedVersionSeen: REJECTED_UNLICENSED_GTFS.feedVersionSeen,
+      mobilityDatabase: REJECTED_UNLICENSED_GTFS.mobilityDatabase
+    },
     counts,
-    notes: 'Static snapshot. Not live running status. Public sources only. IRCTC/NTES are not scraped.'
+    notes: [
+      'Static snapshot. Not live running status. Public sources only. IRCTC/NTES are not scraped.',
+      irYear ? `Indian Railways published stop times are from ${irYear} (clearly licensed open data only).` : null,
+      `Kochi Metro: ${metroLabel}.`,
+      'A newer community IR GTFS (Neo2308 / Mobility Database mdb-2867, feed_version ~2026-08-30) was evaluated and not used because it has no stated open license.'
+    ].filter(Boolean).join(' ')
   };
   const okLive = ['wikidata', 'osm', 'kmrl-gtfs', 'datameet'].some(id => outcomes[id] === 'ok');
   const status = {

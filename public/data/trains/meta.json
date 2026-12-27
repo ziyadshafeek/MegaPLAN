@@ -1,6 +1,6 @@
 {
   "region": "Kerala + trains serving Kerala",
-  "generatedAt": "2026-12-27T18:35:22.236Z",
+  "generatedAt": "2026-12-27T18:42:51.834Z",
   "mode": "refresh",
   "sources": [
     {
@@ -25,13 +25,36 @@
       "id": "datameet",
       "license": "CC0",
       "url": "https://github.com/datameet/railways",
-      "attribution": "DataMeet Indian Railways community dataset (CC0; compiled 2016, not live)"
+      "attribution": "DataMeet Indian Railways community dataset (CC0; timetable year 2016, not live)"
     }
   ],
+  "timetableVintage": {
+    "indianRailways": {
+      "year": 2016,
+      "source": "datameet",
+      "license": "CC0",
+      "label": "2016 DataMeet CC0 community snapshot (not today’s IR timetable)"
+    },
+    "kochiMetro": {
+      "year": 2025,
+      "source": "kmrl-gtfs",
+      "license": "KMRL open data",
+      "start": "2024-08-12",
+      "end": "2025-12-31",
+      "version": "1.0",
+      "label": "KMRL open GTFS (service through 2025-12-31, feed_version 1.0)"
+    }
+  },
+  "rejectedUnlicensed": {
+    "id": "neo2308-ir-gtfs",
+    "reason": "No stated open license (GitHub LICENSE 404; Mobility Database urls.license empty). MegaPLAN only publishes clearly licensed timetable sources.",
+    "feedVersionSeen": "2026-08-30",
+    "mobilityDatabase": "https://mobilitydatabase.org/feeds/gtfs/mdb-2867"
+  },
   "counts": {
     "stations": 358,
     "routes": 400,
     "timetableStops": 17887
   },
-  "notes": "Static snapshot. Not live running status. Public sources only. IRCTC/NTES are not scraped."
+  "notes": "Static snapshot. Not live running status. Public sources only. IRCTC/NTES are not scraped. Indian Railways published stop times are from 2016 (clearly licensed open data only). Kochi Metro: KMRL open GTFS (service through 2025-12-31, feed_version 1.0). A newer community IR GTFS (Neo2308 / Mobility Database mdb-2867, feed_version ~2026-08-30) was evaluated and not used because it has no stated open license."
 }

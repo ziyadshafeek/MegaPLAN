@@ -11,15 +11,18 @@ import {
   parseWikidataStations,
   parseOverpassStations,
   parseKmrlGtfs,
+  parseFeedInfo,
   parseDataMeetStations,
   parseDataMeetNetwork,
   mergeStations,
   keepPublishedStation,
   detectMode,
   validateSnapshot,
+  buildTimetableVintage,
   hhmm,
   runImport,
   SOURCE_CATALOG,
+  REJECTED_UNLICENSED_GTFS,
   MAX_PUBLIC_BYTES
 } from '../scripts/train-import.mjs';
 
@@ -66,11 +69,24 @@ const kmrl = parseKmrlGtfs({
   'stops.txt': Buffer.from('stop_id,stop_lat,stop_lon,stop_name\nALVA,10.1099,76.3495,Aluva\nTPHT,9.9505,76.3517,Tripunithura\n'),
   'routes.txt': Buffer.from('route_id,route_short_name,route_long_name,route_type\nR1,KMRL,Kochi Metro Route 1,1\n'),
   'trips.txt': Buffer.from('route_id,service_id,trip_id,direction_id\nR1,WK,WK_1,0\n'),
-  'stop_times.txt': Buffer.from('trip_id,stop_sequence,stop_id,arrival_time,departure_time\nWK_1,1,ALVA,06:00:00,06:00:00\nWK_1,2,TPHT,06:40:00,06:40:00\n')
+  'stop_times.txt': Buffer.from('trip_id,stop_sequence,stop_id,arrival_time,departure_time\nWK_1,1,ALVA,06:00:00,06:00:00\nWK_1,2,TPHT,06:40:00,06:40:00\n'),
+  'feed_info.txt': Buffer.from('feed_publisher_name,feed_start_date,feed_end_date,feed_version\nKMRL,20240812,20251231,1.0\n')
 });
 assert.equal(kmrl.stations.length, 2);
 assert.equal(kmrl.routes[0].type, 'metro');
 assert.equal(kmrl.timetables[kmrl.routes[0].number][0][0], 'ALVA');
+assert.equal(kmrl.feedInfo.year, 2025);
+assert.equal(kmrl.feedInfo.end, '2025-12-31');
+assert.deepEqual(parseFeedInfo({ 'feed_info.txt': Buffer.from('feed_start_date,feed_end_date\n20240101,20241231\n') }).year, 2024);
+const vintage = buildTimetableVintage({
+  usedIds: new Set(['datameet', 'kmrl-gtfs']),
+  kmrlFeedInfo: kmrl.feedInfo,
+  dataGovUsed: false
+});
+assert.equal(vintage.indianRailways.year, 2016);
+assert.match(vintage.indianRailways.label, /2016/);
+assert.equal(vintage.kochiMetro.year, 2025);
+assert.match(REJECTED_UNLICENSED_GTFS.reason, /No stated open license/);
 
 const dmStations = parseDataMeetStations({
   features: [
@@ -120,6 +136,10 @@ assert.match(docs, /IRCTC \/ NTES scraping is not done/);
 assert.match(docs, /DATA_GOV_IN_API_KEY/);
 assert.match(docs, /RAIL_LIVE_STATUS_API_URL/);
 assert.match(docs, /© OpenStreetMap contributors/);
+assert.match(docs, /timetableVintage/);
+assert.match(docs, /2016/);
+assert.match(docs, /mdb-2867|Neo2308/);
+assert.match(docs, /no stated open license|No stated open license|no LICENSE/i);
 
 // Offline importer writes a valid snapshot from seed into a temp tree.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'megaplan-train-import-'));
@@ -193,6 +213,11 @@ assert.equal(keepPublishedStation({ code: 'BSNK', name: 'Banashankari', lat: 12.
 assert.ok(published[0].meta.sources.every(s => s.license && s.id));
 assert.match(published[0].meta.notes, /Not live running status|not live/i);
 assert.match(published[0].meta.notes, /IRCTC\/NTES are not scraped/);
+assert.equal(published[0].meta.timetableVintage.indianRailways.year, 2016);
+assert.match(published[0].meta.timetableVintage.indianRailways.label, /2016/);
+assert.ok(published[0].meta.timetableVintage.kochiMetro.year >= 2024);
+assert.match(published[0].meta.timetableVintage.kochiMetro.label, /KMRL|2025|2024/);
+assert.match(published[0].meta.rejectedUnlicensed?.reason || '', /license/i);
 assert.doesNotMatch(JSON.stringify(published[0].meta), /https?:\/\/[^\s"]*(irctc|ntes|enquiry\.indianrail)/i);
 
 let bytes = 0;

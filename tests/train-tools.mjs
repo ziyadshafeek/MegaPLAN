@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
-import { register, TRAIN_TOOL_COPY, mountTrainSearch } from '../public/js/train-tools.js';
+import { register, TRAIN_TOOL_COPY, mountTrainSearch, vintageSummary } from '../public/js/train-tools.js';
 import handler, { loadSnapshot, searchSnapshot, findTrain, buildLiveRequest } from '../lib/api/trains.js';
 
 const LIVE_UNCONFIGURED = 'Live running status is not configured. Set RAIL_LIVE_STATUS_API_URL (and optional RAIL_LIVE_STATUS_API_KEY) to an official or licensed API. MegaPLAN does not scrape IRCTC or NTES.';
@@ -26,7 +26,11 @@ fs.writeFileSync(path.join(fixtureDir, 'meta.json'), JSON.stringify({
   license: 'ODbL-test',
   licenses: ['ODbL-test'],
   sources: [{ name: 'Test open data' }],
-  indexedAt: '2026-12-01T00:00:00.000Z'
+  indexedAt: '2026-12-01T00:00:00.000Z',
+  timetableVintage: {
+    indianRailways: { year: 2016, source: 'datameet', license: 'CC0', label: '2016 DataMeet CC0 community snapshot (not today’s IR timetable)' },
+    kochiMetro: { year: 2025, source: 'kmrl-gtfs', license: 'KMRL open data', end: '2025-12-31', label: 'KMRL open GTFS (service through 2025-12-31)' }
+  }
 }));
 fs.writeFileSync(path.join(fixtureDir, 'stations.json'), JSON.stringify({
   stations: [
@@ -193,6 +197,9 @@ assert.match(root.textContent, /Public sources only/);
 await new Promise(resolve => setTimeout(resolve, 20));
 assert.match(root.textContent, /2 stations/);
 assert.match(root.textContent, /Open railway snapshot for tests/);
+assert.match(root.textContent, /Timetable years/);
+assert.match(root.textContent, /2016/);
+assert.ok(vintageSummary({ timetableVintage: { indianRailways: { year: 2016, label: '2016 DataMeet' } } }).some(l => /2016/.test(l)));
 
 const searchBtn = [...root.querySelectorAll('button')].find(btn => btn.textContent === 'Search trains');
 const input = root.querySelector('input.field');
@@ -203,6 +210,8 @@ const show = [...root.querySelectorAll('button')].find(btn => btn.textContent ==
 show.click();
 assert.match(root.querySelector('.out').textContent, /Shoranur/);
 assert.match(root.querySelector('.out').textContent, /TVC/);
+assert.match(root.querySelector('.out').textContent, /Timetable source year/);
+assert.match(root.querySelector('.out').textContent, /2016/);
 
 const liveBtn = [...root.querySelectorAll('button')].find(btn => btn.textContent === 'Check live status');
 await liveBtn.onclick();
@@ -220,6 +229,8 @@ const realSnap = loadSnapshot();
 assert.ok(realSnap.stations.length >= 100, `expected >=100 Kerala stations, got ${realSnap.stations.length}`);
 assert.ok(realSnap.routes.length >= 50, `expected >=50 Kerala routes, got ${realSnap.routes.length}`);
 assert.match(realSnap.meta.attribution, /OpenStreetMap/);
+assert.equal(realSnap.meta.timetableVintage?.indianRailways?.year, 2016);
+assert.ok(realSnap.meta.timetableVintage?.kochiMetro?.year >= 2024);
 const tvcSearch = searchSnapshot(realSnap, 'TVC');
 assert.ok(tvcSearch.stations.some(s => s.code === 'TVC'), 'TVC station missing');
 assert.ok(tvcSearch.trains.length >= 1, 'trains stopping at TVC missing');

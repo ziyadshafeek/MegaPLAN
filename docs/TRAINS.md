@@ -42,10 +42,16 @@ Live running-status APIs, if added later, belong in a separate server route. Opt
 
 ## Freshness
 
+Published `meta.json` always includes `timetableVintage` so the Kerala Train Search UI can show the **timetable source year** without visitors mistaking old stop times for live IRCTC data.
+
 - Station geography from Wikidata/OSM/KMRL is refreshed when the workflow runs.
-- Kochi Metro times come from the official GTFS zip. KMRL does not guarantee the feed is current; check `feed_info` dates in the source zip.
-- Indian Railways stop lists/times from DataMeet are a **2016 CC0 snapshot**. They are useful as a compact open route index, not as today’s official timetable.
-- data.gov.in IR timetable resources are historical catalog files (2015/2017) and are used only when an API key is configured.
+- Kochi Metro times come from the official GTFS zip. The importer records `feed_start_date` / `feed_end_date` / `feed_version` from `feed_info.txt` under `timetableVintage.kochiMetro`.
+- Indian Railways stop lists/times from DataMeet are a **2016 CC0 snapshot**. They are useful as a compact open route index, not as today’s official timetable. The UI labels them as **year 2016**.
+- data.gov.in IR timetable resources are historical catalog files (2015/2017) and are used only when an API key is configured (then the IR vintage year becomes **2017**).
+
+### Newer community GTFS evaluated and not used
+
+[Mobility Database mdb-2867](https://mobilitydatabase.org/feeds/gtfs/mdb-2867) / [Neo2308/indianrailways-gtfs](https://github.com/Neo2308/indianrailways-gtfs) publishes a recent unofficial IR GTFS (`feed_version` observed **2026-08-30**, service dates into 2027). MegaPLAN **does not** import that feed: the repository has **no LICENSE file**, and Mobility Database lists an **empty** `urls.license`. Without a clear open license, the snapshot stays on clearly licensed DataMeet (CC0) + KMRL open data. IRCTC/NTES are still not scraped.
 
 Always treat times as last-imported open data. Confirm with official railway channels before travel.
 
