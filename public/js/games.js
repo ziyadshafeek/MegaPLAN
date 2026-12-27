@@ -56,11 +56,11 @@ function getValidMoves(board, fromRow, fromCol, checkForCheck = true) {
   if (lower === 'p') {
     const dir = white ? -1 : 1;
     const startRow = white ? 6 : 1;
-    // Forward
+    // Forward (empty squares only — captureOnly must be false)
     if (board[fromRow + dir] && !board[fromRow + dir][fromCol]) {
-      addMove(fromRow + dir, fromCol, true, false);
+      addMove(fromRow + dir, fromCol, false, true);
       if (fromRow === startRow && board[fromRow + dir*2] && !board[fromRow + dir*2][fromCol]) {
-        addMove(fromRow + dir*2, fromCol, true, false);
+        addMove(fromRow + dir*2, fromCol, false, true);
       }
     }
     // Captures

@@ -29,6 +29,7 @@ import { register as registerImageLinks } from './image-link-directory.js';
 import { register as registerTrains } from './train-tools.js';
 import { register as registerAuditBizStudy } from './audit-biz-study.js';
 import { register as registerAuditDevData } from './audit-dev-data.js';
+import { register as registerAuditMisc } from './audit-misc.js';
 
 const { esc, downloadBlob, downloadText, inspect, loadImageFile, canvasToFile, clamp, mountShell, setOut, parseCsv, toCsv, randomString, askAssistant, loadJSZip } = kit;
 
@@ -841,6 +842,7 @@ const REGISTER_CHAIN = [
   registerTrains,
   registerAuditBizStudy, // Business / OCR & AI / Education / India / Finance audit winners
   registerAuditDevData, // Developer / Calculators / Text / Files & Data audit overrides
+  registerAuditMisc, // category audit fixes (OSINT/productivity/design/…)
 ];
 for (const reg of REGISTER_CHAIN) reg(HANDLERS);
 
