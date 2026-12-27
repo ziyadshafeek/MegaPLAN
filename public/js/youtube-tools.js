@@ -5,6 +5,42 @@
  */
 import { esc, downloadText, mountShell, setOut, toast } from './kit.js';
 
+/** Client budget for /api/youtube-transcript — fail fast and point at paste. */
+export const YT_CAPTION_FETCH_MS = 8000;
+
+const PASTE_HINT = 'Paste SRT/VTT below (Convert pasted captions) — YouTube often blocks datacenter fetches.';
+
+export async function fetchYoutubeTranscriptApi(payload, { timeoutMs = YT_CAPTION_FETCH_MS } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch('/api/youtube-transcript', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = Error(j.error || 'Captions not found');
+      err.pasteFallback = j.pasteFallback !== false;
+      err.attempts = j.attempts;
+      throw err;
+    }
+    return j;
+  } catch (e) {
+    if (e?.name === 'AbortError') {
+      throw Error(`Caption fetch timed out after ${Math.round(timeoutMs / 1000)}s. ${PASTE_HINT}`);
+    }
+    if (e?.pasteFallback !== false && !/Paste SRT/i.test(e.message || '')) {
+      e.message = `${e.message || 'Caption fetch failed'}\n\n${PASTE_HINT}`;
+    }
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function extractVideoId(input) {
   if (!input) return null;
   const s = String(input).trim();
@@ -275,22 +311,16 @@ export function mountYouTubeTranscript(root, tool) {
     const vid = extractVideoId(input);
     if (!vid) return setOut(body, 'Invalid YouTube URL or ID.');
 
-    setOut(body, `Fetching transcript for ${vid} (${lang})…`);
-    $('yt-meta').textContent = 'Fetching captions…';
+    setOut(body, `Fetching transcript for ${vid} (${lang})… (max ${YT_CAPTION_FETCH_MS / 1000}s)`);
+    $('yt-meta').textContent = `Fetching captions… (fails fast after ${YT_CAPTION_FETCH_MS / 1000}s)`;
 
     try {
-      const r = await fetch('/api/youtube-transcript', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videoId: vid, lang, format: fmt })
-      });
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Transcript not found');
+      const j = await fetchYoutubeTranscriptApi({ videoId: vid, lang, format: fmt });
       applyResult(j, fmt, j.source);
     } catch (e) {
       $('yt-paste-panel').open = true;
-      setOut(body, `${e.message}\n\nPaste SRT/VTT below, then Convert pasted captions.`);
-      $('yt-meta').textContent = 'URL fetch failed. Paste captions below.';
+      setOut(body, e.message);
+      $('yt-meta').textContent = 'URL fetch failed or timed out. Use Paste captions below.';
     }
   };
 
@@ -415,15 +445,9 @@ export function mountYouTubeCaptionDownloader(root, tool) {
     const fmt = $('cap-fmt').value;
     const vid = extractVideoId(input);
     if (!vid) return setOut(body, 'Paste a valid YouTube URL or ID.');
-    setOut(body, `Fetching ${fmt.toUpperCase()} captions for ${vid}…`);
+    setOut(body, `Fetching ${fmt.toUpperCase()} captions for ${vid}… (max ${YT_CAPTION_FETCH_MS / 1000}s)`);
     try {
-      const r = await fetch('/api/youtube-transcript', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videoId: vid, lang, format: fmt })
-      });
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Captions not found');
+      const j = await fetchYoutubeTranscriptApi({ videoId: vid, lang, format: fmt });
       const text = fmt === 'vtt' ? (j.vtt || toVttLocal(j.segments)) : (j.srt || toSrtLocal(j.segments));
       setCaptionOut(
         text,
@@ -433,7 +457,7 @@ export function mountYouTubeCaptionDownloader(root, tool) {
       );
     } catch (e) {
       $('cap-paste-panel').open = true;
-      setOut(body, `${e.message}\n\nPaste SRT/VTT below to convert to ${fmt.toUpperCase()}.`);
+      setOut(body, `${e.message}\n\nThen convert pasted captions to ${fmt.toUpperCase()}.`);
     }
   };
 
@@ -702,15 +726,9 @@ export function mountYouTubeChapter(root, tool) {
     const vid = extractVideoId(input);
     if (!vid) return setOut(body, 'Paste a YouTube URL first.');
 
-    setOut(body, 'Fetching captions…');
+    setOut(body, `Fetching captions… (max ${YT_CAPTION_FETCH_MS / 1000}s)`);
     try {
-      const r = await fetch('/api/youtube-transcript', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videoId: vid, lang: 'en', format: 'json' })
-      });
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Captions unavailable');
+      const j = await fetchYoutubeTranscriptApi({ videoId: vid, lang: 'en', format: 'json' });
 
       const interval = Number($('chap-interval').value) || 5;
       const style = $('chap-style').value;
