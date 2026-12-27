@@ -625,6 +625,15 @@ export async function mountPdf(root, tool) {
         const pdfjs = await loadPdfJs();
         const task = await pdfjs.getDocument({ data: new Uint8Array(await files[0].arrayBuffer()) }).promise;
         const JSZip = await loadJSZip(); const zip = new JSZip(); let extracted = 0;
+        // pdf.js 4.x resolves image XObjects asynchronously; objs.get(name, cb) waits,
+        // while await objs.get(name) throws "isn't resolved yet" and skips every image.
+        const resolveObj = (objs, name) => new Promise((resolve, reject) => {
+          try {
+            const maybe = objs.get(name, img => resolve(img));
+            if (maybe && typeof maybe.then === 'function') maybe.then(resolve, reject);
+            else if (maybe && typeof maybe === 'object' && (maybe.width || maybe.data || maybe.bitmap)) resolve(maybe);
+          } catch (err) { reject(err); }
+        });
         for (let i = 1; i <= task.numPages; i++) {
           setProgress(body, (i / task.numPages) * 100, `Extracting images from page ${i}`);
           const page = await task.getPage(i); const ops = await page.getOperatorList(); const names = new Set();
@@ -636,7 +645,7 @@ export async function mountPdf(root, tool) {
           }
           for (const nm of names) {
             try {
-              const image = await page.objs.get(nm);
+              const image = await resolveObj(page.objs, nm);
               const w = Number(image?.width), h = Number(image?.height), data = image?.data;
               let blob = null;
               if (image?.bitmap) {
@@ -654,7 +663,7 @@ export async function mountPdf(root, tool) {
                 blob = await new Promise(r => c.toBlob(r, 'image/png'));
               }
               if (blob) { extracted++; zip.file(`page-${i}-${extracted}.png`, blob); }
-            } catch { /* skip */ }
+            } catch { /* skip undecodable XObject */ }
           }
           await page.cleanup?.();
         }
