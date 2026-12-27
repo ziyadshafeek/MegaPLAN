@@ -23,12 +23,12 @@ const ALLOWED = {
   images: ['data/image-links/candidates.json']
 };
 const MESSAGES = {
-  map: 'data: publish Kerala OSM district shards [skip ci]',
-  encyclopedia: 'data: publish Kerala encyclopedia shards [skip ci]',
-  music: 'data: refresh open music metadata shards [skip ci]',
-  product: 'data: refresh open product catalog [skip ci]',
-  restaurants: 'data: refresh OSM restaurant directory [skip ci]',
-  images: 'data: refresh image-link candidates requiring review [skip ci]'
+  map: 'data: publish Kerala OSM district shards',
+  encyclopedia: 'data: publish Kerala encyclopedia shards',
+  music: 'data: refresh open music metadata shards',
+  product: 'data: refresh open product catalog',
+  restaurants: 'data: refresh OSM restaurant directory',
+  images: 'data: refresh image-link candidates requiring review'
 };
 
 if (!ALLOWED[source]) {

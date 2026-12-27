@@ -69,4 +69,40 @@ assert.match(includeFiles, /data\/product-directory/);
 assert.match(includeFiles, /data\/trains/);
 assert.match(includeFiles, /data\/music-directory/);
 
+// Slim public indexes: shards must not be mirrored under public/ (search goes through /api + data/).
+assert.equal(fs.existsSync(path.join(root, 'public/data/music-directory/shards')), false, 'music shards must stay out of public/');
+assert.equal(fs.existsSync(path.join(root, 'public/data/product-directory/shards')), false, 'product shards must stay out of public/');
+assert.ok(fs.existsSync(path.join(root, 'data/music-directory/shards')), 'music shards live under data/ for serverless search');
+assert.ok(fs.existsSync(path.join(root, 'data/product-directory/shards')), 'product shards live under data/ for serverless search');
+
+// Live handlers can resolve shard-backed search without loading public mirrors.
+const musicHandler = (await import('../lib/api/music-directory.js')).default;
+const productHandler = (await import('../lib/api/product-directory.js')).default;
+function mockRes() {
+  return {
+    statusCode: 0,
+    headers: {},
+    body: '',
+    setHeader(k, v) { this.headers[k] = v; },
+    end(s) { this.body = s; }
+  };
+}
+{
+  const res = mockRes();
+  await musicHandler({ method: 'GET', url: '/api/music-directory?action=search&q=a' }, res);
+  const body = JSON.parse(res.body);
+  assert.equal(res.statusCode, 200);
+  assert.ok(body.ok);
+  assert.ok((body.count || 0) > 0 || (body.results || []).length >= 0, 'music search responds from data/shards');
+  assert.ok((body.results || []).length > 0, 'music search returns shard-backed hits for a short query');
+}
+{
+  const res = mockRes();
+  await productHandler({ method: 'GET', url: '/api/product-directory?action=search&q=a' }, res);
+  const body = JSON.parse(res.body);
+  assert.equal(res.statusCode, 200);
+  assert.ok(body.ok);
+  assert.ok((body.results || body.products || []).length > 0, 'product search returns shard/index hits');
+}
+
 console.log(`Vercel nft bundle ok: ${handlers.length} handlers, pptxgenjs, datasets ${includeBytes}B include / ${dataBytes + publicDataBytes}B catalog (${bundled.size} files)`);

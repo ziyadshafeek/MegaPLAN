@@ -48,16 +48,19 @@ assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runne
   assert.doesNotMatch(blob, /collection-review\.mjs music/);
   assert.doesNotMatch(blob, /(?:product|music|map)-scraper-runner|auto-master|spotify|NVIDIA_API_KEY/i);
   assert.match(blob, /lastBulkAt/);
+  assert.match(blob, /data\.metabrainz\.org|MusicBrainz dumps/i);
+  assert.doesNotMatch(blob, /secrets\.MUSICBRAINZ/);
   const publish = steps.find(x => /git push/.test(x.run || ''));
   assert.ok(publish, 'music workflow publishes snapshot data');
   assert.match(publish.run, /git add data\/music-directory\/ public\/data\/music-directory\//);
   assert.doesNotMatch(publish.run, /git add -A|git add \.|git add --all/);
   const added = [...publish.run.matchAll(/git add ([^\n]+)/g)].flatMap(match => match[1].trim().split(/\s+/));
   assert.deepEqual(added, ['data/music-directory/', 'public/data/music-directory/']);
-  assert.match(JSON.stringify(steps), /MUSICBRAINZ_DUMP_JSONL_URL/);
   assert.match(JSON.stringify(steps), /GITHUB_STEP_SUMMARY/);
   assert.match(publish.run, /git rebase FETCH_HEAD|git pull --rebase/, 'music publish rebases before push');
   assert.match(publish.run, /for attempt in 1 2 3 4/, 'music publish retries rebase/push on conflict');
+  assert.ok(Number(w.jobs.collect['timeout-minutes']) >= 120, 'dump streaming needs a longer Actions budget');
+  assert.doesNotMatch(publish.run, /\[skip ci\]/, 'music data commits must not skip Vercel redeploy');
 }
 
 for (const name of ['product-scraper.yml', 'train-import.yml']) {
@@ -67,6 +70,14 @@ for (const name of ['product-scraper.yml', 'train-import.yml']) {
   assert.ok(publish, `${name}: publish step with git push`);
   assert.match(publish.run, /git rebase FETCH_HEAD/);
   assert.match(publish.run, /for attempt in 1 2 3 4/, `${name}: retries rebase/push`);
+  assert.doesNotMatch(publish.run, /\[skip ci\]/, `${name}: data commits must not skip Vercel redeploy`);
+}
+
+// Directory collectors share one concurrency group so parallel publishes serialize on the same ref.
+for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml', 'kerala-encyclopedia.yml', 'open-data-bulk-harvest.yml']) {
+  const w = workflows.get(name);
+  assert.equal(w.concurrency?.group, 'open-directory-${{ github.ref }}', `${name}: shared open-directory concurrency`);
+  assert.equal(w.concurrency?.['cancel-in-progress'], false, `${name}: do not cancel in-progress sibling collectors`);
 }
 
 // Map: Geofabrik Kerala places with auto-publish.

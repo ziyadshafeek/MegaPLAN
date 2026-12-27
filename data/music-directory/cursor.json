@@ -1,9 +1,15 @@
 {
   "mode": "bulk",
-  "lastBulkAt": "2026-12-27T18:37:57.339Z",
+  "lastBulkAt": "2026-12-27T18:53:41.654Z",
   "lastRefreshAt": null,
   "queryCursor": 0,
   "sources": [
+    {
+      "name": "musicbrainz-recording-tar",
+      "records": 20,
+      "ok": true,
+      "path": "/tmp/mb-recording.tar.xz"
+    },
     {
       "name": "malayalam-singers",
       "records": 224,
@@ -44,7 +50,15 @@
       "name": "indian-soundtracks",
       "records": 0,
       "ok": false,
-      "error": "The operation was aborted due to timeout"
+      "error": "Wikidata HTTP 429: Retry-After exceeds bounded retry budget; try a later run"
+    }
+  ],
+  "musicbrainzDump": [
+    {
+      "name": "musicbrainz-recording-tar",
+      "records": 20,
+      "ok": true,
+      "path": "/tmp/mb-recording.tar.xz"
     }
   ]
 }
