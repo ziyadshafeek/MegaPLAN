@@ -5180,6 +5180,23 @@
     "status": "live"
   },
   {
+    "slug": "product-catalog",
+    "title": "Product Catalog",
+    "category": "Files & Data",
+    "description": "Browse and search open-licensed product metadata (for example Open Food Facts). Read-only snapshot; no retailer scrape or invented prices.",
+    "keywords": [
+      "product",
+      "catalog",
+      "barcode",
+      "open data",
+      "food facts",
+      "brand",
+      "directory"
+    ],
+    "processing": "hybrid",
+    "status": "live"
+  },
+  {
     "slug": "professional-tax-helper",
     "title": "Professional Tax Helper",
     "category": "India",

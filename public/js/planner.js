@@ -1645,7 +1645,7 @@ function isSelfReferential(tool) {
 }
 
 /** Tools whose UI is a bespoke app the generic bus cannot drive blindly. */
-const BESPOKE_SLUGS = new Set(['ai-mode', 'audio-studio', 'maps', 'map-directory', 'map-auto-scraper', 'kerala-ai', 'presentation-creator', 'osint-advanced', 'instagram-osint-checker', 'youtube-transcript', 'youtube-playlist-lister', 'youtube-chapter-generator', 'agentic-pdf-splitter', 'question-paper-to-notes', 'data-sources-status', 'trivandrum-music-places', 'trivandrum-shop-directory', 'music-directory', 'product-directory', 'chess', 'snake-game', 'tetris', 'minesweeper', 'tic-tac-toe', 'game-2048', 'inception-tool', 'reviewed-image-link-directory', 'wiki-agent', 'self-agent']);
+const BESPOKE_SLUGS = new Set(['ai-mode', 'audio-studio', 'maps', 'map-directory', 'map-auto-scraper', 'kerala-ai', 'presentation-creator', 'osint-advanced', 'instagram-osint-checker', 'youtube-transcript', 'youtube-playlist-lister', 'youtube-chapter-generator', 'agentic-pdf-splitter', 'question-paper-to-notes', 'data-sources-status', 'trivandrum-music-places', 'trivandrum-shop-directory', 'music-directory', 'product-directory', 'product-catalog', 'chess', 'snake-game', 'tetris', 'minesweeper', 'tic-tac-toe', 'game-2048', 'inception-tool', 'reviewed-image-link-directory', 'wiki-agent', 'self-agent']);
 const BESPOKE_CATEGORIES = new Set(['Games', 'Maps']);
 
 export function isBespoke(tool) {

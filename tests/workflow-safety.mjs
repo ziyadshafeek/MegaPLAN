@@ -20,9 +20,12 @@ for (const name of ['auto-master.yml', 'collect-now.yml']) {
   assert.equal(w.permissions.contents, 'read');
   assert.doesNotMatch(JSON.stringify(w.jobs), /node scripts|git push|secrets\./);
 }
-
-// Product/music scraper YAML owned by other agents — only assert HEAD-compatible product shape here.
-assert.equal(workflows.get('product-scraper.yml').on.schedule, undefined);
+const productWorkflow = workflows.get('product-scraper.yml');
+assert.ok(productWorkflow.on.schedule, 'product-scraper.yml should run a weekly light refresh');
+assert.equal(productWorkflow.permissions.contents, 'write');
+assert.match(JSON.stringify(productWorkflow.jobs), /open-product-runner\.mjs/);
+assert.match(JSON.stringify(productWorkflow.jobs), /megaplan-collector\[bot\]/);
+assert.doesNotMatch(JSON.stringify(productWorkflow.jobs), /product-scraper-runner\.mjs/);
 
 // Music stays review-only until the music agent lands auto-publish.
 {

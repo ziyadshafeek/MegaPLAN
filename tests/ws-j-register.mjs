@@ -27,6 +27,7 @@ const required = [
   'Network Speed Test Interface',
   'Webpage Asset Saver',
   'Price List CSV Cleaner',
+  'Product Catalog',
   'Product Directory — Nationwide (Limited)',
   'Saved Map Scans',
   'Map Auto Scraper — Background',
