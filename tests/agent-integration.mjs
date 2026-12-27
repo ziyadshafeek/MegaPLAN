@@ -20,7 +20,7 @@ function call(handler, method, url, body = {}, headers = {}) {
 
 const index = await call(router, 'GET', '/api');
 assert.equal(index.status, 200);
-assert.equal(index.data.count, 34);
+assert.equal(index.data.count, 35);
 assert.ok(index.data.routes.includes('presentation'));
 assert.ok(index.data.routes.includes('open-music'));
 assert.ok(index.data.routes.includes('trains'));

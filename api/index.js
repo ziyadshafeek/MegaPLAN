@@ -6,7 +6,7 @@
  */
 
 // Literal imports are required for Vercel @vercel/nft to bundle every handler.
-const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-encyclopedia", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "restaurant-directory", "split-pdf", "source-status", "trains", "youtube-playlist", "youtube-transcript"];
+const ROUTES = ["agent-dispatch", "agent-health", "agent-plan", "agent-publish", "agent-status", "ai", "ai-mode", "auto-master", "github-secret-setup", "inception", "inception-labs", "inspect", "kerala-ai", "kerala", "kerala-encyclopedia", "kerala-expansion", "map-auto", "map-directory", "map-scraper-v2", "map-scraper", "maps", "music-directory", "music-scraper", "open-music", "osint", "product-directory", "product-scraper", "presentation", "rate-limiter", "restaurant-directory", "split-pdf", "source-status", "trains", "youtube-playlist", "youtube-transcript"];
 const handlerCache = new Map();
 
 async function getHandler(route) {
@@ -20,6 +20,7 @@ async function getHandler(route) {
     case 'agent-publish': mod = await import('../lib/api/agent-publish.js'); break;
     case 'agent-status': mod = await import('../lib/api/agent-status.js'); break;
     case 'ai': mod = await import('../lib/api/ai.js'); break;
+    case 'ai-mode': mod = await import('../lib/api/ai-mode.js'); break;
     case 'auto-master': mod = await import('../lib/api/auto-master.js'); break;
     case 'github-secret-setup': mod = await import('../lib/api/github-secret-setup.js'); break;
     case 'inception': mod = await import('../lib/api/inception.js'); break;

@@ -541,6 +541,101 @@ export function mountAIMode(root, tool) {
     bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   }
 
+
+  // AI decides the tools, Codex-style: ask /api/ai-mode for ONE next action,
+  // run it with the real executors, report the result, ask again.
+  // Returns true if the AI loop handled the run; false to fall back to the
+  // local planner (hosted AI unconfigured/unavailable).
+  async function aiExecute(prompt) {
+    const history = [];
+    const steps = [];
+    state.results = {};
+    for (let turn = 0; turn < 8; turn++) {
+      if (state.abort) break;
+      let decision;
+      try {
+        const r = await fetch('/api/ai-mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt,
+            files: state.files.map(f => ({ name: f.name, type: f.type, size: f.size })),
+            links: state.links.slice(),
+            history
+          })
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.ok) {
+          if (turn === 0) return false; // fall back to local planner
+          addBubble('agent', data.error || 'AI Mode stopped unexpectedly.');
+          break;
+        }
+        decision = data;
+      } catch {
+        if (turn === 0) return false;
+        addBubble('agent', 'Connection lost during AI Mode run.');
+        break;
+      }
+      if (decision.action === 'finish') {
+        addBubble('agent', decision.summary || 'Done.');
+        outEl.textContent = decision.summary || outEl.textContent;
+        break;
+      }
+      if (decision.action === 'ask') {
+        addBubble('agent', decision.question || 'I need a bit more detail.');
+        break;
+      }
+      if (decision.action !== 'run' || !canExecute(decision.executor)) {
+        if (turn === 0) return false;
+        addBubble('agent', 'AI chose a tool that cannot run here. Stopping.');
+        break;
+      }
+      const step = {
+        id: 'ai-' + (turn + 1),
+        n: turn + 1,
+        title: decision.title || decision.executor,
+        why: decision.why || '',
+        executor: decision.executor,
+        params: decision.params || {},
+        auto: true,
+        state: 'running',
+        result: null
+      };
+      steps.push(step);
+      renderSteps(steps, state.plan);
+      setProgress(Math.round(((turn + 1) / 8) * 100));
+      addBubble('tool', `Running: ${step.title}`);
+      let result;
+      try {
+        result = await runStep(step, {
+          files: state.files,
+          tools: state.tools,
+          plan: state.plan,
+          steps,
+          prompt,
+          results: state.results,
+          onStatus: msg => { planSummary.textContent = msg; }
+        });
+      } catch (err) {
+        result = { ok: false, summary: String(err?.message || err) };
+      }
+      state.results[step.id] = result;
+      step.result = result;
+      step.state = result.ok ? 'done' : (result.skipped ? 'skipped' : 'failed');
+      renderSteps(steps, state.plan);
+      addBubble('agent', result.summary || (result.ok ? 'Done.' : 'Failed.'));
+      history.push({
+        title: step.title,
+        executor: step.executor,
+        ok: Boolean(result.ok),
+        summary: result.summary || '',
+        text: result.text ? String(result.text).slice(0, 3000) : ''
+      });
+    }
+    collectOutput(steps);
+    return true;
+  }
+
   async function execute() {
     if (state.running) return;
     if (!state.plan) refreshPlan();
@@ -560,6 +655,16 @@ export function mountAIMode(root, tool) {
     state.results = {};
     setRunning(true);
     setProgress(0);
+
+    // AI-first: the model decides which tools to chain. Local planner is
+    // only the fallback when hosted AI is unconfigured/unavailable.
+    if (await aiExecute(prompt)) {
+      setProgress(100);
+      setTimeout(() => setProgress(0), 500);
+      setRunning(false);
+      return;
+    }
+    addBubble('agent', 'Hosted AI unavailable — running the local planner instead.');
 
     const steps = state.plan.steps.map(s => ({ ...s, state: 'pending', result: null }));
     renderSteps(steps, state.plan);
