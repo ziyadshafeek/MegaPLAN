@@ -1,184 +1,197 @@
 /**
- * Product Directory — verified snapshot and authorized feed search
- * Published repository snapshot; no visitor-side ingestion.
- * Shows all business info: price, rating, seller rating, category, brand, etc
+ * Price List CSV Cleaner — normalize a seller’s own CSV (title, price, currency, URL).
+ * Replaces empty Product Directory / Product Search (no inventing prices).
  */
+import { downloadText, esc, mountShell, parseCsv, setOut, toCsv, toast } from './kit.js';
 
-import { esc, mountShell, toast } from './kit.js';
+const OUT_HEADERS = ['title', 'price', 'currency', 'url', 'notes'];
 
-export function mountProductDirectory(root, tool) {
-  const id = 'pd-' + Math.random().toString(36).slice(2,6);
+const HEADER_ALIASES = {
+  title: ['title', 'name', 'product', 'item', 'product_name', 'product name', 'description'],
+  price: ['price', 'amount', 'cost', 'mrp', 'sale_price', 'sale price', 'unit_price', 'unit price'],
+  currency: ['currency', 'curr', 'ccy', 'currency_code', 'currency code'],
+  url: ['url', 'link', 'product_url', 'product url', 'href', 'website'],
+  notes: ['notes', 'note', 'sku', 'id', 'category', 'brand']
+};
+
+function normHeader(h) {
+  return String(h || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function headerMatches(header, aliases) {
+  const n = normHeader(header);
+  if (!n) return false;
+  if (aliases.includes(n)) return true;
+  return aliases.some(a => n === a || n.startsWith(a + ' ') || n.endsWith(' ' + a) || n.includes(' ' + a + ' '));
+}
+
+function mapHeaders(headerRow) {
+  const mapped = {};
+  const used = new Set();
+  for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
+    const idx = headerRow.findIndex((h, i) => !used.has(i) && headerMatches(h, aliases));
+    if (idx >= 0) {
+      mapped[field] = idx;
+      used.add(idx);
+    }
+  }
+  return mapped;
+}
+
+function parsePrice(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return { price: '', currency: '' };
+  const currMatch = s.match(/(₹|rs\.?|inr|usd|eur|gbp|\$|€|£)/i);
+  let currency = '';
+  if (currMatch) {
+    const c = currMatch[1].toUpperCase();
+    if (c === '₹' || /^RS\.?$/i.test(currMatch[1]) || c === 'INR') currency = 'INR';
+    else if (c === '$' || c === 'USD') currency = 'USD';
+    else if (c === '€' || c === 'EUR') currency = 'EUR';
+    else if (c === '£' || c === 'GBP') currency = 'GBP';
+    else currency = c;
+  }
+  const num = s.replace(/[^0-9.,-]/g, '').replace(/,(?=\d{3}\b)/g, '');
+  const normalized = num.includes('.') && num.includes(',')
+    ? num.replace(/,/g, '')
+    : num.replace(/,/g, '.');
+  const n = Number(normalized);
+  if (!Number.isFinite(n)) return { price: s, currency };
+  return { price: String(Math.round(n * 100) / 100), currency };
+}
+
+function normalizeUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s.startsWith('http') ? s : `https://${s}`);
+    if (!/^https?:$/.test(u.protocol)) return '';
+    return u.href;
+  } catch {
+    return '';
+  }
+}
+
+/** Pure helper for tests and the UI. */
+export function cleanPriceListRows(rows) {
+  if (!rows?.length) return { headers: OUT_HEADERS, rows: [], warnings: ['CSV is empty.'] };
+  const header = rows[0];
+  const map = mapHeaders(header);
+  const warnings = [];
+  if (map.title == null) warnings.push('No title/name column found — using first column.');
+  if (map.price == null) warnings.push('No price column found — price left blank where missing.');
+
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row || !row.some(c => String(c || '').trim())) continue;
+    const titleIdx = map.title != null ? map.title : 0;
+    const title = String(row[titleIdx] ?? '').trim();
+    if (!title) continue;
+    const priceRaw = map.price != null ? row[map.price] : '';
+    const parsed = parsePrice(priceRaw);
+    let currency = map.currency != null ? String(row[map.currency] || '').trim().toUpperCase() : '';
+    if (!currency) currency = parsed.currency || '';
+    const url = map.url != null ? normalizeUrl(row[map.url]) : '';
+    const notes = map.notes != null ? String(row[map.notes] || '').trim() : '';
+    out.push([title, parsed.price, currency, url, notes]);
+  }
+  if (!out.length) warnings.push('No data rows with a title.');
+  return { headers: OUT_HEADERS, rows: out, warnings };
+}
+
+export function mountPriceListCsvCleaner(root, tool) {
+  const id = 'pl-' + Math.random().toString(36).slice(2, 6);
   root.innerHTML = '';
   const body = mountShell(root, tool, `
-    <div style="display:grid;grid-template-columns:340px 1fr;gap:0;min-height:78vh;border:1px solid #e0d5c4;border-radius:12px;overflow:hidden">
-      <aside style="background:#efe6d8;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:12px;border-right:1px solid #e0d5c4">
-        <div>
-          <b>Product Directory</b>
-          <p class="muted" style="margin:4px 0 8px;font-size:12px">Nationwide product inventory is not populated yet (zero verified products). No unofficial HTML lookup is used; prices are only as fresh as licensed feed updates. Detailed nationwide listings require authorized retailer feeds.</p>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn primary" id="${id}-scan" style="font-size:12px">About indexing</button>
-            <button class="btn secondary" id="${id}-stop" style="font-size:12px">⏸ Stop</button>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:6px">
-            <input id="${id}-q" class="field" placeholder="Search products: iphone, laptop…" style="flex:1">
-            <button class="btn secondary" id="${id}-search" style="font-size:12px">Search</button>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-            <button class="btn ghost" data-cat="mobiles" style="font-size:11px">📱 Mobiles</button>
-            <button class="btn ghost" data-cat="laptops" style="font-size:11px">💻 Laptops</button>
-            <button class="btn ghost" data-cat="electronics" style="font-size:11px">🔌 Electronics</button>
-            <button class="btn ghost" data-price="<5k" style="font-size:11px"><5k</button>
-            <button class="btn ghost" data-price="10k-20k" style="font-size:11px">10k-20k</button>
-            <button class="btn ghost" data-rating="4.5" style="font-size:11px">4.5+ ⭐</button>
-          </div>
-        </div>
-
-        <div class="panel" style="padding:10px">
-          <b>Published snapshot</b>
-          <div id="${id}-progress" style="font-size:12px;margin-top:6px">Loading…</div>
-          <div id="${id}-stats" style="font-size:11px;color:#6e655b;margin-top:6px"></div>
-        </div>
-
-        <div class="panel" style="padding:10px">
-          <b>Categories & Price & Rating</b>
-          <div style="display:flex;gap:6px;margin-top:6px">
-            <button class="btn secondary" id="${id}-cats" style="font-size:11px">Categories</button>
-            <button class="btn secondary" id="${id}-price" style="font-size:11px">Price</button>
-            <button class="btn secondary" id="${id}-rating" style="font-size:11px">Rating</button>
-          </div>
-          <div id="${id}-class" style="margin-top:8px;max-height:200px;overflow:auto;font-size:11px"></div>
-        </div>
-
-        <div id="${id}-log" class="note" style="font-size:11px;max-height:100px;overflow:auto">Published records require authorized retailer feeds. Browser searches do not publish.</div>
-      </aside>
-
-      <div style="padding:12px;overflow:auto;background:#fffaf2">
-        <b>Products in the published snapshot</b>
-        <div id="${id}-info" style="margin-top:8px;font-size:12px">Loading…</div>
-        <div id="${id}-products" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px"></div>
+    <p class="lede">Normalize a price list you already have: title, price, currency, URL. Does not invent prices or scrape shops.</p>
+    <div class="panel" style="padding:14px;max-width:900px">
+      <div class="dropzone" id="${id}-drop" tabindex="0">Drop a CSV here, or choose a file</div>
+      <input id="${id}-file" type="file" accept=".csv,text/csv" hidden>
+      <label class="muted" for="${id}-in" style="display:block;margin-top:12px">Or paste CSV</label>
+      <textarea id="${id}-in" class="input-area" rows="10" placeholder="title,price,currency,url&#10;Notebook,199,INR,https://example.com/item"></textarea>
+      <div class="button-row" style="margin-top:10px">
+        <button class="btn primary" id="${id}-run" type="button">Clean CSV</button>
+        <button class="btn secondary" id="${id}-dl" type="button">Download cleaned</button>
+        <button class="btn ghost" id="${id}-sample" type="button">Load sample</button>
       </div>
+      <p class="note" style="margin-top:10px">Nationwide product search is empty — there is no authorized feed. Use this cleaner on your own list.</p>
     </div>
-    <div class="note" style="margin-top:10px;font-size:11px">Current snapshot has zero verified products. There is no unlicensed retailer HTML lookup. Sellers, prices and product details need permissioned source feeds and periodic verification.</div>
+    <div id="${id}-warn" class="note" style="margin-top:10px;max-width:900px"></div>
+    <pre id="tool-out" class="out" style="margin-top:12px;min-height:160px"></pre>
   `);
 
   const $ = sid => body.querySelector('#' + id + '-' + sid);
-  let autoInterval = null;
-  let isRunning = false;
+  let cleanedCsv = '';
 
-  function log(msg) {
-    const el = $(`log`);
-    el.innerHTML = `${new Date().toLocaleTimeString()} — ${esc(msg)}<br>` + el.innerHTML;
+  function readFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { $(`in`).value = String(reader.result || ''); };
+    reader.readAsText(file);
   }
 
-  async function updateProgress() {
+  const drop = $(`drop`);
+  drop.onclick = () => $(`file`).click();
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('has'); };
+  drop.ondragleave = () => drop.classList.remove('has');
+  drop.ondrop = e => {
+    e.preventDefault();
+    drop.classList.remove('has');
+    readFile(e.dataTransfer?.files?.[0]);
+  };
+  $(`file`).onchange = () => readFile($(`file`).files?.[0]);
+
+  $(`sample`).onclick = () => {
+    $(`in`).value = toCsv([
+      ['Product Name', 'MRP (₹)', 'Link'],
+      ['A4 Notebook', '₹199.00', 'https://example.com/notebook'],
+      ['Gel Pen Set', '120', 'example.com/pens'],
+      ['Desk Lamp', '1,499 INR', 'https://shop.example/lamp']
+    ]);
+  };
+
+  $(`run`).onclick = () => {
     try {
-      const r = await fetch('/api/product-directory?action=stats');
-      const j = await r.json();
-      if (!j.ok) throw Error(j.error);
-      const idx = j.index;
-      $(`progress`).innerHTML = `Total: <b>${idx.totalProducts||0}</b> products · Categories: ${Object.keys(idx.categories||{}).length} · Last: ${idx.lastScannedAt ? new Date(idx.lastScannedAt).toLocaleTimeString() : 'never'}`;
-      $(`stats`).innerHTML = `Price: ${JSON.stringify(idx.priceRanges||{})}<br>Rating: ${JSON.stringify(idx.ratingRanges||{})}`;
-      $(`info`).innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px">
-          <div class="panel" style="padding:6px"><b>Total</b><br>${idx.totalProducts||0}</div>
-          <div class="panel" style="padding:6px"><b>Categories</b><br>${Object.keys(idx.categories||{}).length}</div>
-          <div class="panel" style="padding:6px"><b>Price Ranges</b><br>${Object.keys(idx.priceRanges||{}).length}</div>
-          <div class="panel" style="padding:6px"><b>Rating</b><br>${Object.keys(idx.ratingRanges||{}).length}</div>
-        </div>
-      `;
+      const rows = parseCsv($(`in`).value);
+      const result = cleanPriceListRows(rows);
+      cleanedCsv = toCsv([result.headers, ...result.rows]);
+      $(`warn`).innerHTML = result.warnings.length
+        ? result.warnings.map(w => esc(w)).join('<br>')
+        : `${result.rows.length} rows normalized.`;
+      setOut(body, cleanedCsv || '(no rows)');
+      toast(`${result.rows.length} rows cleaned`);
     } catch (e) {
-      $(`progress`).innerHTML = `Failed: ${esc(e.message)}`;
+      cleanedCsv = '';
+      setOut(body, `Clean failed: ${e.message}`);
+      toast(e.message);
     }
-  }
+  };
 
-  async function search(term) {
-    if (!term) return toast('Enter term');
-    $(`info`).innerHTML = `Searching for "${esc(term)}"…`;
-    try {
-      // First try product-directory search
-      let r = await fetch(`/api/product-directory?action=search&q=${encodeURIComponent(term)}`);
-      let j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Published product search failed');
-      let products = j.results || [];
-      
-      if (!products.length) $(`info`).textContent = 'No verified product listings for this query. An authorized retailer feed is required; no storefront HTML is scraped.';
+  $(`dl`).onclick = () => {
+    if (!cleanedCsv) return toast('Clean a CSV first');
+    downloadText(cleanedCsv + '\n', 'megaplan-price-list.csv', 'text/csv;charset=utf-8');
+    toast('Downloaded');
+  };
+}
 
-      $(`products`).innerHTML = products.slice(0, 20).map(p => {
-        // Retail image URLs are never auto-rendered. Only HTTPS retailer pages
-        // may be opened; external data is not trusted as HTML or image safety.
-        let link = '';
-        try {
-          const u = new URL(p.external_url || p.productUrl || p.url);
-          if (u.protocol === 'https:' && /(^|\.)(flipkart\.com|amazon\.in)$/.test(u.hostname)) link = u.href;
-        } catch {}
-        return `
-        <div style="border:1px solid #e0d5c4;border-radius:10px;padding:10px;background:#fff">
-          <b style="font-size:13px">${esc(p.title||'Unnamed')}</b><br>
-          <div style="font-size:12px;margin-top:4px">
-            <div>💰 ₹${esc(p.currentPrice||p.price||0)} ${p.originalPrice ? `<small style="text-decoration:line-through;color:#8a7f72">₹${esc(p.originalPrice)}</small> <span style="color:#2f7d4a">${esc(p.discountPercent||'')}% off</span>` : ''}</div>
-            <div>⭐ ${esc(p.rating||0)} · Seller: ${esc(p.seller||'')} (${esc(p.sellerRating||0)}⭐) · ${esc(p.category||'')}</div>
-            <div>🏷 ${esc(p.platform||p.source||'')} · Price: ${esc(p.price_category||'')} · Rating: ${esc(p.rating_category||'')}</div>
-            <div style="margin-top:4px"><small>${esc((Array.isArray(p.highlights) ? p.highlights : []).slice(0,2).join(' · '))}</small></div>
-            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">View retailer listing ↗</a>` : ''}
-          </div>
-        </div>
-      `; }).join('') || 'No products found';
-
-    } catch (e) {
-      $(`info`).innerHTML = `Search failed: ${esc(e.message)}`;
-    }
-  }
-
-  function startScraper() {
-    log('Bulk retail scraping is disabled. Import an authorized affiliate feed after verifying rights. Only verified published data is searchable.');
-    toast('Search available verified listings');
-  }
-
-  $(`scan`).onclick = startScraper;
-  $(`search`).onclick = () => search($(`q`).value.trim());
-  $(`q`).addEventListener('keydown', e => { if (e.key === 'Enter') search($(`q`).value.trim()); });
-
-  body.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { $(`q`).value = b.dataset.cat; search(b.dataset.cat); });
-  body.querySelectorAll('[data-price]').forEach(b => b.onclick = async () => {
-    const range = b.dataset.price;
-    try {
-      const r = await fetch(`/api/product-directory?action=price&range=${encodeURIComponent(range)}`);
-      const j = await r.json();
-      $(`products`).innerHTML = (j.products||[]).slice(0,20).map(p=>`<div class="panel" style="padding:8px"><b>${esc(p.title)}</b><br>₹${p.currentPrice} · ${p.rating}⭐</div>`).join('') || 'No products in range';
-    } catch (e) { toast('Failed'); }
+/** Legacy empty product directory — points people at the CSV cleaner. */
+export function mountProductDirectory(root, tool) {
+  mountPriceListCsvCleaner(root, {
+    ...tool,
+    title: tool?.title?.includes('Price') ? tool.title : 'Price List CSV Cleaner'
   });
-  body.querySelectorAll('[data-rating]').forEach(b => b.onclick = async () => {
-    const min = b.dataset.rating;
-    try {
-      const r = await fetch(`/api/product-directory?action=rating&min=${min}`);
-      const j = await r.json();
-      $(`products`).innerHTML = (j.products||[]).slice(0,20).map(p=>`<div class="panel" style="padding:8px"><b>${esc(p.title)}</b><br>₹${p.currentPrice} · ${p.rating}⭐</div>`).join('') || 'No products';
-    } catch {}
-  });
+}
 
-  $(`cats`).onclick = async () => {
-    try {
-      const r = await fetch('/api/product-scraper?action=categories_list');
-      const j = await r.json();
-      $(`class`).innerHTML = `<b>Flipkart:</b><br>${j.flipkart.map(c=>`${esc(c.name)}`).join('<br>')}<br><br><b>Amazon:</b><br>${j.amazon.map(c=>`${esc(c.name)}`).join('<br>')}`;
-    } catch (e) { $(`class`).innerHTML = `Failed: ${esc(e.message)}`; }
-  };
-  $(`price`).onclick = async () => {
-    try {
-      const r = await fetch('/api/product-directory?action=stats');
-      const j = await r.json();
-      $(`class`).innerHTML = `<b>Price Ranges:</b><br>${Object.entries(j.index.priceRanges||{}).map(([k,v])=>`${esc(k)}: ${v}`).join('<br>')}`;
-    } catch {}
-  };
-  $(`rating`).onclick = async () => {
-    try {
-      const r = await fetch('/api/product-directory?action=stats');
-      const j = await r.json();
-      $(`class`).innerHTML = `<b>Rating:</b><br>${Object.entries(j.index.ratingRanges||{}).map(([k,v])=>`${esc(k)}: ${v}`).join('<br>')}`;
-    } catch {}
-  };
-
-  updateProgress();
-  search('mobile');
-
+/** @param {Record<string, Function>} handlers */
+export function register(handlers) {
+  handlers['Price List CSV Cleaner'] = mountPriceListCsvCleaner;
+  handlers['Product Directory — Nationwide (Limited)'] = mountProductDirectory;
+  handlers['Product Search — Retail Sources (Limited)'] = mountProductDirectory;
 }
