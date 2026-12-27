@@ -1,38 +1,87 @@
-name: Bounded MusicBrainz metadata for review (no audio)
+name: Malayalam and Indian music metadata snapshot
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '17 4 * * 1'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: bulk (first import or full rebuild) or refresh (lighter weekly update)
+        type: choice
+        options:
+          - bulk
+          - refresh
+        default: bulk
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: open-directory-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Collect bounded records and measure distinct IDs
-        run: node scripts/collection-review.mjs music
-      - name: Save review artifact (NOT publication)
-        uses: actions/upload-artifact@v4
-        with:
-          name: music-review-${{ github.run_id }}
-          path: collection-review-output/
-          if-no-files-found: error
-          retention-days: 7
-      - name: Report collection versus publication
+      - name: Determine import mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          MODE=refresh
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            MODE="${DISPATCH_MODE:-bulk}"
+          fi
+          if [ "$MODE" != "bulk" ] && [ "$MODE" != "refresh" ]; then
+            echo "Unknown mode '$MODE'; using bulk."
+            MODE=bulk
+          fi
+          if [ ! -f data/music-directory/cursor.json ] || ! grep -q '"lastBulkAt"' data/music-directory/cursor.json; then
+            echo "No lastBulkAt in cursor.json; forcing bulk import."
+            MODE=bulk
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Import mode: $MODE"
+      - name: Import Wikidata SPARQL metadata and optional MusicBrainz dump
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          MUSICBRAINZ_DUMP_JSONL_URL: ${{ secrets.MUSICBRAINZ_DUMP_JSONL_URL }}
+        run: |
+          ARGS=(--mode "$MODE")
+          if [ -n "${MUSICBRAINZ_DUMP_JSONL_URL:-}" ]; then
+            curl -fsSL "$MUSICBRAINZ_DUMP_JSONL_URL" -o /tmp/musicbrainz-dump.jsonl
+            ARGS+=(--dump /tmp/musicbrainz-dump.jsonl)
+          else
+            echo "MUSICBRAINZ_DUMP_JSONL_URL is unset; Wikidata SPARQL is enough for this run."
+          fi
+          node scripts/music-bulk-import.mjs "${ARGS[@]}"
+      - name: Publish compact music shards
+        run: |
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/music-directory/ public/data/music-directory/
+          if git diff --cached --quiet; then echo 'No music snapshot changes'; exit 0; fi
+          git commit -m 'data: publish Malayalam/Indian music metadata snapshot [skip ci]'
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase FETCH_HEAD
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Summarize published snapshot
         if: always()
         env:
+          MODE: ${{ steps.mode.outputs.mode }}
           JOB_STATUS: ${{ job.status }}
         run: |
-          echo "Collection/review artifact job: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Publication: pending human PR review. This job cannot push or deploy data.' >> "$GITHUB_STEP_SUMMARY"
-          if [ -f collection-review-output/report.json ]; then cat collection-review-output/report.json >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "Music metadata job: $JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo "Mode: ${MODE:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Sources: Wikidata SPARQL + optional MusicBrainz JSONL dump' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Audio files stored: 0' >> "$GITHUB_STEP_SUMMARY"
+          DISTINCT=$(node -e "try{const i=require('fs').readFileSync('data/music-directory/index.json','utf8');const j=JSON.parse(i);process.stdout.write(String(j.totalTracks||j.coverage&&j.coverage.distinctRecords||0))}catch{process.stdout.write('0')}")
+          SHARDS=$(find data/music-directory/shards -maxdepth 1 -name '*.json' 2>/dev/null | wc -l | tr -d ' ')
+          BYTES=$(du -sb data/music-directory public/data/music-directory 2>/dev/null | awk '{s+=$1} END {print s+0}')
+          echo "Distinct recordings: ${DISTINCT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Shard count: ${SHARDS}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Approximate snapshot size: ${BYTES} bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Audio files stored: 0' >> "$GITHUB_STEP_SUMMARY"

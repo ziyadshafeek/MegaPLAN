@@ -1,7 +1,50 @@
 {
-  "queryIndex": 1,
-  "offset": 500,
-  "pagesCompleted": 6,
-  "lastSuccessAt": "2026-09-26T16:26:30.853Z",
-  "lastQuery": "hindi"
+  "mode": "bulk",
+  "lastBulkAt": "2026-12-27T18:37:57.339Z",
+  "lastRefreshAt": null,
+  "queryCursor": 0,
+  "sources": [
+    {
+      "name": "malayalam-singers",
+      "records": 224,
+      "ok": true
+    },
+    {
+      "name": "malayalam-composers",
+      "records": 165,
+      "ok": true
+    },
+    {
+      "name": "malayalam-songs",
+      "records": 76,
+      "ok": true
+    },
+    {
+      "name": "malayalam-soundtracks",
+      "records": 0,
+      "ok": false,
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "name": "indian-singers",
+      "records": 600,
+      "ok": true
+    },
+    {
+      "name": "indian-composers",
+      "records": 600,
+      "ok": true
+    },
+    {
+      "name": "indian-songs",
+      "records": 49,
+      "ok": true
+    },
+    {
+      "name": "indian-soundtracks",
+      "records": 0,
+      "ok": false,
+      "error": "The operation was aborted due to timeout"
+    }
+  ]
 }
