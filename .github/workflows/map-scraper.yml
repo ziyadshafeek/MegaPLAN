@@ -10,6 +10,8 @@ on:
         default: '2'
 permissions:
   contents: write
+# Shared with music/product/encyclopedia/bulk/initial-harvest. cancel-in-progress
+# must stay false so a 4×-daily schedule never cancels a pending sibling step.
 concurrency:
   group: open-directory-${{ github.ref }}
   cancel-in-progress: false

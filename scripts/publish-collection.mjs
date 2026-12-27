@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Guarded commit + push for validated collector outputs. Never commits secrets or caches.
+import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,9 +32,19 @@ const MESSAGES = {
   images: 'data: refresh image-link candidates requiring review'
 };
 
-if (!ALLOWED[source]) {
-  console.error('Usage: node scripts/publish-collection.mjs <map|encyclopedia|music|product|restaurants|images>');
-  process.exit(1);
+/** True only for secret-like path segments / basenames — not ordinary words like "tokenizer". */
+export function looksSecretPath(file) {
+  const norm = String(file || '').replace(/\\/g, '/');
+  if (/(^|\/)\.cache(\/|$)/i.test(norm)) return true;
+  const parts = norm.split('/').filter(Boolean);
+  for (const part of parts) {
+    if (part === '.env' || part.startsWith('.env.')) return true;
+    if (/^(secrets?|credentials?)$/i.test(part)) return true;
+  }
+  const base = parts[parts.length - 1] || '';
+  if (/^(secret|secrets|credential|credentials|token|tokens)(\.|$)/i.test(base)) return true;
+  if (/\.(pem|p12|pfx|key)$/i.test(base)) return true;
+  return false;
 }
 
 function git(args) {
@@ -42,55 +53,70 @@ function git(args) {
   return result.stdout.trim();
 }
 
-git(['config', 'user.name', 'megaplan-collector[bot]']);
-git(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
-git(['add', '--', ...ALLOWED[source]]);
-
-const staged = git(['diff', '--cached', '--name-only']);
-if (!staged) {
-  console.log('No validated collection changes to publish.');
-  process.exit(0);
-}
-
-const forbidden = staged.split('\n').filter(Boolean).filter(file => {
-  return !ALLOWED[source].some(prefix => file === prefix.replace(/\/$/, '') || file.startsWith(prefix));
-});
-if (forbidden.length) {
-  console.error('Refusing to publish paths outside the write boundary:', forbidden.join(', '));
-  process.exit(1);
-}
-if (staged.split('\n').some(f => /(^|\/)\.env|secret|token|credential|\.cache\//i.test(f))) {
-  console.error('Refusing to publish secret-like or cache paths');
-  process.exit(1);
-}
-
-git(['commit', '-m', MESSAGES[source]]);
-const branch = process.env.GITHUB_REF_NAME || git(['rev-parse', '--abbrev-ref', 'HEAD']);
-const maxAttempts = 4;
-let lastError = '';
-for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-  try {
-    git(['fetch', 'origin', branch]);
-    const rebase = spawnSync('git', ['rebase', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
-    if (rebase.status !== 0) {
-      spawnSync('git', ['rebase', '--abort'], { cwd: root });
-      throw Error(`rebase onto origin/${branch} failed: ${(rebase.stderr || rebase.stdout || '').trim()}`);
-    }
-    git(['push', 'origin', `HEAD:${branch}`]);
-    console.log(`Published ${source} collection to ${branch} (attempt ${attempt})`);
-    lastError = '';
-    break;
-  } catch (err) {
-    lastError = err.message || String(err);
-    console.error(`Publish attempt ${attempt}/${maxAttempts} failed: ${lastError}`);
-    if (attempt === maxAttempts) throw Error(`publish failed after ${maxAttempts} rebase/push attempts: ${lastError}`);
-    spawnSync('git', ['rebase', '--abort'], { cwd: root });
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  if (!ALLOWED[source]) {
+    console.error('Usage: node scripts/publish-collection.mjs <map|encyclopedia|music|product|restaurants|images>');
+    process.exit(1);
   }
-}
 
-const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
-if (hook && /^https:\/\//.test(hook)) {
-  const response = await fetch(hook, { method: 'POST', signal: AbortSignal.timeout(15000) });
-  console.log(`Vercel deploy hook status ${response.status}`);
-  if (!response.ok) throw Error(`Deploy hook failed with HTTP ${response.status}`);
+  git(['config', 'user.name', 'megaplan-collector[bot]']);
+  git(['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
+
+  const existing = ALLOWED[source].filter(rel => fs.existsSync(path.join(root, rel)));
+  if (!existing.length) {
+    console.log(`No allowed paths exist yet for ${source}; nothing to publish.`);
+    process.exit(0);
+  }
+  git(['add', '--', ...existing]);
+
+  const staged = git(['diff', '--cached', '--name-only']);
+  if (!staged) {
+    console.log('No validated collection changes to publish.');
+    process.exit(0);
+  }
+
+  const forbidden = staged.split('\n').filter(Boolean).filter(file => {
+    return !ALLOWED[source].some(prefix => file === prefix.replace(/\/$/, '') || file.startsWith(prefix));
+  });
+  if (forbidden.length) {
+    console.error('Refusing to publish paths outside the write boundary:', forbidden.join(', '));
+    process.exit(1);
+  }
+  const secretHits = staged.split('\n').filter(Boolean).filter(looksSecretPath);
+  if (secretHits.length) {
+    console.error('Refusing to publish secret-like or cache paths:', secretHits.join(', '));
+    process.exit(1);
+  }
+
+  git(['commit', '-m', MESSAGES[source]]);
+  const branch = process.env.GITHUB_REF_NAME || git(['rev-parse', '--abbrev-ref', 'HEAD']);
+  const maxAttempts = 4;
+  let lastError = '';
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      git(['fetch', 'origin', branch]);
+      const rebase = spawnSync('git', ['rebase', 'FETCH_HEAD'], { cwd: root, encoding: 'utf8' });
+      if (rebase.status !== 0) {
+        spawnSync('git', ['rebase', '--abort'], { cwd: root });
+        throw Error(`rebase onto origin/${branch} failed: ${(rebase.stderr || rebase.stdout || '').trim()}`);
+      }
+      git(['push', 'origin', `HEAD:${branch}`]);
+      console.log(`Published ${source} collection to ${branch} (attempt ${attempt})`);
+      lastError = '';
+      break;
+    } catch (err) {
+      lastError = err.message || String(err);
+      console.error(`Publish attempt ${attempt}/${maxAttempts} failed: ${lastError}`);
+      if (attempt === maxAttempts) throw Error(`publish failed after ${maxAttempts} rebase/push attempts: ${lastError}`);
+      spawnSync('git', ['rebase', '--abort'], { cwd: root });
+    }
+  }
+
+  const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
+  if (hook && /^https:\/\//.test(hook)) {
+    const response = await fetch(hook, { method: 'POST', signal: AbortSignal.timeout(15000) });
+    console.log(`Vercel deploy hook status ${response.status}`);
+    if (!response.ok) throw Error(`Deploy hook failed with HTTP ${response.status}`);
+  }
 }

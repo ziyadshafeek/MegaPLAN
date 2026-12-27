@@ -74,10 +74,31 @@ for (const name of ['product-scraper.yml', 'train-import.yml']) {
 }
 
 // Directory collectors share one concurrency group so parallel publishes serialize on the same ref.
-for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml', 'kerala-encyclopedia.yml', 'open-data-bulk-harvest.yml']) {
+for (const name of ['music-scraper.yml', 'product-scraper.yml', 'map-scraper.yml', 'kerala-encyclopedia.yml', 'open-data-bulk-harvest.yml', 'initial-bulk-harvest.yml']) {
   const w = workflows.get(name);
+  assert.ok(w, `${name} required`);
   assert.equal(w.concurrency?.group, 'open-directory-${{ github.ref }}', `${name}: shared open-directory concurrency`);
   assert.equal(w.concurrency?.['cancel-in-progress'], false, `${name}: do not cancel in-progress sibling collectors`);
+}
+
+// One-time main push harvest: marker-gated, sequential jobs, publish per step.
+{
+  const w = workflows.get('initial-bulk-harvest.yml');
+  assert.deepEqual(Object.keys(w.on), ['push']);
+  assert.deepEqual(w.on.push.branches, ['main']);
+  const jobs = w.jobs;
+  assert.ok(jobs.gate && jobs.places && jobs.encyclopedia && jobs.music && jobs.products && jobs['mark-done']);
+  assert.match(JSON.stringify(jobs.gate), /initial-bulk-harvest\.done/);
+  assert.deepEqual(jobs.encyclopedia.needs, ['gate', 'places']);
+  assert.deepEqual(jobs.music.needs, ['gate', 'encyclopedia']);
+  assert.deepEqual(jobs.products.needs, ['gate', 'music']);
+  assert.match(JSON.stringify(jobs.places), /publish-collection\.mjs map/);
+  assert.match(JSON.stringify(jobs.encyclopedia), /publish-collection\.mjs encyclopedia/);
+  assert.match(JSON.stringify(jobs.music), /publish-collection\.mjs music/);
+  assert.match(JSON.stringify(jobs.products), /publish-collection\.mjs product|open-product-runner/);
+  assert.match(JSON.stringify(jobs['mark-done']), /initial-bulk-harvest\.done/);
+  assert.ok(Number(jobs.places['timeout-minutes']) <= 360);
+  assert.ok(Number(jobs.music['timeout-minutes']) <= 360);
 }
 
 // Map: Geofabrik Kerala places with auto-publish.

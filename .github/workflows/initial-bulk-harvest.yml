@@ -1,0 +1,174 @@
+# One-time post-merge bulk: places → encyclopedia → music → products.
+# Starts automatically on push to main while data/collection-markers/initial-bulk-harvest.done is absent.
+# Jobs are chained (needs:) so the 6-hour Actions job limit is respected; each job publishes before the next starts.
+# Shares concurrency group open-directory-${{ github.ref }} with cancel-in-progress: false so the
+# 4×-daily map-scraper cannot cancel a pending/queued step of this run (or vice versa).
+name: Initial open-directory bulk harvest
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: open-directory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        name: Run only until the committed marker exists
+        run: |
+          if [ -f data/collection-markers/initial-bulk-harvest.done ]; then
+            echo 'Marker present — skipping one-time bulk harvest.'
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Marker absent — starting sequential places → encyclopedia → music → products.'
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  places:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Install osmium-tool
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Cache Geofabrik southern-zone extract
+        uses: actions/cache@v4
+        with:
+          path: .cache/osm
+          key: geofabrik-southern-zone-${{ github.run_id }}
+          restore-keys: geofabrik-southern-zone-
+      - name: Import every Kerala shop/POI from Geofabrik
+        env:
+          KERALA_COLLECT_MODE: bulk
+          DISTRICTS_PER_RUN: '14'
+        run: node scripts/geofabrik-places-runner.mjs
+      - name: Publish Kerala place (+ restaurant) shards
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          node scripts/publish-collection.mjs map
+          node scripts/publish-collection.mjs restaurants || true
+
+  encyclopedia:
+    needs: [gate, places]
+    if: always() && needs.gate.outputs.run == 'true' && needs.places.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Wikidata + Wikipedia Kerala encyclopedia
+        env:
+          ENCYCLOPEDIA_SUMMARY_LIMIT: '60'
+        run: node scripts/kerala-encyclopedia-runner.mjs
+      - name: Publish encyclopedia shards
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/publish-collection.mjs encyclopedia
+
+  music:
+    needs: [gate, encyclopedia]
+    if: always() && needs.gate.outputs.run == 'true' && needs.encyclopedia.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Bulk Wikidata + MusicBrainz dump import
+        env:
+          MODE: bulk
+        run: node scripts/music-bulk-import.mjs --mode bulk
+      - name: Publish music shards (data/) + slim public index
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/publish-collection.mjs music
+
+  products:
+    needs: [gate, music]
+    if: always() && needs.gate.outputs.run == 'true' && needs.music.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Bulk open-licensed product harvest
+        env:
+          PRODUCT_IMPORT_MODE: bulk
+        run: node scripts/open-product-runner.mjs
+      - name: Publish product shards (data/) + slim public index
+        run: |
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm -rf public/data/product-directory/shards
+          node scripts/publish-collection.mjs product
+
+  mark-done:
+    needs: [gate, places, encyclopedia, music, products]
+    if: always() && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit one-time marker so this workflow never repeats
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          mkdir -p data/collection-markers
+          {
+            echo "completedAt: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "places: ${{ needs.places.result }}"
+            echo "encyclopedia: ${{ needs.encyclopedia.result }}"
+            echo "music: ${{ needs.music.result }}"
+            echo "products: ${{ needs.products.result }}"
+          } > data/collection-markers/initial-bulk-harvest.done
+          git config user.name 'megaplan-collector[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/collection-markers/initial-bulk-harvest.done
+          if git diff --cached --quiet; then echo 'Marker already committed'; exit 0; fi
+          git commit -m 'data: mark initial open-directory bulk harvest complete'
+          for attempt in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase FETCH_HEAD; then
+              git rebase --abort || true
+              sleep $((attempt * 2))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Marker published on attempt $attempt"
+              break
+            fi
+            if [ "$attempt" = 4 ]; then echo 'Failed to publish marker'; exit 1; fi
+            sleep $((attempt * 2))
+          done
+          if [ -n "${VERCEL_DEPLOY_HOOK_URL:-}" ] && [[ "$VERCEL_DEPLOY_HOOK_URL" == https://* ]]; then
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL" || true
+          fi
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Initial open-directory bulk harvest'
+            echo "| Step | Result |"
+            echo "| --- | --- |"
+            echo "| places | ${{ needs.places.result }} |"
+            echo "| encyclopedia | ${{ needs.encyclopedia.result }} |"
+            echo "| music | ${{ needs.music.result }} |"
+            echo "| products | ${{ needs.products.result }} |"
+            echo ''
+            echo 'Marker `data/collection-markers/initial-bulk-harvest.done` prevents a second automatic run.'
+            echo 'Concurrency: `open-directory-${{ github.ref }}` with `cancel-in-progress: false` (map-scraper cannot cancel pending steps).'
+          } >> "$GITHUB_STEP_SUMMARY"
