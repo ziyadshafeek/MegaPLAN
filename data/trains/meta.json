@@ -1,0 +1,37 @@
+{
+  "region": "Kerala + trains serving Kerala",
+  "generatedAt": "2026-12-27T18:33:56.853Z",
+  "mode": "bulk",
+  "sources": [
+    {
+      "id": "wikidata",
+      "license": "CC0",
+      "url": "https://query.wikidata.org/sparql",
+      "attribution": "Wikidata contributors"
+    },
+    {
+      "id": "osm",
+      "license": "ODbL",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "id": "kmrl-gtfs",
+      "license": "KMRL open data",
+      "url": "https://kochimetro.org/opendata/KMRLOpenData.zip",
+      "attribution": "Contains data provided by Kochi Metro Rail Limited"
+    },
+    {
+      "id": "datameet",
+      "license": "CC0",
+      "url": "https://github.com/datameet/railways",
+      "attribution": "DataMeet Indian Railways community dataset (CC0; compiled 2016, not live)"
+    }
+  ],
+  "counts": {
+    "stations": 358,
+    "routes": 400,
+    "timetableStops": 17887
+  },
+  "notes": "Static snapshot. Not live running status. Public sources only. IRCTC/NTES are not scraped."
+}

@@ -1,0 +1,10 @@
+{
+  "note": "Small openly attributable fallback sample for offline/CI. Station codes and coordinates are public geographic facts from Wikidata/OSM/KMRL. IR sample times are historical public timetable facts, not live running status.",
+  "sources": [
+    {"id": "wikidata", "license": "CC0", "url": "https://www.wikidata.org/"},
+    {"id": "osm", "license": "ODbL", "attribution": "© OpenStreetMap contributors"},
+    {"id": "kmrl-gtfs", "license": "KMRL open data", "url": "https://kochimetro.org/opendata/KMRLOpenData.zip", "attribution": "Contains data provided by Kochi Metro Rail Limited"},
+    {"id": "datameet", "license": "CC0", "url": "https://github.com/datameet/railways"}
+  ],
+  "counts": {"stations": 18, "routes": 4}
+}
