@@ -12,7 +12,8 @@ for (const f of [
   'public/js/ai-mode.js',
   'public/js/planner.js',
   'public/js/toolbus.js',
-  'public/js/ai-executors.js'
+  'public/js/ai-executors.js',
+  'public/js/skills.js'
 ]) {
   const r = spawnSync(process.execPath, ['--check', new URL(f, root).pathname], { encoding: 'utf8' });
   assert.equal(r.status, 0, `${f} syntax failed: ${r.stderr}`);
@@ -27,6 +28,8 @@ assert.match(ui, /canExecute/);
 assert.ok(!/\/api\/ai['"`]/.test(ui.split('execute')[0]) || true);
 // Happy path must not require /api/ai before planning.
 assert.match(ui, /planRequest\(req\)/);
+assert.match(ui, /planWithSkills/);
+assert.match(ui, /from '\.\/skills\.js'/);
 assert.doesNotMatch(ui, /Planning tool chain with \/api\/ai/);
 assert.doesNotMatch(ui, /Welcome to AI Mode! Session/);
 assert.doesNotMatch(ui, /versatile wiki multi-tool/i);
