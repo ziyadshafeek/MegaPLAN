@@ -3,8 +3,8 @@
   "scope": "Kerala, India",
   "strategy": "geofabrik-southern-zone-filter",
   "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
-  "extractEtag": "\"2186790b-6639256db37f8\"",
-  "extractDownloadedAt": "2026-12-27T23:54:19.888Z",
+  "extractEtag": "\"2186eac8-663a622a2c530\"",
+  "extractDownloadedAt": "2026-12-28T09:50:44.421Z",
   "nextDistrictIndex": 14,
   "completedDistricts": [
     "thiruvananthapuram",
@@ -24,7 +24,7 @@
   ],
   "failedDistricts": [],
   "startedAt": "2026-12-27T20:19:29.789Z",
-  "lastSuccessAt": "2026-12-27T23:54:54.965Z",
+  "lastSuccessAt": "2026-12-28T09:51:22.049Z",
   "targetDays": 1,
   "mode": "incremental",
   "note": "All Kerala districts already published; waiting for extract refresh."
