@@ -1,18 +1,26 @@
 {
-  "mode": "bulk",
+  "mode": "refresh",
   "lastBulkAt": "2026-12-27T19:26:26.131Z",
-  "lastRefreshAt": null,
-  "queryCursor": 0,
+  "lastRefreshAt": "2026-12-28T13:00:31.269Z",
+  "queryCursor": 3,
   "sources": [
     {
-      "name": "musicbrainz-dump",
-      "records": 0,
-      "ok": false,
-      "error": "The operation was aborted due to timeout"
+      "name": "musicbrainz-recording",
+      "records": 20,
+      "parsed": 160776,
+      "ok": true,
+      "dumpId": "20261226-001001"
+    },
+    {
+      "name": "musicbrainz-work",
+      "records": 17574,
+      "parsed": 2947289,
+      "ok": true,
+      "dumpId": "20261226-001001"
     },
     {
       "name": "malayalam-singers",
-      "records": 224,
+      "records": 200,
       "ok": true
     },
     {
@@ -22,43 +30,24 @@
     },
     {
       "name": "malayalam-songs",
-      "records": 76,
+      "records": 80,
       "ok": true
-    },
-    {
-      "name": "malayalam-soundtracks",
-      "records": 0,
-      "ok": false,
-      "error": "The operation was aborted due to timeout"
-    },
-    {
-      "name": "indian-singers",
-      "records": 600,
-      "ok": true
-    },
-    {
-      "name": "indian-composers",
-      "records": 600,
-      "ok": true
-    },
-    {
-      "name": "indian-songs",
-      "records": 49,
-      "ok": true
-    },
-    {
-      "name": "indian-soundtracks",
-      "records": 0,
-      "ok": false,
-      "error": "The operation was aborted due to timeout"
     }
   ],
   "musicbrainzDump": [
     {
-      "name": "musicbrainz-dump",
-      "records": 0,
-      "ok": false,
-      "error": "The operation was aborted due to timeout"
+      "name": "musicbrainz-recording",
+      "records": 20,
+      "parsed": 160776,
+      "ok": true,
+      "dumpId": "20261226-001001"
+    },
+    {
+      "name": "musicbrainz-work",
+      "records": 17574,
+      "parsed": 2947289,
+      "ok": true,
+      "dumpId": "20261226-001001"
     }
   ]
 }
