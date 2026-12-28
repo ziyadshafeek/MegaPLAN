@@ -6,10 +6,10 @@
     "name": "Trivandrum"
   },
   "totalCells": 6,
-  "totalPlaces": 417273,
+  "totalPlaces": 391844,
   "totalRoads": 0,
   "lastIndex": 5,
-  "lastScannedAt": "2026-12-27T20:20:53.842Z",
+  "lastScannedAt": "2026-12-28T11:57:58.544Z",
   "businessTypes": {
     "bank": 34,
     "fast_food": 13,
@@ -151,15 +151,15 @@
     5
   ],
   "scope": "Kerala, India",
-  "source": "OpenStreetMap via Geofabrik southern-zone extract (ODbL)",
+  "source": "OpenStreetMap via download.openstreetmap.fr Kerala extract (ODbL)",
   "attribution": "© OpenStreetMap contributors",
-  "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
-  "extractEtag": "\"2186790b-6639256db37f8\"",
+  "extractUrl": "https://download.openstreetmap.fr/extracts/asia/india/kerala-latest.osm.pbf",
+  "extractEtag": "\"6b305c79-aba8851\"",
   "coverage": {
     "kind": "kerala-complete",
     "districtsCompleted": 14,
     "districtsTotal": 14,
-    "distinctPlaces": 417273,
+    "distinctPlaces": 391844,
     "strategy": "osm-pbf-district-shards",
     "targetDays": 1,
     "includesUnnamedPois": true
@@ -167,7 +167,7 @@
   "districts": {
     "thiruvananthapuram": {
       "name": "Thiruvananthapuram",
-      "places": 35193,
+      "places": 33230,
       "shards": [
         "part-000.json",
         "part-001.json",
@@ -184,7 +184,7 @@
       ],
       "search": "search/thiruvananthapuram.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:46.191Z"
+      "lastScannedAt": "2026-12-28T11:57:53.014Z"
     },
     "kollam": {
       "name": "Kollam",
@@ -203,7 +203,7 @@
       ],
       "search": "search/kollam.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:46.783Z"
+      "lastScannedAt": "2026-12-28T11:57:53.469Z"
     },
     "alappuzha": {
       "name": "Alappuzha",
@@ -217,11 +217,11 @@
       ],
       "search": "search/alappuzha.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:47.066Z"
+      "lastScannedAt": "2026-12-28T11:57:53.679Z"
     },
     "pathanamthitta": {
       "name": "Pathanamthitta",
-      "places": 32082,
+      "places": 31809,
       "shards": [
         "part-000.json",
         "part-001.json",
@@ -237,7 +237,7 @@
       ],
       "search": "search/pathanamthitta.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:47.688Z"
+      "lastScannedAt": "2026-12-28T11:57:54.164Z"
     },
     "ernakulam": {
       "name": "Ernakulam",
@@ -267,22 +267,21 @@
       ],
       "search": "search/ernakulam.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:48.943Z"
+      "lastScannedAt": "2026-12-28T11:57:55.151Z"
     },
     "idukki": {
       "name": "Idukki",
-      "places": 16318,
+      "places": 14654,
       "shards": [
         "part-000.json",
         "part-001.json",
         "part-002.json",
         "part-003.json",
-        "part-004.json",
-        "part-005.json"
+        "part-004.json"
       ],
       "search": "search/idukki.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:49.278Z"
+      "lastScannedAt": "2026-12-28T11:57:55.387Z"
     },
     "kottayam": {
       "name": "Kottayam",
@@ -304,26 +303,22 @@
       ],
       "search": "search/kottayam.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:50.033Z"
+      "lastScannedAt": "2026-12-28T11:57:55.962Z"
     },
     "palakkad": {
       "name": "Palakkad",
-      "places": 27262,
+      "places": 16642,
       "shards": [
         "part-000.json",
         "part-001.json",
         "part-002.json",
         "part-003.json",
         "part-004.json",
-        "part-005.json",
-        "part-006.json",
-        "part-007.json",
-        "part-008.json",
-        "part-009.json"
+        "part-005.json"
       ],
       "search": "search/palakkad.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:50.578Z"
+      "lastScannedAt": "2026-12-28T11:57:56.220Z"
     },
     "thrissur": {
       "name": "Thrissur",
@@ -346,7 +341,7 @@
       ],
       "search": "search/thrissur.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:51.377Z"
+      "lastScannedAt": "2026-12-28T11:57:56.835Z"
     },
     "kozhikode": {
       "name": "Kozhikode",
@@ -363,7 +358,7 @@
       ],
       "search": "search/kozhikode.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:51.870Z"
+      "lastScannedAt": "2026-12-28T11:57:57.198Z"
     },
     "malappuram": {
       "name": "Malappuram",
@@ -384,11 +379,11 @@
       ],
       "search": "search/malappuram.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:52.569Z"
+      "lastScannedAt": "2026-12-28T11:57:57.724Z"
     },
     "kannur": {
       "name": "Kannur",
-      "places": 27243,
+      "places": 26620,
       "shards": [
         "part-000.json",
         "part-001.json",
@@ -398,33 +393,29 @@
         "part-005.json",
         "part-006.json",
         "part-007.json",
-        "part-008.json",
-        "part-009.json"
+        "part-008.json"
       ],
       "search": "search/kannur.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:53.104Z"
+      "lastScannedAt": "2026-12-28T11:57:58.126Z"
     },
     "wayanad": {
       "name": "Wayanad",
-      "places": 21926,
+      "places": 12419,
       "shards": [
         "part-000.json",
         "part-001.json",
         "part-002.json",
         "part-003.json",
-        "part-004.json",
-        "part-005.json",
-        "part-006.json",
-        "part-007.json"
+        "part-004.json"
       ],
       "search": "search/wayanad.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:53.527Z"
+      "lastScannedAt": "2026-12-28T11:57:58.308Z"
     },
     "kasaragod": {
       "name": "Kasaragod",
-      "places": 16053,
+      "places": 15274,
       "shards": [
         "part-000.json",
         "part-001.json",
@@ -435,7 +426,7 @@
       ],
       "search": "search/kasaragod.json",
       "complete": true,
-      "lastScannedAt": "2026-12-27T20:20:53.841Z"
+      "lastScannedAt": "2026-12-28T11:57:58.543Z"
     }
   },
   "complete": true,
