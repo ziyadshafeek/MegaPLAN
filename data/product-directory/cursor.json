@@ -1,17 +1,21 @@
 {
   "sourceIndex": 0,
   "page": 1,
-  "apiPages": {},
+  "apiPages": {
+    "obf": 3,
+    "opf": 3
+  },
   "olQueryIndex": 0,
-  "olPage": 81,
+  "olPage": 89,
   "wdQueryIndex": 0,
   "wdOffset": 0,
-  "pagesCompleted": 86,
-  "lastSuccessAt": "2026-12-27T20:17:54.780Z",
+  "pagesCompleted": 98,
+  "lastSuccessAt": "2026-12-28T17:57:09.407Z",
   "bulkCompletedAt": "2026-12-27T20:18:39.921Z",
-  "lastMode": "bulk",
-  "lastSource": "Open Library",
+  "lastMode": "refresh",
+  "lastSource": "Open Products Facts",
   "lastWarnings": [
-    "Wikidata: The operation was aborted due to timeout"
+    "Open Food Facts refresh: Upstream HTTP 503 for https://world.openfoodfacts.org/api/v2/search?countries_tags_en=india&page_size=100&page=2&fields=code%2Cproduct_name%2Cbrands%2Cbrands_tags%2Ccategories_tags%2Ccountries_tags%2Curl",
+    "Wikidata refresh: The operation was aborted due to timeout"
   ]
 }

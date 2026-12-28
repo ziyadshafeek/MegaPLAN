@@ -1,7 +1,7 @@
 {
-  "totalProducts": 43775,
-  "totalCategories": 1169,
-  "lastScannedAt": "2026-12-27T20:17:54.780Z",
+  "totalProducts": 44595,
+  "totalCategories": 1170,
+  "lastScannedAt": "2026-12-28T17:57:09.407Z",
   "categories": {
     "0": 1,
     "1": 1,
@@ -21,7 +21,7 @@
     "sweeteners": 109,
     "plant-based-foods-and-beverages": 5259,
     "dietary-supplements": 347,
-    "general": 18987,
+    "general": 19004,
     "Food": 28,
     "dairies": 833,
     "groundnut-bar": 1,
@@ -862,7 +862,7 @@
     "moisturizer": 8,
     "Hair oil": 2,
     "Liquid Handwash": 4,
-    "tobacco-products": 6,
+    "tobacco-products": 7,
     "Body Lotion": 2,
     "Face Scrub": 1,
     "Ilaç türü": 1,
@@ -1097,7 +1097,7 @@
     "Rice Cooker": 1,
     "baby-toddler": 5,
     "detergents": 2,
-    "toys-games": 2,
+    "toys-games": 3,
     "Fridge Magnet": 1,
     "Phone": 1,
     "nicotine-pouch": 1,
@@ -1168,16 +1168,17 @@
     "concentrated-gel": 1,
     "cigarettes": 1,
     "Snow Spray": 1,
-    "books": 8011,
+    "books": 8811,
     "printed-media": 7,
     "Depression": 1,
-    "drinks": 1
+    "drinks": 1,
+    "Hand Cream": 1
   },
   "sources": {
     "Open Food Facts": 32614,
-    "Open Beauty Facts": 2400,
-    "Open Products Facts": 761,
-    "Open Library": 8000
+    "Open Beauty Facts": 2411,
+    "Open Products Facts": 770,
+    "Open Library": 8800
   },
   "shardFiles": [
     "s000.json",
@@ -1223,9 +1224,10 @@
     "s040.json",
     "s041.json",
     "s042.json",
-    "s043.json"
+    "s043.json",
+    "s044.json"
   ],
-  "publishedBytes": 13100388,
+  "publishedBytes": 13334219,
   "products": [
     {
       "id": "off:00024907",
@@ -1524,12 +1526,12 @@
   },
   "coverage": {
     "kind": "bounded-open-bulk",
-    "distinctRecords": 43775,
-    "shards": 44,
+    "distinctRecords": 44595,
+    "shards": 45,
     "maxShards": 80,
     "publishBudgetBytes": 18874368,
-    "mode": "bulk",
+    "mode": "refresh",
     "bulkCompletedAt": "2026-12-27T20:18:39.921Z",
-    "pagesCompleted": 86
+    "pagesCompleted": 98
   }
 }
