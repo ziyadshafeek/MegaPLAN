@@ -16,12 +16,12 @@
       "withSummary": 14
     },
     "town": {
-      "count": 300,
+      "count": 297,
       "shards": [
         "part-000.json",
         "part-001.json"
       ],
-      "withSummary": 273
+      "withSummary": 267
     },
     "landmark": {
       "count": 97,
@@ -45,15 +45,15 @@
       "withSummary": 90
     },
     "institution": {
-      "count": 326,
+      "count": 325,
       "shards": [
         "part-000.json",
         "part-001.json"
       ],
-      "withSummary": 49
+      "withSummary": 51
     }
   },
-  "lastScannedAt": "2026-12-27T20:21:21.376Z",
+  "lastScannedAt": "2026-12-28T11:56:07.611Z",
   "note": "Encyclopedic open data for browsing; not a government registry.",
   "preserveSummaries": true
 }
