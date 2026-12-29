@@ -2,9 +2,9 @@
   "version": 1,
   "scope": "Kerala, India",
   "strategy": "geofabrik-southern-zone-filter",
-  "extractUrl": "https://download.openstreetmap.fr/extracts/asia/india/kerala-latest.osm.pbf",
-  "extractEtag": "\"6b305c79-aba8851\"",
-  "extractDownloadedAt": "2026-12-28T23:49:54.659Z",
+  "extractUrl": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+  "extractEtag": "\"2188e643-663ba570cdcbc\"",
+  "extractDownloadedAt": "2026-12-29T09:35:42.490Z",
   "nextDistrictIndex": 14,
   "completedDistricts": [
     "thiruvananthapuram",
@@ -24,7 +24,7 @@
   ],
   "failedDistricts": [],
   "startedAt": "2026-12-27T20:19:29.789Z",
-  "lastSuccessAt": "2026-12-28T23:50:19.306Z",
+  "lastSuccessAt": "2026-12-29T09:36:06.568Z",
   "targetDays": 1,
   "mode": "incremental",
   "note": "All Kerala districts already published; waiting for extract refresh."
