@@ -21,7 +21,7 @@
         "part-000.json",
         "part-001.json"
       ],
-      "withSummary": 267
+      "withSummary": 271
     },
     "landmark": {
       "count": 97,
@@ -45,15 +45,15 @@
       "withSummary": 90
     },
     "institution": {
-      "count": 325,
+      "count": 326,
       "shards": [
         "part-000.json",
         "part-001.json"
       ],
-      "withSummary": 51
+      "withSummary": 49
     }
   },
-  "lastScannedAt": "2026-12-28T11:56:07.611Z",
+  "lastScannedAt": "2026-12-30T12:14:34.365Z",
   "note": "Encyclopedic open data for browsing; not a government registry.",
   "preserveSummaries": true
 }
