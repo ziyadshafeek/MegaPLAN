@@ -31,7 +31,7 @@
     "targetDays": 1,
     "firstRun": "workflow_dispatch bulk harvest publishes all 14 districts in one GitHub Actions job",
     "refresh": "Weekly light Geofabrik ETag refresh + encyclopedia refresh",
-    "startedHint": "2027-01-01T09:46:29.599Z"
+    "startedHint": "2027-01-01T21:20:55.239Z"
   },
   "method": {
     "primary": "Geofabrik southern-zone PBF → osmium Kerala extract → full shop/amenity/office/tourism/healthcare/education/transport/worship filter → compact district shards + search stubs",
