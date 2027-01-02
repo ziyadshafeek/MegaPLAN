@@ -27,8 +27,8 @@ assert.ok(fs.existsSync(new URL('../lib/rate-limiter.js', import.meta.url)), 'ra
 const nvidia = fs.readFileSync(new URL('../lib/nvidia.js', import.meta.url), 'utf8');
 assert.ok(nvidia.includes('integrate.api.nvidia.com'), 'NVIDIA endpoint missing');
 assert.ok(nvidia.includes('NEVER return the model'), 'identity rule missing');
-assert.ok(nvidia.includes("DEFAULT_MODEL = 'z-ai/glm-5.3-flash'"), 'default public NIM model missing');
-assert.ok(nvidia.includes('google/gemma-3-12b-it'), 'public catalog fallback missing');
+assert.ok(nvidia.includes("DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b'"), 'default public NIM model missing');
+assert.ok(nvidia.includes('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning'), 'public catalog fallback missing');
 assert.ok(nvidia.includes('providerConfigured'), 'providerConfigured missing');
 
 for (const title of ['Merge PDFs', 'Split PDF', 'Word Counter', 'Wiki Agent']) {
