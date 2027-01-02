@@ -541,7 +541,7 @@ async function runMapNearby(step) {
       `[out:json][timeout:20];(node["amenity"="${poi}"](around:${radius},${origin.lat},${origin.lon});` +
       `way["amenity"="${poi}"](around:${radius},${origin.lat},${origin.lon});` +
       `node["shop"="${poi}"](around:${radius},${origin.lat},${origin.lon}););out center 20;`;
-    for (const mirror of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    for (const mirror of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
       try {
         const res = await fetch(mirror, {
           method: 'POST',
