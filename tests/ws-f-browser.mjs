@@ -3,7 +3,7 @@
  * SRT shift +1s is also verified in-page.
  */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,14 @@ const root = path.resolve(__dirname, '..');
 const tmp = path.join(root, 'tests', '.ws-f-tmp');
 const fixture = path.join(tmp, 'fixture-2s.webm');
 const chromeBin = process.env.CHROME_PATH || 'google-chrome';
+
+// Browser acceptance needs a real Chrome; skip loudly where none is installed
+// (npm test must not fail on machines without a browser). Set CHROME_PATH to run.
+if (spawnSync(chromeBin, ['--version'], { stdio: 'ignore' }).error) {
+  console.log('SKIP tests/ws-f-browser.mjs: Chrome not found (set CHROME_PATH to run this browser test)');
+  process.exit(0);
+}
+
 
 assert.equal(typeof WebSocket, 'function', 'Node WebSocket required for CDP');
 

@@ -569,6 +569,7 @@ export function mountAIMode(root, tool) {
       try {
         result = await runStep(step, {
           files: state.files,
+          links: state.links.slice(),
           tools: state.tools,
           plan: state.plan,
           steps,
@@ -582,6 +583,13 @@ export function mountAIMode(root, tool) {
       state.results[step.id] = result;
       step.result = result;
       step.state = result.ok ? 'done' : (result.skipped ? 'skipped' : 'failed');
+      if (result.ok && result.spec?.slug) {
+        // Tool-maker drafts must actually land in Private tools, not vanish.
+        state.privateTools = state.privateTools.filter(t => t.slug !== result.spec.slug);
+        state.privateTools.push(result.spec);
+        savePrivate(sessionCode, state.privateTools);
+        renderPrivate();
+      }
       renderSteps(steps, state.plan);
       addBubble('agent', result.summary || (result.ok ? 'Done.' : 'Failed.'));
       history.push({
@@ -724,8 +732,8 @@ export function mountAIMode(root, tool) {
     }
     if (prompts) {
       const target = 'file';
-      const key = ['notebooklm', 'assistant', 'gemini'].includes(target) ? target : 'gemini';
-      const pack = prompts[key] || prompts.gemini;
+      const key = ['notebook', 'assistant', 'long-context'].includes(target) ? target : 'long-context';
+      const pack = prompts[key] || prompts['long-context'] || Object.values(prompts)[0];
       if (pack) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -788,7 +796,7 @@ export function mountAIMode(root, tool) {
     state.privateTools.push(built);
     savePrivate(sessionCode, state.privateTools);
     renderPrivate();
-    addBubble('agent', `Saved “${built.title}” (${built.slug}) for code ${sessionCode}.`);
+    addBubble('agent', `Saved local draft “${built.title}” (${built.slug}) for code ${sessionCode}. Template only — not AI-written.`);
     outEl.textContent = JSON.stringify(built, null, 2);
   };
 

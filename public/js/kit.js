@@ -5,6 +5,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
 }[c]));
 
 export function downloadBlob(blob, name) {
+  if (typeof document === 'undefined') return; // Node tests / headless: caller keeps the bytes
   const u = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = u; a.download = name; a.click();

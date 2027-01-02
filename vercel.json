@@ -12,7 +12,7 @@
     { "source": "/wiki/:path*", "destination": "/index" },
     { "source": "/self", "destination": "/index" },
     { "source": "/desk/:path*", "destination": "/index" },
-    { "source": "/((?!api/).*)", "destination": "/index" }
+    { "source": "/((?!api/)(?!.*\\.(?:js|mjs|css|json|png|jpe?g|gif|svg|ico|webp|webmanifest|txt|xml|map|woff2?|html)$).*)", "destination": "/index" }
   ],
   "headers": [
     {

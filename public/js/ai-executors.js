@@ -244,26 +244,62 @@ function rawFile(f) {
   return f?.file instanceof Blob ? f.file : f;
 }
 
+/** URL from params, attached links, or the prompt itself (AI often omits params.url). */
+function stepUrl(step) {
+  const direct = String(step.params?.url || step.params?.link || '').trim();
+  if (/^https:\/\//i.test(direct)) return direct;
+  for (const link of step.ctx?.links || []) {
+    const u = String(link?.url || link || '').trim();
+    if (/^https:\/\//i.test(u)) return u;
+  }
+  const inPrompt = String(step.ctx?.prompt || '').match(/https:\/\/[^\s"'<>]+/i);
+  return inPrompt ? inPrompt[0].replace(/[).,]+$/, '') : direct;
+}
+
+/** Attached file by explicit index, else first file matching the predicate. */
+function pickFile(step, predicate = () => true) {
+  const files = (step.ctx?.files || []).map(rawFile).filter(Boolean);
+  const idx = step.params?.fileIndex;
+  if (Number.isInteger(idx) && files[idx]) return files[idx];
+  return files.find(predicate) || null;
+}
+
 /* ------------------------------------------------------------------ *
  * Gather
  * ------------------------------------------------------------------ */
 
 async function runResearch(step) {
-  const query = String(step.params?.query || step.params?.topic || step.params?.subject || step.title || '').trim();
+  const query = String(step.params?.query || step.params?.topic || step.params?.subject || step.params?.place || '').trim()
+    || extractPromptContent(step.ctx?.prompt || '');
   if (!query) return fail('No subject was detected to research.');
+  // Internet search first: /api/research (web search + encyclopedia summary).
+  // A long AI-written topic ("solar energy overview technology applications…")
+  // is a fine search query but never an encyclopedia article title.
+  try {
+    const out = await apiPost('/api/research', { query }, { timeoutMs: 40_000 });
+    const results = Array.isArray(out.results) ? out.results.filter(r => r?.title || r?.url) : [];
+    const text = String(out.text || '').trim();
+    if (text && results.length) {
+      const wiki = results.find(r => r.source === 'Wikipedia') || results[0];
+      return ok(`Researched “${query.slice(0, 80)}” — ${results.length} source(s)`, {
+        text,
+        article: { title: wiki.title || query, text, url: wiki.url || '' },
+        items: results.map(r => ({
+          kind: r.source === 'Wikipedia' ? 'wiki' : 'web',
+          title: r.title || r.url, url: r.url || '', source: r.source || 'Web search', snippet: r.snippet || ''
+        }))
+      });
+    }
+  } catch { /* fall through to the direct encyclopedia lookup */ }
   const lang = step.params?.language || 'en';
   try {
-    const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query.replace(/ /g, '_'))}`;
+    // Encyclopedia titles are short: search first, then fetch the best match.
+    const search = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=opensearch&limit=5&namespace=0&format=json&origin=*&search=${encodeURIComponent(query)}`);
+    const titles = search.ok ? ((await search.json())?.[1] || []) : [];
+    const title = titles[0] || query;
+    const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (res.status === 404) {
-      const search = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=opensearch&limit=5&namespace=0&format=json&origin=*&search=${encodeURIComponent(query)}`);
-      const data = await search.json();
-      const titles = data?.[1] || [];
-      if (!titles.length) return fail(`No open encyclopedia article matched “${query}”.`);
-      const first = titles[0];
-      return runResearch({ ...step, params: { ...step.params, query: first } });
-    }
-    if (!res.ok) return fail(`Wikipedia answered HTTP ${res.status}.`);
+    if (!res.ok) return fail(`No internet results for “${query}” (encyclopedia answered HTTP ${res.status}).`);
     const j = await res.json();
     const text = [j.title, j.description, j.extract].filter(Boolean).join('\n\n');
     if (!text.trim()) return fail(`No readable extract for “${query}”.`);
@@ -278,11 +314,13 @@ async function runResearch(step) {
 }
 
 async function runArticle(step) {
+  // params:{url} means fetch that page; params:{topic} means research it.
+  if (stepUrl(step)) return runWebRead(step);
   return runResearch(step);
 }
 
 async function runWebRead(step) {
-  const url = String(step.params?.url || '');
+  const url = stepUrl(step);
   if (!/^https:\/\//i.test(url)) return fail('Only public https links can be read.');
   try {
     const out = await apiPost('/api/inspect', { action: 'readable', url });
@@ -318,7 +356,7 @@ async function runWebRead(step) {
 }
 
 async function runYoutubeTranscript(step) {
-  const url = String(step.params?.url || '');
+  const url = stepUrl(step);
   if (!url) return fail('No YouTube URL was supplied.');
   try {
     const out = await apiPost('/api/youtube-transcript', { url, lang: step.params?.lang || 'en', format: 'text' });
@@ -344,7 +382,8 @@ async function runYoutubeTranscript(step) {
 }
 
 async function runYoutubePlaylist(step) {
-  const url = String(step.params?.url || '');
+  const url = stepUrl(step);
+  if (!url) return fail('No YouTube playlist URL was supplied.');
   try {
     const out = await apiPost('/api/youtube-playlist', { url });
     const videos = (out.videos || out.items || []).filter(v => v && (v.videoId || v.id || v.title));
@@ -366,9 +405,8 @@ async function runYoutubePlaylist(step) {
 }
 
 async function runFileRead(step) {
-  const entry = step.ctx?.files?.[step.params?.fileIndex];
-  const file = rawFile(entry);
-  if (!file) return fail('That file is no longer attached.');
+  const file = pickFile(step, f => isTextualFile(f)) || pickFile(step);
+  if (!file) return fail('No file is attached to read.');
   if (file.size > 12 * 1024 * 1024) return fail(`${file.name || 'File'} is larger than 12 MB.`);
   try {
     const text = await readFileText(file);
@@ -396,9 +434,8 @@ async function extractPdfText(file, { maxPages = 80 } = {}) {
 }
 
 async function runPdfRead(step) {
-  const entry = step.ctx?.files?.[step.params?.fileIndex];
-  const file = rawFile(entry);
-  if (!file) return fail('That PDF is no longer attached.');
+  const file = pickFile(step, f => isPdf(f));
+  if (!file) return fail('No PDF is attached to read.');
   try {
     const { text, pages, readPages } = await extractPdfText(file);
     if (!text.trim()) {
@@ -435,7 +472,16 @@ async function runImageOcr(step) {
 }
 
 async function geocode(query) {
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`, {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  // Own API first: it sends a proper User-Agent (direct browser/Node calls
+  // to the geocoder are rate-limited or refused without one).
+  try {
+    const out = await apiPost('/api/maps', { action: 'geocode', q }, { timeoutMs: 20_000 });
+    const hit = (out.results || [])[0];
+    if (hit) return { name: hit.display_name || hit.name || q, lat: Number(hit.lat), lon: Number(hit.lon) };
+  } catch { /* direct fallback below */ }
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=${encodeURIComponent(q)}`, {
     headers: { Accept: 'application/json' }
   });
   if (!res.ok) return null;
@@ -443,8 +489,12 @@ async function geocode(query) {
   return hit ? { name: hit.display_name, lat: Number(hit.lat), lon: Number(hit.lon) } : null;
 }
 
+function placeParam(step) {
+  return String(step.params?.place || step.params?.query || step.params?.topic || step.params?.subject || step.params?.location || '').trim();
+}
+
 async function runMapPlace(step) {
-  const query = String(step.params?.query || step.params?.topic || step.params?.subject || step.title || '').trim();
+  const query = placeParam(step);
   if (!query) return fail('No place name was detected.');
   try {
     const place = await geocode(query);
@@ -457,41 +507,84 @@ async function runMapPlace(step) {
 
 async function runMapNearby(step) {
   const results = step.ctx?.results || {};
-  const origin = step.params?.origin ? results[step.params.origin]?.place : null;
-  if (!origin) return fail('The place to search around was not located first.');
-  const poi = String(step.params?.poi || 'cafe');
-  const radius = Math.max(200, Math.min(20_000, Number(step.params?.radius) || 2000));
-  const query =
-    `[out:json][timeout:20];(node["amenity"="${poi}"](around:${radius},${origin.lat},${origin.lon});` +
-    `node["shop"="${poi}"](around:${radius},${origin.lat},${origin.lon}););out center 20;`;
-  const mirrors = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  let data = null;
-  for (const mirror of mirrors) {
-    try {
-      const res = await fetch(`${mirror}?data=${encodeURIComponent(query)}`);
-      if (!res.ok) continue;
-      const json = await res.json();
-      if (Array.isArray(json.elements) && json.elements.length) { data = json; break; }
-    } catch { /* next mirror */ }
+  let origin = step.params?.origin ? results[step.params.origin]?.place : null;
+  if (!origin) {
+    // Latest located place from a prior step, else geocode params.place.
+    origin = Object.values(results).map(r => r?.place).filter(Boolean).pop() || null;
   }
-  if (!data) return fail('No nearby places were returned — the open map service may be rate-limiting.');
-  const places = data.elements.slice(0, 20).map(el => ({
+  const placeName = placeParam(step);
+  if (!origin && placeName) {
+    try { origin = await geocode(placeName); } catch { /* handled below */ }
+  }
+  if (!origin) return fail('The place to search around could not be located.');
+  const poiRaw = String(step.params?.poi || step.params?.type || step.params?.query || step.params?.nearby || 'cafe')
+    .toLowerCase().trim();
+  const POI_WORDS = {
+    cafe: 'cafe', coffee: 'cafe', restaurant: 'restaurant', food: 'restaurant', hospital: 'hospital',
+    pharmacy: 'pharmacy', chemist: 'pharmacy', atm: 'atm', bank: 'bank', hotel: 'hotel',
+    school: 'school', college: 'college', university: 'university', parking: 'parking',
+    fuel: 'fuel', petrol: 'fuel', police: 'police', library: 'library', cinema: 'cinema',
+    supermarket: 'supermarket', market: 'marketplace', bakery: 'bakery', bar: 'bar', pub: 'pub'
+  };
+  const poiWord = poiRaw.split(/[^a-z]+/).map(w => w.replace(/s$/, '')).find(w => POI_WORDS[w]);
+  const poi = poiWord ? POI_WORDS[poiWord]
+    : (/^[a-z_]+$/.test(poiRaw.replace(/\s+/g, '_')) ? poiRaw.replace(/\s+/g, '_').replace(/s$/, '') : 'cafe');
+  const radius = Math.max(200, Math.min(20_000, Number(step.params?.radius) || 2000));
+  // Own API first, then direct Overpass. Overpass needs POST — GET answers 406.
+  let elements = null;
+  try {
+    const out = await apiPost('/api/maps', { action: 'nearby', lat: origin.lat, lng: origin.lon, type: poi, radius }, { timeoutMs: 30_000 });
+    if (Array.isArray(out.elements) && out.elements.length) elements = out.elements;
+  } catch { /* direct fallback below */ }
+  if (!elements) {
+    const query =
+      `[out:json][timeout:20];(node["amenity"="${poi}"](around:${radius},${origin.lat},${origin.lon});` +
+      `way["amenity"="${poi}"](around:${radius},${origin.lat},${origin.lon});` +
+      `node["shop"="${poi}"](around:${radius},${origin.lat},${origin.lon}););out center 20;`;
+    for (const mirror of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+      try {
+        const res = await fetch(mirror, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ data: query })
+        });
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (Array.isArray(json.elements) && json.elements.length) { elements = json.elements; break; }
+      } catch { /* next mirror */ }
+    }
+  }
+  if (!elements) return fail(`No ${poi.replace(/_/g, ' ')} found near ${origin.name?.slice(0, 60) || 'that place'} — the open map service may be rate-limiting.`);
+  const places = elements.slice(0, 20).map(el => ({
     name: el.tags?.name || '(unnamed)',
     kind: el.tags?.amenity || el.tags?.shop || poi,
     lat: el.lat ?? el.center?.lat,
     lon: el.lon ?? el.center?.lon
   }));
-  return ok(`${places.length} ${poi.replace(/_/g, ' ')} within ${Math.round(radius / 1000)} km`, {
+  return ok(`${places.length} ${poi.replace(/_/g, ' ')} within ${Math.round(radius / 1000)} km of ${origin.name?.slice(0, 60) || 'the place'}`, {
     places,
+    place: origin,
     text: places.map((p, i) => `${i + 1}. ${p.name} — ${p.kind}`).join('\n')
   });
 }
 
 async function runMapRoute(step) {
-  const { from, to } = step.params || {};
+  const from = String(step.params?.from || step.params?.origin || step.params?.start || '').trim();
+  const to = String(step.params?.to || step.params?.destination || step.params?.end || '').trim();
   if (!from || !to) return fail('A route needs both a start and a destination (from X to Y).');
   try {
-    const [a, b] = await Promise.all([geocode(from), geocode(to)]);
+    try {
+      const out = await apiPost('/api/maps', { action: 'route', from, to }, { timeoutMs: 30_000 });
+      const route = out.route;
+      if (route?.distance) {
+        return ok(`Route: ${(route.distance / 1000).toFixed(1)} km · about ${Math.round(route.duration / 60)} min by car`, {
+          route,
+          text: `From ${from}\nTo ${to}\n${(route.distance / 1000).toFixed(1)} km, ~${Math.round(route.duration / 60)} minutes by car (OSRM).`
+        });
+      }
+    } catch { /* direct fallback below */ }
+    const a = await geocode(from);
+    const b = await geocode(to);
     if (!a || !b) return fail('Could not locate both ends of the route.');
     const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&steps=false`);
     if (!res.ok) return fail('The routing service did not answer.');
@@ -510,7 +603,11 @@ async function runMapRoute(step) {
 async function runMapWeather(step) {
   const results = step.ctx?.results || {};
   let place = step.params?.origin ? results[step.params.origin]?.place : null;
-  if (!place) place = await geocode(String(step.params?.query || ''));
+  if (!place) place = Object.values(results).map(r => r?.place).filter(Boolean).pop() || null;
+  const placeName = placeParam(step);
+  if (placeName && (!place || !place.name?.toLowerCase().includes(placeName.toLowerCase().split(',')[0]))) {
+    try { place = (await geocode(placeName)) || place; } catch { /* keep prior place */ }
+  }
   if (!place) return fail('The place was not found, so the weather could not be read.');
   try {
     const res = await fetch(
@@ -519,14 +616,16 @@ async function runMapWeather(step) {
     if (!res.ok) return fail('The weather service did not answer.');
     const data = await res.json();
     const c = data.current || {};
-    return ok(`${c.temperature_2m ?? '—'}°C now at ${place.name?.slice(0, 60) || step.params?.query}`, {
+    return ok(`${c.temperature_2m ?? '—'}°C now at ${place.name?.slice(0, 60) || placeName}`, {
       weather: data,
+      place,
       text: `Now ${c.temperature_2m ?? '—'}°C (feels ${c.apparent_temperature ?? '—'}°C), humidity ${c.relative_humidity_2m ?? '—'}%, wind ${c.wind_speed_10m ?? '—'} km/h. (Open-Meteo)`
     });
   } catch (err) {
     return fail(`Weather failed: ${err?.message || 'network error'}`);
   }
 }
+
 
 /* ------------------------------------------------------------------ *
  * Transform / output
@@ -542,7 +641,7 @@ function sentences(text, max = 12) {
 }
 
 function runOutline(step) {
-  const text = textOf(step) || String(step.ctx?.prompt || '');
+  const text = textOf(step) || extractPromptContent(step.ctx?.prompt || '') || String(step.params?.content || '');
   if (!text.trim()) return fail('There is no gathered text to structure yet.');
   const style = step.params?.style || 'notes';
   const lines = sentences(text, style === 'summary' ? 8 : 16);
@@ -564,17 +663,17 @@ function runCombine(step) {
 
 function runPrompts(step) {
   const text = textOf(step);
-  const target = step.params?.target || 'gemini';
+  const target = step.params?.target || 'long-context';
   const request = step.ctx?.plan?.request?.prompt || step.ctx?.prompt || '';
   const pack = {
-    gemini: [
+    'long-context': [
       'You are given source material and must answer only from it.',
       `Task: ${request || 'Summarise the source material.'}`,
       'Cite the section for every claim. If the source does not contain the answer, say so.',
       '',
       text || '(attach the source material below)'
     ].join('\n'),
-    notebooklm: [
+    notebook: [
       'Answer using only the uploaded sources.',
       request ? `Topic: ${request}` : '',
       '',
@@ -586,16 +685,25 @@ function runPrompts(step) {
       text || request
     ].join('\n')
   };
-  const key = ['notebooklm', 'assistant', 'gemini'].includes(target) ? target : 'gemini';
-  return ok(`Prompt ready for ${key}`, { text: pack[key], prompts: pack });
+  const key = ['notebook', 'assistant', 'long-context'].includes(target) ? target : 'long-context';
+  return ok('Prompt pack ready to copy', { text: pack[key], prompts: pack });
 }
 
+const ASSISTANT_TASKS = {
+  summary: 'summarize', summarise: 'summarize', summarization: 'summarize',
+  rewrite: 'rewrite', paraphrase: 'paraphrase', grammar: 'grammar', notes: 'notes',
+  flashcards: 'flashcards', quiz: 'quiz', translate: 'translate', explain: 'explain',
+  email: 'email', study: 'study', lecture: 'lecture', meeting: 'meeting', custom: 'custom'
+};
+
 async function runAssistant(step) {
-  const text = textOf(step);
+  let text = textOf(step);
+  if (!text.trim()) text = (await resolveToolContent(step, step.ctx || {})).text;
   if (!text.trim()) return fail('There is no material for the writing pass.');
+  const taskRaw = String(step.params?.task || step.params?.mode || 'notes').toLowerCase().trim();
   try {
     const out = await apiPost('/api/ai', {
-      task: step.params?.task || 'notes',
+      task: ASSISTANT_TASKS[taskRaw] || 'custom',
       text: truncate(text, 48_000),
       extra: step.ctx?.prompt || ''
     }, { timeoutMs: 90_000 });
@@ -608,10 +716,13 @@ async function runAssistant(step) {
 }
 
 async function runPresentation(step) {
-  const topic = String(step.params?.topic || step.ctx?.plan?.request?.topic || step.ctx?.prompt || 'Presentation').slice(0, 150);
-  const notes = textOf(step);
+  const topic = String(step.params?.topic || step.ctx?.plan?.request?.topic || step.ctx?.prompt || 'Presentation')
+    .replace(/^\s*(?:please\s+)?(?:make|create|generate|build|prepare)\s+(?:a\s+|an\s+)?(?:pptx?|presentation|slides?|slide deck)\s+(?:on|about|for)\s+/i, '')
+    .slice(0, 150);
+  const notes = textOf(step).slice(0, 4000);
+  const slideCount = Math.max(3, Math.min(8, Number(step.params?.slideCount || step.params?.slides) || 5));
   try {
-    const result = await createPresentation(topic, notes);
+    const result = await createPresentation(topic, notes, slideCount);
     return ok(`Built ${result.name} (${Math.round(result.bytes / 1024)} KB)`, {
       artifact: { name: result.name, size: result.bytes, kind: 'pptx' }
     });
@@ -621,7 +732,8 @@ async function runPresentation(step) {
 }
 
 async function runArticlePdf(step) {
-  const text = textOf(step);
+  let text = textOf(step);
+  if (!text.trim()) text = (await resolveToolContent(step, step.ctx || {})).text;
   const title = String(step.params?.title || step.ctx?.plan?.request?.topic || 'MegaPLAN document').slice(0, 160);
   if (!text.trim()) return fail('There is nothing to put in the PDF yet.');
   try {
@@ -734,12 +846,167 @@ export async function runPdfOpLocal({ op, files, params = {} }) {
       detail: `rotated ${doc.getPageCount()} pages`
     };
   }
+  // Remaining advertised ops, all real pdf-lib work on the attached file(s).
+  const loadFirst = async () => {
+    if (!pdfs[0]) throw Error('Attach a PDF for this operation.');
+    const lib = await loadPdfLib();
+    const doc = await lib.PDFDocument.load(await pdfs[0].arrayBuffer(), { ignoreEncryption: true });
+    return { lib, doc };
+  };
+  const pageList = (count) => {
+    const raw = params.pages ?? params.page ?? params.range;
+    if (Array.isArray(raw)) return raw.map(n => Number(n) - 1).filter(i => i >= 0 && i < count);
+    if (typeof raw === 'number') return raw >= 1 && raw <= count ? [raw - 1] : [];
+    const out = [];
+    for (const part of String(raw || '').split(',')) {
+      const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+      if (m) { for (let i = Number(m[1]); i <= Number(m[2]); i++) if (i >= 1 && i <= count) out.push(i - 1); }
+      else if (/^\d+$/.test(part.trim())) { const i = Number(part.trim()) - 1; if (i >= 0 && i < count) out.push(i); }
+    }
+    return [...new Set(out)];
+  };
+  const oneFile = (bytes, label, detail) => ({
+    files: [{ name: `megaplan-${label}-${stamp()}.pdf`, bytes }],
+    text: detail, detail
+  });
+
+  if (op === 'compress') {
+    const { doc } = await loadFirst();
+    const before = pdfs[0].size || 0;
+    const bytes = await doc.save({ useObjectStreams: true });
+    const detail = `compressed ${Math.round(before / 1024)} KB → ${Math.round(bytes.length / 1024)} KB (structure only; images unchanged)`;
+    return oneFile(bytes, 'compressed', detail);
+  }
+  if (op === 'extract' || op === 'delete' || op === 'reorder') {
+    const { lib, doc } = await loadFirst();
+    const count = doc.getPageCount();
+    let indices = pageList(count);
+    if (op === 'delete') {
+      if (!indices.length) throw Error('Name the pages to delete, e.g. pages "2,4".');
+      indices = doc.getPageIndices().filter(i => !indices.includes(i));
+      if (!indices.length) throw Error('That would delete every page.');
+    } else if (!indices.length) {
+      throw Error(`Name the pages, e.g. pages "1-3,5" (this PDF has ${count}).`);
+    }
+    const out = await lib.PDFDocument.create();
+    const copied = await out.copyPages(doc, indices);
+    copied.forEach(pg => out.addPage(pg));
+    const detail = `${op === 'delete' ? 'deleted pages, kept' : op === 'reorder' ? 'reordered to' : 'extracted'} ${indices.length} page(s)`;
+    return oneFile(await out.save(), op, detail);
+  }
+  if (op === 'numbers' || op === 'watermark') {
+    const { lib, doc } = await loadFirst();
+    const font = await doc.embedFont(lib.StandardFonts.Helvetica);
+    const pages = doc.getPages();
+    pages.forEach((pg, i) => {
+      const { width, height } = pg.getSize();
+      if (op === 'numbers') {
+        const label = `${i + 1} / ${pages.length}`;
+        pg.drawText(label, { x: width / 2 - font.widthOfTextAtSize(label, 10) / 2, y: 24, size: 10, font, color: lib.rgb(0.3, 0.3, 0.3) });
+      } else {
+        const label = String(params.text || params.watermark || 'DRAFT').slice(0, 40);
+        pg.drawText(label, {
+          x: width / 2 - font.widthOfTextAtSize(label, 42) / 2, y: height / 2, size: 42, font,
+          color: lib.rgb(0.6, 0.6, 0.6), opacity: 0.25, rotate: lib.degrees(30)
+        });
+      }
+    });
+    return oneFile(await doc.save(), op, `${op === 'numbers' ? 'numbered' : 'watermarked'} ${pages.length} page(s)`);
+  }
+  if (op === 'metadata') {
+    const { doc } = await loadFirst();
+    const before = {
+      title: doc.getTitle() || '', author: doc.getAuthor() || '',
+      subject: doc.getSubject() || '', creator: doc.getCreator() || '', producer: doc.getProducer() || ''
+    };
+    if (params.strip === false) {
+      const text = Object.entries(before).map(([k, v]) => `${k}: ${v || '(empty)'}`).join('\n');
+      return { files: [], text, detail: 'metadata read' };
+    }
+    doc.setTitle(''); doc.setAuthor(''); doc.setSubject(''); doc.setKeywords([]);
+    doc.setCreator('MegaPLAN'); doc.setProducer('MegaPLAN');
+    return oneFile(await doc.save(), 'metadata-clean', 'removed title/author/subject/keywords metadata');
+  }
+  if (op === 'crop') {
+    const { doc } = await loadFirst();
+    const margin = Math.max(0, Math.min(200, Number(params.margin) || 36));
+    doc.getPages().forEach(pg => {
+      const { width, height } = pg.getSize();
+      pg.setCropBox(margin, margin, Math.max(50, width - margin * 2), Math.max(50, height - margin * 2));
+    });
+    return oneFile(await doc.save(), 'cropped', `cropped ${margin}pt from every edge`);
+  }
+  if (op === 'nup' || op === 'nup2') {
+    const { lib, doc } = await loadFirst();
+    const per = op === 'nup2' ? 2 : 4;
+    const cols = per === 2 ? 1 : 2;
+    const rows = per / cols;
+    const out = await lib.PDFDocument.create();
+    const embedded = await out.embedPdf(doc, doc.getPageIndices());
+    for (let i = 0; i < embedded.length; i += per) {
+      const sheet = out.addPage([595.28, 841.89]);
+      const cellW = 595.28 / cols, cellH = 841.89 / rows;
+      embedded.slice(i, i + per).forEach((ep, j) => {
+        const scale = Math.min(cellW / ep.width, cellH / ep.height) * 0.96;
+        sheet.drawPage(ep, {
+          x: (j % cols) * cellW + (cellW - ep.width * scale) / 2,
+          y: 841.89 - (Math.floor(j / cols) + 1) * cellH + (cellH - ep.height * scale) / 2,
+          width: ep.width * scale, height: ep.height * scale
+        });
+      });
+    }
+    return oneFile(await out.save(), op, `${per}-up: ${embedded.length} page(s) on ${out.getPageCount()} sheet(s)`);
+  }
+  if (op === 'overlay') {
+    if (pdfs.length < 2) throw Error('Overlay needs two PDFs: base first, overlay second.');
+    const lib = await loadPdfLib();
+    const base = await lib.PDFDocument.load(await pdfs[0].arrayBuffer(), { ignoreEncryption: true });
+    const over = await lib.PDFDocument.load(await pdfs[1].arrayBuffer(), { ignoreEncryption: true });
+    const embedded = await base.embedPdf(over, over.getPageIndices());
+    base.getPages().forEach((pg, i) => {
+      const ep = embedded[Math.min(i, embedded.length - 1)];
+      const { width, height } = pg.getSize();
+      pg.drawPage(ep, { x: 0, y: 0, width, height });
+    });
+    return oneFile(await base.save(), 'overlay', `overlaid ${pdfs[1].name} on ${base.getPageCount()} page(s)`);
+  }
+  if (op === 'compare') {
+    if (pdfs.length < 2) throw Error('Compare needs two PDFs attached.');
+    const lib = await loadPdfLib();
+    const info = [];
+    for (const f of pdfs.slice(0, 2)) {
+      const doc = await lib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+      info.push({ name: f.name, pages: doc.getPageCount(), size: f.size || 0, title: doc.getTitle() || '' });
+    }
+    const text = info.map(x => `${x.name}: ${x.pages} page(s), ${Math.round(x.size / 1024)} KB${x.title ? `, title “${x.title}”` : ''}`).join('\n')
+      + `\nPage difference: ${Math.abs(info[0].pages - info[1].pages)}; size difference: ${Math.abs(Math.round((info[0].size - info[1].size) / 1024))} KB.`;
+    return { files: [], text, detail: 'compared 2 PDFs' };
+  }
+  if (op === 'images') {
+    const images = (files || []).map(rawFile).filter(f => f && (/^image\/(png|jpe?g)$/.test(f.type || '') || /\.(png|jpe?g)$/i.test(f.name || '')));
+    if (!images.length) throw Error('Attach PNG or JPG images to build a PDF (other formats need the image studio).');
+    const lib = await loadPdfLib();
+    const doc = await lib.PDFDocument.create();
+    for (const img of images) {
+      const bytes = new Uint8Array(await img.arrayBuffer());
+      const embedded = /\.png$/i.test(img.name || '') || img.type === 'image/png'
+        ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const page = doc.addPage([595.28, 841.89]);
+      const scale = Math.min(595.28 / embedded.width, 841.89 / embedded.height) * 0.95;
+      page.drawImage(embedded, {
+        x: (595.28 - embedded.width * scale) / 2, y: (841.89 - embedded.height * scale) / 2,
+        width: embedded.width * scale, height: embedded.height * scale
+      });
+    }
+    return oneFile(await doc.save(), 'images', `built PDF from ${images.length} image(s)`);
+  }
   throw Error(`PDF operation “${op}” is not runnable unattended — open the PDF studio instead.`);
 }
 
 async function runPdfOps(step) {
   const ctx = step.ctx || {};
-  const op = step.params?.op || (PDF_RUNNABLE_OPS[step.tool] || pdfOpFor({ slug: step.tool }));
+  const rawOp = String(step.params?.op || step.params?.operation || '').toLowerCase().trim();
+  const op = PDF_RUNNABLE_OPS[rawOp] || rawOp || (PDF_RUNNABLE_OPS[step.tool] || pdfOpFor({ slug: step.tool }));
   if (!op) return fail('That PDF job needs the PDF studio.');
   const files = Array.isArray(step.params?.fileIndexes)
     ? step.params.fileIndexes.map(i => ctx.files?.[i]).filter(Boolean)
@@ -775,8 +1042,9 @@ function extractCalcNumbers(prompt) {
 
 async function runToolbus(step) {
   const ctx = step.ctx || {};
-  const tool = (ctx.tools || []).find(t => t.slug === step.tool);
-  if (!tool) return fail(`Tool “${step.tool}” is not in the library index.`);
+  const slug = String(step.tool || step.params?.slug || step.params?.tool || '').trim();
+  const tool = (ctx.tools || []).find(t => t.slug === slug);
+  if (!tool) return fail(`Tool “${slug || '(none named)'}” is not in the library index.`);
   if (tool.status === 'catalogued') {
     return fail(`${tool.title} has no runner yet.`, { refused: true });
   }
@@ -855,13 +1123,38 @@ async function runToolbus(step) {
 
 async function runNewTool(step) {
   const ctx = step.ctx || {};
-  const spec = step.params?.spec || draftToolSpec(normalizeRequest({
-    prompt: ctx.prompt || '',
-    files: (ctx.files || []).map(f => ({ name: f.name, size: f.size, type: f.type })),
-    links: (ctx.plan?.request?.links || []).map(l => l.url),
-    tools: ctx.tools || []
-  }));
-  return ok(`Private tool draft: ${spec.title}`, { spec, private: true });
+  const params = step.params || {};
+  // Use the AI-supplied tool design when present. Previously params were
+  // dropped and a deterministic local template was silently substituted,
+  // then reported as the AI's private-tool draft.
+  const aiSpec = params.spec && typeof params.spec === 'object' ? params.spec
+    : (params.name || params.title || params.description || params.input_schema || params.inputs)
+      ? {
+          slug: String(params.slug || params.name || params.title || 'private-tool')
+            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'private-tool',
+          title: String(params.title || params.name || 'Private tool').slice(0, 80),
+          summary: String(params.description || params.summary || '').slice(0, 400),
+          inputs: params.inputs || params.input_schema || [],
+          outputs: params.outputs || params.output_schema || [],
+          ...(params.expression ? { expression: String(params.expression).slice(0, 256) } : {}),
+          ...(Array.isArray(params.steps) ? { steps: params.steps.slice(0, 12).map(x => String(x).slice(0, 200)) } : {}),
+          basedOn: String(ctx.prompt || '').slice(0, 300),
+          source: 'ai'
+        }
+      : null;
+  const spec = aiSpec || {
+    ...draftToolSpec(normalizeRequest({
+      prompt: ctx.prompt || '',
+      files: (ctx.files || []).map(f => ({ name: f.name, size: f.size, type: f.type })),
+      links: (ctx.plan?.request?.links || []).map(l => l.url),
+      tools: ctx.tools || []
+    })),
+    source: 'local-draft'
+  };
+  const label = spec.source === 'ai' ? 'Private tool draft' : 'Local tool draft (template, not AI-written)';
+  // text carries the spec into output + AI history, so the next decision
+  // sees the draft exists instead of re-running new-tool.
+  return ok(`${label}: ${spec.title}`, { spec, private: true, text: JSON.stringify(spec, null, 2) });
 }
 
 /* ------------------------------------------------------------------ *
@@ -880,7 +1173,8 @@ function bodyFromPrompt(prompt) {
 async function runStudyNotes(step) {
   const prior = textOf(step);
   const fromPrompt = bodyFromPrompt(step.ctx?.prompt || '');
-  const text = (prior || fromPrompt || '').trim();
+  let text = (prior || fromPrompt || '').trim();
+  if (!text) text = (await resolveToolContent(step, step.ctx || {})).text.trim();
   if (!text) {
     return fail('Attach a PDF/text file, paste notes after a blank line, or name a topic so research can run first.');
   }
@@ -953,7 +1247,8 @@ function parseResumeSections(text) {
 
 async function runResumePdf(step) {
   const prior = textOf(step);
-  const body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || '').trim();
+  let body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || '').trim();
+  if (!body) body = (await resolveToolContent(step, step.ctx || {})).text.trim();
   if (!body) return fail('Paste resume content after a blank line (Name, Summary, Experience, Skills), or attach a text file.');
   try {
     const parsed = parseResumeSections(body);
@@ -1001,7 +1296,9 @@ async function runResumePdf(step) {
 
 async function runInvoicePdf(step) {
   const prior = textOf(step);
-  const body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || step.ctx?.prompt || '').trim();
+  let body = (prior || bodyFromPrompt(step.ctx?.prompt || '') || '').trim();
+  if (!body) body = (await resolveToolContent(step, step.ctx || {})).text.trim();
+  if (!body) body = String(step.ctx?.prompt || '').trim();
   if (!body) return fail('Add line items as Description | Qty | Rate (one per line), after a blank line or in a text file.');
   try {
     let items;
@@ -1037,7 +1334,8 @@ async function runInvoicePdf(step) {
 }
 
 function analyzeCsvText(text) {
-  const rows = parseCsv(text);
+  const raw = String(text || '');
+  const rows = parseCsv(!raw.includes(',') && raw.includes('\t') ? raw.replace(/\t/g, ',') : raw);
   if (!rows.length) throw Error('CSV is empty.');
   const headers = rows[0].map((h, i) => String(h || `col_${i + 1}`).trim() || `col_${i + 1}`);
   const data = rows.slice(1).filter(r => r.some(c => String(c || '').trim()));
@@ -1102,8 +1400,8 @@ async function runCsvAnalyze(step) {
   }
 }
 
-function parseImageEditOps(prompt) {
-  const p = String(prompt || '').toLowerCase();
+function parseImageEditOps(prompt, params = {}) {
+  const p = [prompt, params.op, params.operation, params.edit].filter(Boolean).join(' ').toLowerCase();
   const ops = { grayscale: false, rotate: 0, maxWidth: null, maxHeight: null };
   if (/\b(gr[ae]yscale|black and white|b\/w)\b/.test(p)) ops.grayscale = true;
   const rot = p.match(/\brotate\s*(-?\d+)\s*(?:deg|degrees?)?\b/);
@@ -1129,7 +1427,11 @@ async function runImageEdit(step) {
     .filter(f => f && (/^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || '')));
   if (!files.length) return fail('Attach an image to edit.');
   const file = files[0];
-  const ops = parseImageEditOps(step.ctx?.prompt || '');
+  const ops = parseImageEditOps(step.ctx?.prompt || '', step.params || {});
+  if (step.params?.grayscale) ops.grayscale = true;
+  if (Number(step.params?.rotate)) ops.rotate = Number(step.params.rotate);
+  if (Number(step.params?.width)) ops.maxWidth = Number(step.params.width);
+  if (Number(step.params?.height)) ops.maxHeight = Number(step.params.height);
   try {
     const bitmap = await createImageBitmap(file);
     let w = bitmap.width;

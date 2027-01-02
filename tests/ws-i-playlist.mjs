@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import handler, {
   extractPlaylistId,
   parsePastedUrlList,
-  buildPlaylistExport
+  buildPlaylistExport,
+  videosFromBrowsePayload
 } from '../lib/api/youtube-playlist.js';
 
 function call(method, body, query = {}) {
@@ -38,6 +39,20 @@ assert.equal(pasted[0].videoId, 'aaaaaaaaaaa');
 const exportBlock = buildPlaylistExport(pasted);
 assert.ok(exportBlock.csv.includes('videoId,title,url,duration'));
 assert.ok(exportBlock.urls.includes('aaaaaaaaaaa'));
+
+// Current YouTube surfaces use lockupViewModel nested off the old fixed path.
+const lockupVideos = videosFromBrowsePayload({
+  contents: { sectionListRenderer: { contents: [{ itemSectionRenderer: { contents: [
+    { lockupViewModel: { contentId: 'dQw4w9WgXcQ', contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+      metadata: { lockupMetadataViewModel: { title: { content: 'Lockup title' } } } } },
+    { playlistVideoRenderer: { videoId: 'oHg5SJYRHA0', title: { simpleText: 'Classic title' } } },
+    { lockupViewModel: { contentId: 'dQw4w9WgXcQ', contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+      metadata: { lockupMetadataViewModel: { title: { content: 'Duplicate' } } } } }
+  ] } }] } }
+}, 'PLmockplaylist01');
+assert.deepEqual(lockupVideos.map(v => v.videoId), ['dQw4w9WgXcQ', 'oHg5SJYRHA0']);
+assert.equal(lockupVideos[0].title, 'Lockup title');
+
 
 const oldFetch = globalThis.fetch;
 try {

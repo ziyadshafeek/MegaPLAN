@@ -2,7 +2,7 @@
  * WS-INT: Wiki Agent mobile layout + auto Local outline on hosted failure.
  */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -12,6 +12,15 @@ import { writeFile } from 'node:fs/promises';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const publicDir = path.join(root, 'public');
+const chromeBin = process.env.CHROME_PATH || 'google-chrome';
+
+// Browser acceptance needs a real Chrome; skip loudly where none is installed
+// (npm test must not fail on machines without a browser). Set CHROME_PATH to run.
+if (spawnSync(chromeBin, ['--version'], { stdio: 'ignore' }).error) {
+  console.log('SKIP tests/ws-int-agent-mobile.mjs: Chrome not found (set CHROME_PATH to run this browser test)');
+  process.exit(0);
+}
+
 const outDir = '/opt/cursor/artifacts';
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -56,7 +65,7 @@ await new Promise(r => server.listen(8793, '127.0.0.1', r));
 
 const userData = `/tmp/ws-int-agent-mobile-${Date.now()}`;
 fs.mkdirSync(userData, { recursive: true });
-const chrome = spawn('google-chrome', [
+const chrome = spawn(chromeBin, [
   '--headless=new', '--no-sandbox', '--disable-gpu',
   `--user-data-dir=${userData}`,
   '--remote-debugging-port=8794',

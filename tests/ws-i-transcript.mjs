@@ -10,7 +10,8 @@ import handler, {
   parseVtt,
   segmentsFromCaptionPayload,
   toSrt,
-  toVtt
+  toVtt,
+  extractAssignedJson
 } from '../lib/api/youtube-transcript.js';
 
 function call(method, body, query = {}) {
@@ -108,5 +109,43 @@ try {
 } finally {
   globalThis.fetch = oldFetch;
 }
+
+// Regression: pot-blocked watch timedtext answers 200 + empty body. The lookup
+// must retry other formats and then innertube tracks instead of 404ing.
+assert.deepEqual(
+  extractAssignedJson('ytInitialPlayerResponse = {"a":"x});y","b":{"c":1}}; var z=1;', 'ytInitialPlayerResponse'),
+  { a: 'x});y', b: { c: 1 } },
+  'balanced extraction must not stop at }); inside a string'
+);
+try {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('youtube.com/watch')) {
+      return { ok: true, status: 200, text: async () => `ytInitialPlayerResponse = ${JSON.stringify({
+        captions: { playerCaptionsTracklistRenderer: { captionTracks: [{
+          baseUrl: 'https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=en&sig=watch',
+          languageCode: 'en', name: { simpleText: 'English' }, vssId: '.en'
+        }] } }
+      })};` };
+    }
+    if (u.includes('youtubei/v1/player')) {
+      return { ok: true, status: 200, text: async () => '{}', json: async () => ({
+        captions: { playerCaptionsTracklistRenderer: { captionTracks: [{
+          baseUrl: 'https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&lang=en&sig=innertube',
+          languageCode: 'en', name: { simpleText: 'English' }, vssId: '.en'
+        }] } }
+      }) };
+    }
+    if (u.includes('sig=innertube')) return { ok: true, status: 200, text: async () => SAMPLE_JSON3 };
+    if (u.includes('/api/timedtext')) return { ok: true, status: 200, text: async () => '' };
+    return { ok: false, status: 503, text: async () => '', json: async () => ({}) };
+  };
+  const out = await call('POST', { videoId: 'dQw4w9WgXcQ', lang: 'en' });
+  assert.equal(out.status, 200, 'empty watch track must fall through to innertube: ' + JSON.stringify(out.body));
+  assert.ok(out.body.segments.length >= 2);
+} finally {
+  globalThis.fetch = oldFetch;
+}
+
 
 console.log('ws-i transcript ok: mocked timedtext returns segments; SRT/VTT parsers work');

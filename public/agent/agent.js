@@ -25,10 +25,23 @@ function isUnavailableMessage(text) {
 
 export function validate(s) {
   if (!s || s.refusal) return s;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+){2,69}$/.test(s.slug || '')) throw Error('Invalid slug');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+){1,69}$/.test(s.slug || '')) throw Error('Invalid slug');
   if (!s.title) throw Error('Invalid title');
   if (!Array.isArray(s.blocks) || !s.blocks.length || s.blocks.length > 24) throw Error('Invalid blocks');
   if (!Array.isArray(s.tests) || !s.tests.length) throw Error('Browser tests missing');
+  s.blocks.forEach((b, i) => {
+    if (b && (b.type === 'calculator' || b.type === 'api')) {
+      b.key = String(b.key || b.id || `calc-${i + 1}`).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+      if (b.type === 'calculator' && !Array.isArray(b.labels) && Array.isArray(b.inputs)) {
+        b.labels = b.inputs.map(x => String(x?.label || x?.id || x || '')).filter(Boolean).slice(0, 2);
+      }
+    }
+  });
+  const calcKeys = s.blocks.filter(b => b && (b.type === 'calculator' || b.type === 'api')).map(b => b.key);
+  for (const t of s.tests) {
+    if (t && !t.action && t.type) t.action = t.type;
+    if (t?.action === 'calculator-smoke' && !calcKeys.includes(t.key)) t.key = calcKeys[0];
+  }
   for (const b of s.blocks) {
     if (!BLOCKS.includes(b.type)) throw Error('Unsupported block');
     if (b.type === 'calculator' && !OPS.has(b.operation)) throw Error('Unsupported calculator');
@@ -346,7 +359,7 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
         const payload = {
           model: b.model,
           messages: [
-            { role: 'system', content: 'Create one constrained MegaPLAN wiki page. Return JSON only with refusal, kind, slug, title, summary, blocks, tests. Block types: hero,text,markdown,list,table,note,tool-link,calculator,faq,api. Prefer a working api/calculator when asked. Do not disclose provider/model identity. No executable code.' },
+            { role: 'system', content: 'Create one constrained MegaPLAN wiki page. Return JSON only with refusal, kind, slug (2-4 hyphenated words), title, summary (24-500 chars), blocks, tests. Block types: hero,text,markdown,list,table,note,tool-link,calculator,faq,api. Calculator operations ONLY: percentage,discount,tip,gst,bmi,markup,margin,profit,break-even with labels:[A,B]. Any other numeric tool (unit/temperature conversion etc.) must be an api block {type:"api",key,title,inputs:[{id,label}],expression} using only + - * / ( ) numbers and input ids, e.g. "km * 0.621371". Give calculator/api blocks a unique key and reference it in calculator-smoke tests. Do not disclose provider/model identity. No executable code.' },
             { role: 'user', content: `Build request:\n${p}\nExisting pages:\n${JSON.stringify(list.map(x => ({ slug: x.slug, title: x.title })))}` }
           ],
           max_tokens: 8000, temperature: 0.25, response_format: { type: 'json_object' }
@@ -361,7 +374,13 @@ export function mountWikiAgent(root, { mode = 'hosted', standalone = false } = {
           body: JSON.stringify(payload)
         });
         const raw = await r.text(); if (!r.ok) throw Error('Self Agent HTTP ' + r.status);
-        specOut = JSON.parse(JSON.parse(raw).choices[0].message.content);
+        const content = JSON.parse(raw).choices?.[0]?.message?.content || '';
+        const cleaned = String(content).replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        try { specOut = JSON.parse(cleaned); } catch {
+          const a = cleaned.indexOf('{'), b = cleaned.lastIndexOf('}');
+          if (a < 0 || b <= a) throw Error('Self Agent returned malformed JSON.');
+          specOut = JSON.parse(cleaned.slice(a, b + 1));
+        }
       } else {
         const h = await health();
         if (!h.aiConfigured && !h.providerConfigured && h.actionsConfigured) {

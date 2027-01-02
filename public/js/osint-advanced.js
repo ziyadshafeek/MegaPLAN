@@ -53,7 +53,9 @@ export function mountInstagramOSINT(root, tool) {
     const url = platform.url.replace('{username}', encodeURIComponent(username));
     try {
       const j = await inspectMeta(url);
-      const exists = j.status === 200 && !/not found|404|page not found/i.test(j.title || '');
+      // Many profile sites return HTTP 200 (or a login wall) for ANY username,
+      // so a bare 200 here is "responds, unconfirmed" — never "found".
+      const exists = j.status === 404 ? false : null;
       return { platform: platform.name, url, exists, status: j.status, title: j.title };
     } catch (e) {
       return { platform: platform.name, url, exists: null, status: e.message };
@@ -66,19 +68,19 @@ export function mountInstagramOSINT(root, tool) {
     $(`meta`).textContent = 'Checking…';
     try {
       const j = await inspectMeta(url);
-      const exists = j.status === 200;
+      const exists = j.status === 404 ? false : null; // login wall / shell proves nothing
       setOut(body, [
         `Instagram: ${username}`,
         `URL: ${url}`,
         `Status: ${j.status}`,
         `Title: ${j.title || '(none)'}`,
-        `Likely public URL: ${exists ? 'yes' : 'no / blocked'}`,
+        `Public profile confirmed: ${exists === false ? 'no (404)' : 'unknown — Instagram shows a login wall / shell page for real and fake usernames alike'}`,
         '',
         'Public URL check only. Open the link yourself to confirm.'
       ].join('\n'));
       $(`results`).innerHTML = `
         <div class="panel" style="padding:10px">
-          <b>Instagram</b> · ${exists ? 'HTTP 200' : 'Not confirmed'}<br>
+          <b>Instagram</b> · ${exists === false ? 'Not found (404)' : 'Unknown (login wall)'}<br>
           <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>
         </div>`;
     } catch (e) {
@@ -91,7 +93,24 @@ export function mountInstagramOSINT(root, tool) {
     if (!username) return toast('Enter a username');
     $(`meta`).textContent = `Checking ${PLATFORMS.length} platforms…`;
     const results = [];
+    // Evidence-based backend check for the platforms it knows; the rest get
+    // an honest "responds, unconfirmed" from the metadata probe below.
+    const backend = { GitHub: 'github', Reddit: 'reddit', YouTube: 'youtube', 'Twitter/X': 'twitter', Instagram: 'instagram', Medium: 'medium', Pinterest: 'pinterest', Twitch: 'twitch', Vimeo: 'vimeo' };
+    try {
+      const r = await fetch('/api/osint', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, platforms: Object.values(backend) })
+      });
+      const j = await r.json();
+      if (r.ok) {
+        for (const x of j.results || []) {
+          const name = Object.keys(backend).find(k => backend[k] === x.platform) || x.platform;
+          results.push({ platform: name, url: x.url, exists: x.exists, status: x.status });
+        }
+      }
+    } catch { /* fall through to per-platform probes */ }
     for (const plat of PLATFORMS) {
+      if (results.some(x => x.platform === plat.name)) continue;
       const res = await checkPlatform(plat, username);
       results.push(res);
       $(`results`).innerHTML = results.map(r => `
@@ -103,9 +122,9 @@ export function mountInstagramOSINT(root, tool) {
       await new Promise(r => setTimeout(r, 250));
     }
     const found = results.filter(r => r.exists).length;
-    setOut(body, `Username: ${username}\nChecked: ${results.length}\nHTTP 200: ${found}\n\n` +
+    setOut(body, `Username: ${username}\nChecked: ${results.length}\nConfirmed: ${found}\n\n` +
       results.map(r => `${r.platform}: ${r.exists ? 'FOUND' : r.exists === false ? 'not found' : 'unknown'} — ${r.url}`).join('\n'));
-    $(`meta`).textContent = `Done — ${found}/${results.length} returned HTTP 200. Confirm by opening links.`;
+    $(`meta`).textContent = `Done — ${found}/${results.length} confirmed. "unknown" sites block bots or return the same page for every username; confirm by opening links.`;
   }
 
   $(`check`).onclick = () => checkInstagram($(`user`).value.trim().replace(/^@/, ''));

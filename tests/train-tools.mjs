@@ -93,6 +93,8 @@ assert.equal(stats.json.liveConfigured, false);
 const search = await get('action=search&q=Ernakulam');
 assert.equal(search.status, 200);
 assert.equal(search.json.stations[0].code, 'ERS');
+assert.ok(search.json.trains.every(t => !('stops' in t) && typeof t.stopCount === 'number'),
+  'search trains must be summaries without full stop lists');
 
 const train = await get('action=train&number=16301');
 assert.equal(train.status, 200);

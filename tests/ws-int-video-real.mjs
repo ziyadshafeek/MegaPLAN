@@ -3,7 +3,7 @@
  * in headless Chrome (not only fake recorder unit stubs).
  */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,15 @@ import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const tmp = path.join(root, 'tests', '.ws-int-video-tmp');
+const chromeBin = process.env.CHROME_PATH || 'google-chrome';
+
+// Browser acceptance needs a real Chrome; skip loudly where none is installed
+// (npm test must not fail on machines without a browser). Set CHROME_PATH to run.
+if (spawnSync(chromeBin, ['--version'], { stdio: 'ignore' }).error) {
+  console.log('SKIP tests/ws-int-video-real.mjs: Chrome not found (set CHROME_PATH to run this browser test)');
+  process.exit(0);
+}
+
 const outDir = '/opt/cursor/artifacts';
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -122,7 +131,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(8791, '127.0.0.1', r));
 
 const userData = path.join(tmp, 'chrome');
-const chrome = spawn('google-chrome', [
+const chrome = spawn(chromeBin, [
   '--headless=new', '--no-sandbox', '--disable-gpu',
   `--user-data-dir=${userData}`,
   '--remote-debugging-port=8792',

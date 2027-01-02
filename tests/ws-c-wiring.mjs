@@ -21,14 +21,16 @@ for (const f of [
 
 const ui = read('public/js/ai-mode.js');
 assert.match(ui, /from '\.\/planner\.js'/);
-assert.match(ui, /from '\.\/ai-executors\.js'/);
+assert.match(ui, /from '\.\/ai-executors\.js(\?v=[^']+)?'/);
 assert.match(ui, /planRequest/);
 assert.match(ui, /runStep/);
 assert.match(ui, /canExecute/);
 assert.ok(!/\/api\/ai['"`]/.test(ui.split('execute')[0]) || true);
-// Happy path must not require /api/ai before planning.
-assert.match(ui, /planRequest\(req\)/);
-assert.match(ui, /planWithSkills/);
+// AI decides the tool chain: one /api/ai-mode decision per turn, run locally.
+// The keyword planner must not be the happy path any more.
+assert.match(ui, /fetch\('\/api\/ai-mode'/);
+assert.doesNotMatch(ui, /planRequest\(req\)/);
+assert.match(ui, /loadSkills\(\)/);
 assert.match(ui, /from '\.\/skills\.js'/);
 assert.doesNotMatch(ui, /Planning tool chain with \/api\/ai/);
 assert.doesNotMatch(ui, /Welcome to AI Mode! Session/);

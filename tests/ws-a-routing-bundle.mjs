@@ -14,6 +14,15 @@ for (const rule of spa) {
   assert.equal(rule.destination, '/index', `SPA destination must be /index (not /index.html): ${rule.source}`);
   assert.notEqual(rule.destination, '/index.html', 'cleanUrls + /index.html 404s on Vercel');
 }
+// Missing static assets must 404, not soft-200 the SPA HTML (opaque module MIME errors).
+const catchAll = spa.at(-1);
+const catchAllRe = new RegExp('^' + catchAll.source + '$');
+assert.ok(catchAllRe.test('/tools/ai-mode'), 'SPA tool route must rewrite to /index');
+assert.ok(catchAllRe.test('/wiki/Some_Page'), 'SPA wiki route must rewrite to /index');
+assert.ok(!catchAllRe.test('/js/does-not-exist.js'), 'missing JS asset must not rewrite to /index');
+assert.ok(!catchAllRe.test('/data/does-not-exist.json'), 'missing JSON asset must not rewrite to /index');
+assert.ok(!catchAllRe.test('/api/trains'), 'API routes must not rewrite to /index');
+
 const fn = vercel.functions?.['api/index.js'];
 assert.ok(fn, 'api/index.js function config required');
 assert.match(String(fn.includeFiles || ''), /pptxgenjs/, 'includeFiles must keep pptxgenjs in /var/task');
